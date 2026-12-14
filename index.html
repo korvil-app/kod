@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>K-O.D — o codigo do KORVIL</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow-x:hidden;background:#050010;color:#e8f6ff;font-family:system-ui,Segoe UI,Roboto,sans-serif}
+body{background:radial-gradient(900px 500px at 80% -10%,#3b1470,transparent),radial-gradient(700px 400px at 0 110%,#063a5e,transparent),#050010;display:flex;flex-direction:column}
+header{display:flex;gap:8px;align-items:center;padding:10px 12px;flex-wrap:wrap}
+.selo{width:42px;height:42px;border-radius:50%;border:2px solid #22d3ee;display:grid;place-items:center;font-weight:900;color:#fff;background:#0b0221;box-shadow:0 0 18px #7b2ff7,0 0 8px #22d3ee}
+h1{font-size:20px;margin:0}h1 span{color:#b388ff}.sub{font-size:12px;color:#9fd8ff;width:100%}
+button,select{background:#160b33;color:#e8f6ff;border:1px solid #7b2ff7;border-radius:10px;padding:8px 10px;cursor:pointer}
+button:hover{box-shadow:0 0 12px #7b2ff7}.primario{background:#7b2ff7;color:#fff;font-weight:700}
+main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 10px 10px;min-height:0}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+.painel{background:rgba(13,4,36,.85);border:1px solid #3b1470;border-radius:14px;padding:10px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.painel h2{font-size:13px;margin:0 0 8px;color:#9fd8ff;letter-spacing:.08em}
+textarea{flex:1;width:100%;min-height:180px;background:#070118;color:#e8f6ff;border:1px solid #3b1470;border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:14px;resize:none}
+#saida,#gerado{flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#070118;border:1px solid #3b1470;border-radius:10px;padding:10px;font-family:ui-monospace,Consolas,monospace;font-size:13px;min-height:90px}
+#selos{font-size:12px;color:#22d3ee;padding-top:6px}#selos b{color:#fff;text-shadow:0 0 8px #22d3ee}
+iframe{width:100%;height:140px;border:1px solid #3b1470;border-radius:10px;background:#fff;margin-top:8px}
+.linha{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+</style></head><body>
+<header><div class="selo">K</div><h1>K-O.D <span>o codigo do KORVIL</span></h1>
+<button id="instalar" hidden>Instalar app</button>
+<button id="baixarCompleto">Baixar arquivo completo</button>
+<button id="copiarCompleto">Copiar codigo completo</button>
+<div class="sub">Hibrido: K-O.D + JavaScript + HTML/CSS/JSON rodando aqui, e geracao para Python, TypeScript, C, Java, Kotlin, SQL e mais. Auto-save no aparelho, sem botao de salvar.</div></header>
+<main>
+<section class="painel"><h2>EDITOR K-O.D</h2>
+<textarea id="codigo" spellcheck="false"></textarea>
+<div id="selos"></div>
+<div class="linha"><button class="primario" id="rodar">Rodar</button>
+<button id="exemplo">Exemplo hibrido</button><button id="baixarPrograma">Baixar programa .kod</button>
+<select id="alvo"><option>python</option><option>javascript</option><option>typescript</option><option>html</option><option>c</option><option>java</option><option>kotlin</option><option>sql</option></select>
+<button id="transpilar">Transpilar</button>
+<select id="config"><option>package.json</option><option>manifest.json</option><option>.env.example</option><option>Dockerfile</option><option>workflow.yml</option><option>AndroidManifest.xml</option><option>docker-compose.yml</option><option>tsconfig.json</option></select>
+<button id="gerarConfig">Gerar config</button></div></section>
+<section class="painel"><h2>SAIDA / PREVIA / PROJETO GERADO</h2>
+<div id="saida">Pronto, senhor. Aperte Rodar.</div>
+<iframe id="previa" title="Previa HTML"></iframe>
+<div class="linha"><button id="baixarProjeto">Baixar projeto gerado</button><button id="copiarGerado">Copiar gerado</button></div>
+<div id="gerado" style="margin-top:8px">Use K-combinar site MeuSite no codigo para gerar um projeto inteiro.</div></section>
+</main>
+<script>
+// K-O.D nucleo - interpretador hibrido (navegador e Node)
+(function(global){
+"use strict";
+var SISTEMAS=["K-A.I","K-B.D","K-O.R","SISTEMA K","K-TP","K-AFORTUNADO","K-ALMA","S.O.K.","Alfa","Omega","Forja","K.L","K-OMFOME","K-ONVERSA","K-EDITOR","K-LONE"];
+function avaliar(expr, vars, funcoes){
+  expr=String(expr).trim();
+  var nomes=Object.keys(vars), valores=nomes.map(function(n){return vars[n];});
+  var fnomes=Object.keys(funcoes), fvalores=fnomes.map(function(n){return funcoes[n];});
+  var f=new Function(nomes.concat(fnomes).join(","), "return ("+expr+");");
+  return f.apply(null, valores.concat(fvalores));
+}
+function rodar(codigo, opcoes){
+  opcoes=opcoes||{}; var saida=[], vars={numero:0}, funcoes={}, previaHtml="", cssExtra="";
+  var linhas=String(codigo).split(/\r?\n/);
+  function bloco(i, fins){ var b=[],prof=0;
+    for(var k=i;k<linhas.length;k++){ var t=linhas[k].trim();
+      if(/^(K-se|K-repetir|K-enquanto|K-funcao)\b/.test(t)) prof++;
+      if(t==="K-fim"){ if(prof===0) return {linhas:b,fim:k}; prof--; }
+      if(fins && fins.indexOf(t)>=0 && prof===0) return {linhas:b,fim:k,parada:t};
+      b.push(linhas[k]); }
+    return {linhas:b,fim:linhas.length}; }
+  function exec(ls){
+    for(var i=0;i<ls.length;i++){ var t=ls[i].trim(); if(!t) continue;
+      var m;
+      if(/^K-nota\b/.test(t)) continue;
+      if(m=t.match(/^K-definir\s+([A-Za-z_][\w]*)\s*=\s*(.+)$/)){ vars[m[1]]=avaliar(m[2],vars,funcoes); continue; }
+      if(m=t.match(/^K-mostrar\s+(.+)$/)){ saida.push(String(avaliar(m[1],vars,funcoes))); continue; }
+      if(m=t.match(/^K-se\s+(.+)$/)){ var b=blocoEm(ls,i+1,["K-senao"]);
+        if(avaliar(m[1],vars,funcoes)){ exec(b.linhas);
+          if(b.parada==="K-senao"){ var b3=blocoEm(ls,b.fim+1,null); i=b3.fim; continue; } }
+        else if(b.parada==="K-senao"){ var b2=blocoEm(ls,b.fim+1,null); exec(b2.linhas); i=b2.fim; continue; }
+        i=b.fim; continue; }
+      if(m=t.match(/^K-repetir\s+(.+?)\s+vezes$/)){ var n=Number(avaliar(m[1],vars,funcoes)); var br=blocoEm(ls,i+1,null);
+        for(var r=1;r<=n;r++){ vars.numero=r; exec(br.linhas); } i=br.fim; continue; }
+      if(m=t.match(/^K-enquanto\s+(.+)$/)){ var be=blocoEm(ls,i+1,null), guarda=0;
+        while(avaliar(m[1],vars,funcoes) && guarda++<10000) exec(be.linhas); i=be.fim; continue; }
+      if(m=t.match(/^K-funcao\s+([A-Za-z_][\w]*)\s*\(([^)]*)\)$/)){ var bf=blocoEm(ls,i+1,null);
+        (function(nome,params,corpo){ funcoes[nome]=function(){ var antigos={}, args=arguments;
+          params.forEach(function(p,idx){ antigos[p]=vars[p]; vars[p]=args[idx]; });
+          var ret; try{ execRet(corpo,function(v){ret=v;}); }catch(e){ if(e&&e.__kodRet) ret=e.valor; else throw e; }
+          params.forEach(function(p){ vars[p]=antigos[p]; }); return ret; }; })(m[1], m[2]?m[2].split(",").map(function(s){return s.trim();}):[], bf.linhas);
+        i=bf.fim; continue; }
+      if(m=t.match(/^K-retornar\s+(.+)$/)){ throw {__kodRet:true, valor:avaliar(m[1],vars,funcoes)}; }
+      if(t==="K-ativar"){ saida.push("SISTEMAS KORVIL ATIVOS ("+SISTEMAS.length+"): "+SISTEMAS.join(", ")); continue; }
+      if(m=t.match(/^K-pedir\s+"?([^"]*)"?$/)){ var p=m[1].toLowerCase(), agora=new Date();
+        if(p.indexOf("hora")>=0) saida.push("Agora sao "+agora.toLocaleTimeString("pt-BR")+", senhor.");
+        else if(p.indexOf("data")>=0||p.indexOf("dia")>=0) saida.push("Hoje e "+agora.toLocaleDateString("pt-BR")+", senhor.");
+        else if(p.indexOf("sistema")>=0) saida.push(SISTEMAS.join(", "));
+        else saida.push("Pedido registrado no K-O.D: "+m[1]+" (use K-combinar para gerar o projeto)"); continue; }
+      if(m=t.match(/^K-(javascript|html|css|json|python|sql|typescript):$/)){ var conteudo=[];
+        i++; while(i<ls.length && ls[i].trim()!=="K-fim-bloco"){ conteudo.push(ls[i]); i++; }
+        var txt=conteudo.join("\n");
+        if(m[1]==="javascript"){ var logs=[]; new Function("console",txt)({log:function(){logs.push([].join.call(arguments," "));}});
+          logs.forEach(function(x){saida.push("[javascript] "+x);}); }
+        else if(m[1]==="html"){ previaHtml=txt; saida.push("[html] previa pronta"); }
+        else if(m[1]==="css"){ cssExtra=txt; saida.push("[css] estilo aplicado na previa"); }
+        else if(m[1]==="json"){ saida.push("[json] "+JSON.stringify(JSON.parse(txt))); }
+        else saida.push("["+m[1]+"] bloco guardado para gerar/transpilar:\n"+txt);
+        continue; }
+      if(m=t.match(/^K-combinar\s+(\S+)\s+(\S+)$/)){ var proj=gerarProjeto(m[1],m[2]);
+        saida.push("[combinar] projeto "+m[2]+" ("+m[1]+") com "+Object.keys(proj).length+" arquivos: "+Object.keys(proj).join(", "));
+        if(opcoes.aoCombinar) opcoes.aoCombinar(proj); continue; }
+      if(m=t.match(/^K-criar\s+(\S+)\s+(\S+)$/)){ var proj2=gerarProjeto(m[2],m[1]);
+        saida.push("[criar] "+m[1]+" ("+m[2]+"): "+Object.keys(proj2).join(", "));
+        if(opcoes.aoCombinar) opcoes.aoCombinar(proj2); continue; }
+      saida.push("[K-O.D] comando nao reconhecido: "+t);
+    } }
+  function execRet(ls,cb){ exec(ls); }
+  function blocoEm(ls,i,fins){ var b=[],prof=0;
+    for(var k=i;k<ls.length;k++){ var t=ls[k].trim();
+      if(/^(K-se|K-repetir|K-enquanto|K-funcao)\b/.test(t)) prof++;
+      if(t==="K-fim"){ if(prof===0) return {linhas:b,fim:k}; prof--; }
+      if(fins && fins.indexOf(t)>=0 && prof===0) return {linhas:b,fim:k,parada:t};
+      b.push(ls[k]); }
+    return {linhas:b,fim:ls.length-1}; }
+  exec(linhas);
+  return {saida:saida, vars:vars, previaHtml:previaHtml, cssExtra:cssExtra};
+}
+function transpilar(codigo, alvo){
+  var ls=String(codigo).split(/\r?\n/), out=[];
+  ls.forEach(function(l){ var t=l.trim(), m;
+    if(m=t.match(/^K-mostrar\s+(.+)$/)){
+      if(alvo==="python") out.push("print("+m[1]+")");
+      else if(alvo==="c") out.push('printf("%s\\n", '+m[1]+");");
+      else if(alvo==="java") out.push("System.out.println("+m[1]+");");
+      else if(alvo==="kotlin") out.push("println("+m[1]+")");
+      else if(alvo==="sql") out.push("SELECT "+m[1]+";");
+      else if(alvo==="html") out.push("<p>"+m[1]+"</p>");
+      else out.push("console.log("+m[1]+");"); }
+    else if(m=t.match(/^K-definir\s+(\w+)\s*=\s*(.+)$/)){
+      if(alvo==="python"||alvo==="kotlin") out.push(m[1]+" = "+m[2]);
+      else if(alvo==="typescript") out.push("let "+m[1]+": any = "+m[2]+";");
+      else if(alvo==="c") out.push("auto "+m[1]+" = "+m[2]+";");
+      else if(alvo==="java") out.push("var "+m[1]+" = "+m[2]+";");
+      else if(alvo==="sql") out.push("SET @"+m[1]+" = "+m[2]+";");
+      else if(alvo==="html") out.push("<!-- "+m[1]+" = "+m[2]+" -->");
+      else out.push("let "+m[1]+" = "+m[2]+";"); }
+    else if(/^K-nota\b/.test(t)){ out.push((alvo==="html"?"<!-- ":"// ")+t.replace(/^K-nota\s*/,"")+(alvo==="html"?" -->":"")); }
+    else if(t) out.push((alvo==="python"||alvo==="sql"?"# ":"// ")+"K-O.D: "+t);
+  });
+  if(alvo==="html") return "<!DOCTYPE html>\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><title>K-O.D</title></head><body>\n"+out.join("\n")+"\n<!-- KORVIL formato app 2026-12-14: faixa compacta no topo, sem rolagem de pagina, centro menor -->
+<style>html,body{height:100dvh!important;max-height:100dvh;overflow:hidden!important}body{box-sizing:border-box;padding-top:30px!important}
+#korvil-faixa{position:fixed;top:0;left:0;right:0;height:30px;z-index:99999;display:flex;align-items:center;gap:10px;padding:0 10px;background:rgba(5,5,16,.94);color:#fff;font:12px system-ui,Arial;border-bottom:1px solid #7b2ff7}
+#korvil-faixa b{color:#7b2ff7;white-space:nowrap}#korvil-faixa a{color:#fff;text-decoration:none;white-space:nowrap}
+#korvil-faixa button{margin-left:auto;background:#7b2ff7;color:#000;border:0;border-radius:999px;padding:3px 10px;font:700 12px system-ui;cursor:pointer}
+@media(max-width:560px){#korvil-faixa{gap:7px;font-size:11px}#korvil-faixa .opcional{display:none}}</style>
+<nav id="korvil-faixa"><b>K-O.D</b><a href="evolucao/">Evolução</a><a href="sistema/">Sistema</a><a class="opcional" href="https://korvil-app.github.io/klone/">K-LONE</a><button id="korvil-instalar" type="button">Instalar app</button></nav>
+<script>(function(){var p=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();p=e;});
+document.getElementById('korvil-instalar').onclick=function(){if(p){p.prompt();}else{alert('Abra no Chrome e toque em Instalar app quando o navegador liberar.');}};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}})();</script>
+</body></html>\n";
+  if(alvo==="java") return "public class Main {\n  public static void main(String[] args) {\n    "+out.join("\n    ")+"\n  }\n}\n";
+  if(alvo==="c") return "#include <stdio.h>\nint main(void) {\n  "+out.join("\n  ")+"\n  return 0;\n}\n";
+  return out.join("\n")+"\n";
+}
+function gerarConfig(tipo, nome){
+  nome=nome||"meu-projeto-korvil";
+  var c={
+   "package.json": JSON.stringify({name:nome,version:"1.0.0",private:true,scripts:{start:"node index.js",dev:"node --watch index.js"}},null,2),
+   "manifest.json": JSON.stringify({name:nome,short_name:nome,start_url:".",display:"standalone",background_color:"#050010",theme_color:"#7b2ff7",icons:[{src:"icon.svg",sizes:"any",type:"image/svg+xml"}]},null,2),
+   ".env.example": "# Nomes apenas. Valores reais ficam no aparelho, nunca no repositorio.\nAPI_KEY=\nDATABASE_URL=\nPORT=3000\n",
+   "Dockerfile": "FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nEXPOSE 3000\nCMD [\"node\",\"index.js\"]\n",
+   "workflow.yml": "name: Pages\non: {push: {branches: [main]}}\njobs:\n  deploy:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n",
+   "AndroidManifest.xml": "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"app.korvil."+nome.replace(/[^a-z0-9]/gi,"")+"\">\n  <application android:label=\""+nome+"\" />\n</manifest>\n",
+   "docker-compose.yml": "services:\n  app:\n    build: .\n    ports: [\"3000:3000\"]\n    env_file: [.env]\n",
+   "tsconfig.json": JSON.stringify({compilerOptions:{target:"ES2022",module:"ESNext",strict:true}},null,2)
+  };
+  return c[tipo]||"";
+}
+function gerarProjeto(tipo, nome){
+  var base={};
+  base["README.md"]="# "+nome+"\n\nGerado pelo K-O.D (tipo: "+tipo+").\n";
+  base["Inicio"]="K-nome: "+nome+"\nK-tipo: "+tipo+"\nK-pagina-inicial: sim\n";
+  base["Codigo"]="K-definir nome = \""+nome+"\"\nK-mostrar \"Ola, \" + nome\nK-ativar\n";
+  base[".env.example"]=gerarConfig(".env.example",nome);
+  if(tipo==="site"||tipo==="app"||tipo==="jogo"){
+    base["index.html"]="<!DOCTYPE html>\n<html lang=\"pt-BR\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>"+nome+"</title><link rel=\"stylesheet\" href=\"estilo.css\"></head><body><main><h1>"+nome+"</h1><p>Gerado pelo K-O.D</p><button id=\"b\">Ativar</button></main><script src=\"app.js\"><\/script><!-- KORVIL formato app 2026-12-14: faixa compacta no topo, sem rolagem de pagina, centro menor -->
+<style>html,body{height:100dvh!important;max-height:100dvh;overflow:hidden!important}body{box-sizing:border-box;padding-top:30px!important}
+#korvil-faixa{position:fixed;top:0;left:0;right:0;height:30px;z-index:99999;display:flex;align-items:center;gap:10px;padding:0 10px;background:rgba(5,5,16,.94);color:#fff;font:12px system-ui,Arial;border-bottom:1px solid #7b2ff7}
+#korvil-faixa b{color:#7b2ff7;white-space:nowrap}#korvil-faixa a{color:#fff;text-decoration:none;white-space:nowrap}
+#korvil-faixa button{margin-left:auto;background:#7b2ff7;color:#000;border:0;border-radius:999px;padding:3px 10px;font:700 12px system-ui;cursor:pointer}
+@media(max-width:560px){#korvil-faixa{gap:7px;font-size:11px}#korvil-faixa .opcional{display:none}}</style>
+<nav id="korvil-faixa"><b>K-O.D</b><a href="evolucao/">Evolução</a><a href="sistema/">Sistema</a><a class="opcional" href="https://korvil-app.github.io/klone/">K-LONE</a><button id="korvil-instalar" type="button">Instalar app</button></nav>
+<script>(function(){var p=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();p=e;});
+document.getElementById('korvil-instalar').onclick=function(){if(p){p.prompt();}else{alert('Abra no Chrome e toque em Instalar app quando o navegador liberar.');}};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}})();</script>
+</body></html>\n";
+    base["estilo.css"]="body{background:#050010;color:#e8f6ff;font-family:system-ui}h1{color:#b388ff}button{background:#7b2ff7;color:#fff;border:0;padding:12px 20px;border-radius:12px}\n";
+    base["app.js"]="document.getElementById('b').addEventListener('click',()=>alert('"+nome+" ativo'));\n";
+    base["manifest.json"]=gerarConfig("manifest.json",nome);
+    if(tipo==="jogo") base["jogo.js"]="// loop do jogo "+nome+"\nlet pontos=0;function quadro(){pontos++;requestAnimationFrame(quadro);}quadro();\n";
+  }
+  if(tipo==="api"||tipo==="automacao"||tipo==="pc"){
+    base["index.js"]="const http=require('http');\nhttp.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({app:'"+nome+"',ok:true}));}).listen(process.env.PORT||3000);\n";
+    base["package.json"]=gerarConfig("package.json",nome);
+    base["Dockerfile"]=gerarConfig("Dockerfile",nome);
+    base["main.py"]="def main():\n    print('"+nome+" ativo')\n\nif __name__ == '__main__':\n    main()\n";
+  }
+  if(tipo==="android"){
+    base["AndroidManifest.xml"]=gerarConfig("AndroidManifest.xml",nome);
+    base["MainActivity.kt"]="package app.korvil\nimport android.app.Activity\nimport android.os.Bundle\nimport android.widget.TextView\nclass MainActivity : Activity() {\n  override fun onCreate(b: Bundle?) { super.onCreate(b); setContentView(TextView(this).apply { text = \""+nome+"\" }) }\n}\n";
+    base["build.gradle.kts"]="plugins { id(\"com.android.application\") }\nandroid { namespace = \"app.korvil\"; compileSdk = 34 }\n";
+  }
+  base[".github/workflows/pages.yml"]=gerarConfig("workflow.yml",nome);
+  return base;
+}
+var api={rodar:rodar,transpilar:transpilar,gerarConfig:gerarConfig,gerarProjeto:gerarProjeto,SISTEMAS:SISTEMAS};
+if(typeof module!=="undefined"&&module.exports) module.exports=api;
+global.KOD=api;
+})(typeof window!=="undefined"?window:globalThis);
+</script>
+<script>
+var EXEMPLO=['K-nota Exemplo hibrido K-O.D','K-definir nome = "KORVIL"','K-mostrar "Ola, " + nome',
+'K-repetir 5 vezes','  K-mostrar "7 x " + numero + " = " + (7*numero)','K-fim',
+'K-funcao dobro(x)','  K-retornar x*2','K-fim','K-mostrar "dobro de 21 = " + dobro(21)',
+'K-se dobro(21) > 40','  K-mostrar "maior que 40"','K-senao','  K-mostrar "menor"','K-fim',
+'K-javascript:','console.log("JavaScript rodando dentro do K-O.D");','K-fim-bloco',
+'K-html:','<h1 style="font-family:sans-serif;color:#7b2ff7">Previa K-O.D</h1><p>HTML dentro da linguagem.</p>','K-fim-bloco',
+'K-json:','{"linguagem":"K-O.D","hibrida":true}','K-fim-bloco','K-ativar','K-pedir "que horas sao"',
+'K-combinar site MeuSite'].join("\n");
+var ta=document.getElementById('codigo'), saida=document.getElementById('saida'), gerado=document.getElementById('gerado'), ultimoProjeto=null;
+ta.value=localStorage.getItem('kod-codigo')||EXEMPLO;
+function selos(){var n=(ta.value.match(/K-/g)||[]).length;document.getElementById('selos').innerHTML='Selos K acesos: <b>'+n+'</b> — cada K- e a celula KORVIL brilhando.';}
+ta.addEventListener('input',function(){localStorage.setItem('kod-codigo',ta.value);selos();});selos();
+function baixar(nome,texto){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:'text/plain;charset=utf-8'}));a.download=nome;a.click();setTimeout(function(){URL.revokeObjectURL(a.href)},500);}
+document.getElementById('rodar').onclick=function(){try{var r=KOD.rodar(ta.value,{aoCombinar:function(p){ultimoProjeto=p;gerado.textContent=Object.keys(p).map(function(k){return '=== '+k+' ===\n'+p[k];}).join('\n');}});
+saida.textContent=r.saida.join('\n')||'(sem saida)';
+if(r.previaHtml)document.getElementById('previa').srcdoc=(r.cssExtra?'<style>'+r.cssExtra+'</style>':'')+r.previaHtml;
+}catch(e){saida.textContent='Erro: '+e.message;}};
+document.getElementById('exemplo').onclick=function(){ta.value=EXEMPLO;localStorage.setItem('kod-codigo',ta.value);selos();};
+document.getElementById('baixarPrograma').onclick=function(){baixar('programa.kod',ta.value);};
+document.getElementById('transpilar').onclick=function(){gerado.textContent=KOD.transpilar(ta.value,document.getElementById('alvo').value);};
+document.getElementById('gerarConfig').onclick=function(){gerado.textContent=KOD.gerarConfig(document.getElementById('config').value,'meu-projeto-korvil');};
+document.getElementById('baixarProjeto').onclick=function(){if(!ultimoProjeto){gerado.textContent='Rode um K-combinar primeiro.';return;}
+baixar('projeto-kod.txt',Object.keys(ultimoProjeto).map(function(k){return '=== '+k+' ===\n'+ultimoProjeto[k];}).join('\n'));};
+document.getElementById('copiarGerado').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(gerado.textContent);};
+function codigoCompleto(){return '<!DOCTYPE html>\n'+document.documentElement.outerHTML;}
+document.getElementById('baixarCompleto').onclick=function(){baixar('kod-index.html',codigoCompleto());};
+document.getElementById('copiarCompleto').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(codigoCompleto());};
+var promptInstalar=null;window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();promptInstalar=e;document.getElementById('instalar').hidden=false;});
+document.getElementById('instalar').onclick=function(){if(promptInstalar)promptInstalar.prompt();};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+</script><!-- KORVIL formato app 2026-12-14: faixa compacta no topo, sem rolagem de pagina, centro menor -->
+<style>html,body{height:100dvh!important;max-height:100dvh;overflow:hidden!important}body{box-sizing:border-box;padding-top:30px!important}
+#korvil-faixa{position:fixed;top:0;left:0;right:0;height:30px;z-index:99999;display:flex;align-items:center;gap:10px;padding:0 10px;background:rgba(5,5,16,.94);color:#fff;font:12px system-ui,Arial;border-bottom:1px solid #7b2ff7}
+#korvil-faixa b{color:#7b2ff7;white-space:nowrap}#korvil-faixa a{color:#fff;text-decoration:none;white-space:nowrap}
+#korvil-faixa button{margin-left:auto;background:#7b2ff7;color:#000;border:0;border-radius:999px;padding:3px 10px;font:700 12px system-ui;cursor:pointer}
+@media(max-width:560px){#korvil-faixa{gap:7px;font-size:11px}#korvil-faixa .opcional{display:none}}</style>
+<nav id="korvil-faixa"><b>K-O.D</b><a href="evolucao/">Evolução</a><a href="sistema/">Sistema</a><a class="opcional" href="https://korvil-app.github.io/klone/">K-LONE</a><button id="korvil-instalar" type="button">Instalar app</button></nav>
+<script>(function(){var p=null;addEventListener('beforeinstallprompt',function(e){e.preventDefault();p=e;});
+document.getElementById('korvil-instalar').onclick=function(){if(p){p.prompt();}else{alert('Abra no Chrome e toque em Instalar app quando o navegador liberar.');}};
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}})();</script>
+</body></html>

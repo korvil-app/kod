@@ -1,0 +1,16 @@
+{
+  "name": "K-O.D — o codigo do KORVIL",
+  "short_name": "K-O.D",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#050010",
+  "theme_color": "#7b2ff7",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

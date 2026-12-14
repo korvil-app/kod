@@ -1,0 +1,4 @@
+# K-O.D no K-O.D — foco: linguagem KORVIL: comandos K-
+K-CHAMAR ia="K-O.D"
+K-EVOLUIR leve=sim sem-rolagem=sim faixa-topo=compacta
+K-SALVAR destino="sistema/" backup="Alfa" apagar=nunca duplicar=nunca

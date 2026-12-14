@@ -1,0 +1,7 @@
+# Exemplos K-O.D usados nos repos do Grupo B
+K-CHAMAR ia="Ômega"
+K-EVOLUIR itens=30 pasta="evolucao/"
+K-CHAMAR ia="K-LONE"
+K-CLONAR fonte="publica" plagio=nunca
+K-SALVAR backup="Alfa" apagar=nunca
+K-CONCLUIR destino="Ômega"
