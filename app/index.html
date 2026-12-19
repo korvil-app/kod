@@ -1,0 +1,1427 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzA1MDAxMCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTkwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMmQzZWUiIHN0cm9rZS13aWR0aD0iMTgiLz48dGV4dCB4PSIyNTYiIHk9IjMzMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIzMCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SzwvdGV4dD48cGF0aCBkPSJNMzMwIDkwIEwyNzAgMjQwIGg1NSBMMjQwIDQzMCBMMzkwIDIxMCBoLTYwIEwzODAgOTAgWiIgZmlsbD0iIzdiMmZmNyIvPjwvc3ZnPgo=">
+<title>KOD Cloud Shell — o código do KORVIL</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050010; --panel:#0d0424; --panel2:#12062e; --panel3:#160b33;
+  --border:#3b1470; --border2:#2a0e52;
+  --accent:#7b2ff7; --accent2:#b388ff; --cyan:#22d3ee;
+  --text:#e8f6ff; --muted:#9fd8ff; --dim:#8f7fc0;
+  --term-bg:#070118; --ok:#34d399; --err:#fb7185; --warn:#fbbf24;
+  --term-font:14px; --ed-font:14px;
+  --bottompad:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{
+  background:radial-gradient(900px 500px at 85% -10%,#3b1470,transparent),radial-gradient(700px 400px at 0 115%,#063a5e,transparent),var(--bg);
+  color:var(--text);font-family:Roboto,system-ui,"Segoe UI",sans-serif;font-size:14px;
+  display:flex;flex-direction:column;padding-bottom:var(--bottompad);
+}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px}
+input,select,textarea{font:inherit;color:inherit}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#3b1470;border-radius:6px}::-webkit-scrollbar-track{background:transparent}
+svg.ic{width:20px;height:20px;fill:currentColor;flex:none}
+
+/* ===== barra superior (Cloud Shell) ===== */
+header.top{
+  height:52px;flex:none;display:flex;align-items:center;gap:6px;padding:0 10px;
+  background:rgba(13,4,36,.92);border-bottom:1px solid var(--border);
+}
+.iconbtn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.iconbtn:hover{background:var(--panel3);color:#fff}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand img{width:34px;height:34px;border-radius:9px;box-shadow:0 0 14px rgba(123,47,247,.8)}
+.brand .name{font-size:17px;font-weight:500;white-space:nowrap}
+.brand .name b{color:var(--accent2);font-weight:700}
+.brand .name span{color:var(--muted)}
+.proj{display:flex;align-items:center;gap:6px;margin-left:10px;padding:6px 12px;border:1px solid var(--border);border-radius:8px;background:var(--panel2);color:var(--text);white-space:nowrap}
+.proj:hover{border-color:var(--accent)}
+.proj small{color:var(--dim)}
+.top .sp{flex:1}
+.searchbox{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--border2);border-radius:8px;padding:0 10px;height:38px;width:min(340px,32vw);color:var(--dim)}
+.searchbox input{background:none;border:0;outline:0;flex:1;min-width:0;color:var(--text)}
+.avatar{flex:none;width:36px;height:36px;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;display:grid;place-items:center;font-size:13px;box-shadow:0 0 0 2px var(--cyan)}
+
+/* ===== barra de ferramentas ===== */
+.toolbar{
+  flex:none;display:flex;align-items:center;gap:6px;padding:5px 10px;flex-wrap:wrap;
+  background:rgba(18,6,46,.85);border-bottom:1px solid var(--border2);
+}
+.tbtn{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:8px;color:var(--muted);border:1px solid transparent}
+.tbtn:hover{background:var(--panel3);color:#fff}
+.tbtn.on{background:var(--accent);color:#fff}
+.tbtn .ic{width:18px;height:18px}
+.seg{display:flex;background:var(--panel);border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.seg button{padding:6px 12px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.seg button.on{background:var(--accent);color:#fff}
+.toolbar .sp{flex:1}
+.statusdot{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:12.5px;padding:0 6px}
+.statusdot i{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
+
+/* ===== corpo ===== */
+main{flex:1;display:flex;min-height:0;position:relative}
+.activity{width:50px;flex:none;background:rgba(13,4,36,.9);border-right:1px solid var(--border2);display:flex;flex-direction:column;align-items:center;padding:6px 0;gap:2px}
+.activity button{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;color:var(--dim);position:relative}
+.activity button:hover{color:#fff}
+.activity button.on{color:var(--cyan)}
+.activity button.on::before{content:"";position:absolute;left:-4px;top:8px;bottom:8px;width:3px;border-radius:3px;background:var(--cyan)}
+.activity .sp{flex:1}
+
+.sidebar{width:248px;flex:none;background:rgba(13,4,36,.82);border-right:1px solid var(--border2);display:flex;flex-direction:column;min-height:0}
+.sidebar.hidden{display:none}
+.side-head{display:flex;align-items:center;gap:4px;padding:10px 10px 6px;color:var(--muted);font-size:12px;letter-spacing:.06em;font-weight:500}
+.side-head .sp{flex:1}
+.side-head button{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;color:var(--muted)}
+.side-head button:hover{background:var(--panel3);color:#fff}
+.side-head .ic{width:17px;height:17px}
+.tree{flex:1;overflow:auto;padding:2px 6px 14px;font-size:13.5px}
+.trow{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:7px;cursor:pointer;white-space:nowrap;color:var(--text);min-height:32px}
+.trow:hover{background:var(--panel3)}
+.trow.sel{background:rgba(123,47,247,.35)}
+.trow .ic{width:17px;height:17px}
+.trow .chev{width:16px;height:16px;color:var(--dim);transition:transform .15s}
+.trow.open .chev{transform:rotate(90deg)}
+.trow .fname{overflow:hidden;text-overflow:ellipsis}
+.tkids{margin-left:15px;border-left:1px solid var(--border2);padding-left:4px}
+.f-kod{color:var(--accent2)} .f-html{color:#fb923c} .f-css{color:var(--cyan)} .f-js{color:var(--warn)} .f-md{color:var(--muted)} .f-dir{color:var(--cyan)}
+
+/* centro: editor + terminal */
+.center{flex:1;display:flex;flex-direction:column;min-width:0;min-height:0}
+.pane-editor{flex:1;display:flex;flex-direction:column;min-height:0;background:rgba(7,1,24,.72)}
+body[data-view="terminal"] .pane-editor{display:none}
+body[data-view="editor"] .pane-term{display:none}
+.ed-tabs{display:flex;align-items:stretch;background:rgba(13,4,36,.9);border-bottom:1px solid var(--border2);overflow-x:auto;flex:none}
+.ed-tab{display:inline-flex;align-items:center;gap:8px;padding:9px 8px 9px 14px;color:var(--dim);border-right:1px solid var(--border2);white-space:nowrap;position:relative}
+.ed-tab.on{color:#fff;background:rgba(123,47,247,.18)}
+.ed-tab.on::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--cyan)}
+.ed-tab .x{width:24px;height:24px;min-height:24px;border-radius:6px;display:grid;place-items:center;color:inherit}
+.ed-tab .x:hover{background:var(--panel3)}
+.ed-tab .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);display:none}
+.ed-tab.dirty .dot{display:block}.ed-tab.dirty .x{display:none}
+.ed-actions{margin-left:auto;display:flex;align-items:center;gap:2px;padding:0 6px}
+.ed-actions button{height:34px;padding:0 10px;border-radius:8px;color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.ed-actions button:hover{background:var(--panel3);color:#fff}
+.ed-actions .run{background:var(--accent);color:#fff;font-weight:500}
+.ed-actions .ic{width:17px;height:17px}
+.ed-wrap{flex:1;display:flex;min-height:0;position:relative}
+.ed-gutter{flex:none;width:52px;overflow:hidden;white-space:pre;background:rgba(13,4,36,.55);border-right:1px solid var(--border2);color:var(--dim);font-family:"Roboto Mono",monospace;font-size:var(--ed-font);line-height:1.55;text-align:right;padding:12px 10px 12px 0;user-select:none}
+.ed-scroll{flex:1;position:relative;overflow:hidden}
+.ed-hl,.ed-ta{position:absolute;inset:0;margin:0;padding:12px 14px;font-family:"Roboto Mono",ui-monospace,monospace;font-size:var(--ed-font);line-height:1.55;white-space:pre;overflow:auto;tab-size:2}
+.ed-hl{pointer-events:none;color:var(--text)}
+.ed-ta{background:transparent;border:0;outline:0;resize:none;color:transparent;caret-color:var(--cyan)}
+.ed-ta::selection{background:rgba(123,47,247,.45)}
+.tok-k{color:var(--accent2);font-weight:700}.tok-s{color:#86efac}.tok-n{color:var(--warn)}.tok-c{color:var(--dim);font-style:italic}.tok-f{color:var(--cyan)}
+.ed-status{flex:none;display:flex;gap:16px;align-items:center;padding:4px 12px;background:var(--accent);color:#fff;font-size:12px;overflow-x:auto;white-space:nowrap}
+.ed-status .sp{flex:1}
+.empty-ed{flex:1;display:grid;place-items:center;color:var(--dim);text-align:center;padding:20px}
+.empty-ed img{width:84px;height:84px;border-radius:20px;opacity:.9;box-shadow:0 0 30px rgba(123,47,247,.7)}
+
+/* terminal */
+.pane-term{flex:none;height:42%;min-height:180px;display:flex;flex-direction:column;background:var(--term-bg);border-top:1px solid var(--border)}
+body[data-view="terminal"] .pane-term{flex:1;height:auto}
+.term-bar{flex:none;display:flex;align-items:center;gap:2px;background:rgba(13,4,36,.95);border-bottom:1px solid var(--border2);padding:3px 8px;overflow-x:auto}
+.term-bar .lbl{font-size:12px;letter-spacing:.06em;color:var(--muted);font-weight:500;padding:0 8px 0 2px;display:inline-flex;gap:7px;align-items:center}
+.term-tab{display:inline-flex;align-items:center;gap:7px;padding:7px 8px 7px 12px;border-radius:8px;color:var(--dim);white-space:nowrap}
+.term-tab.on{background:var(--panel3);color:#fff}
+.term-tab .x{width:22px;height:22px;min-height:22px;border-radius:5px;display:grid;place-items:center}
+.term-tab .x:hover{background:var(--border)}
+.term-bar .sp{flex:1}
+.term-bar .ticon{width:34px;height:34px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.term-bar .ticon:hover{background:var(--panel3);color:#fff}
+.term-bar .ic{width:17px;height:17px}
+.term-body{flex:1;overflow:auto;padding:10px 14px 16px;font-family:"Roboto Mono",ui-monospace,monospace;font-size:var(--term-font);line-height:1.5;cursor:text}
+.term-out{white-space:pre-wrap;word-break:break-word}
+.term-out .cmdline{color:#fff}
+.p-user{color:var(--cyan);font-weight:700}.p-host{color:var(--ok)}.p-path{color:var(--accent2);font-weight:700}.p-sym{color:var(--muted)}
+.o-dir{color:var(--cyan);font-weight:700}.o-kod{color:var(--accent2);font-weight:700}.o-err{color:var(--err)}.o-ok{color:var(--ok)}.o-dim{color:var(--dim)}.o-warn{color:var(--warn)}
+.banner{color:var(--muted)}
+.banner b{color:#fff}.banner .cy{color:var(--cyan)}
+.term-inputrow{display:flex;align-items:baseline;gap:0}
+.term-inputrow .prompt{white-space:pre}
+.term-inputrow input{flex:1;background:none;border:0;outline:0;color:#fff;font-family:inherit;font-size:inherit;caret-color:var(--cyan);min-width:40px;padding:0;min-height:24px}
+
+/* painéis laterais (prévia / apps / config / ajuda) */
+.drawer{position:absolute;top:0;right:0;bottom:0;width:min(560px,100%);background:var(--panel);border-left:1px solid var(--border);z-index:30;display:none;flex-direction:column;box-shadow:-18px 0 40px rgba(0,0,0,.55)}
+.drawer.open{display:flex}
+.drawer-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--border2)}
+.drawer-head h2{font-size:15px;margin:0;font-weight:500;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.drawer-body{flex:1;overflow:auto;padding:14px}
+.prev-bar{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--border2);flex-wrap:wrap}
+.prev-bar .addr{flex:1;min-width:150px;display:flex;align-items:center;gap:7px;background:var(--panel2);border:1px solid var(--border2);border-radius:8px;padding:0 10px;height:38px;font-family:"Roboto Mono",monospace;font-size:12.5px;color:var(--muted)}
+.prev-bar select{background:var(--panel2);border:1px solid var(--border);border-radius:8px;height:38px;padding:0 8px}
+.prev-frame{flex:1;width:100%;border:0;background:#fff;min-height:0}
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px}
+.app-card{display:flex;flex-direction:column;gap:5px;padding:14px 12px;background:var(--panel2);border:1px solid var(--border2);border-radius:14px;color:var(--text);text-decoration:none;min-height:92px}
+.app-card:hover{border-color:var(--accent);box-shadow:0 0 14px rgba(123,47,247,.45)}
+.app-card b{font-size:14.5px}.app-card span{font-size:12px;color:var(--dim);line-height:1.35}
+.app-card .go{margin-top:auto;color:var(--cyan);font-size:12px;font-weight:500}
+.set-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--border2)}
+.set-row .tx{flex:1}.set-row .tx b{display:block;font-weight:500}.set-row .tx span{font-size:12.5px;color:var(--dim)}
+.set-row select,.set-row input[type=range]{accent-color:var(--accent)}
+.set-row select{background:var(--panel2);border:1px solid var(--border);border-radius:8px;height:38px;padding:0 8px}
+.switch{width:50px;height:30px;min-height:30px;border-radius:99px;background:var(--panel3);border:1px solid var(--border);position:relative;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--dim);transition:.18s}
+.switch.on{background:var(--accent)}.switch.on::after{left:23px;background:#fff}
+.help-table{width:100%;border-collapse:collapse;font-size:13px}
+.help-table td{padding:7px 8px;border-bottom:1px solid var(--border2);vertical-align:top}
+.help-table td:first-child{font-family:"Roboto Mono",monospace;color:var(--cyan);white-space:nowrap}
+h3.sec{margin:18px 0 6px;font-size:13px;letter-spacing:.05em;color:var(--muted)}
+h3.sec:first-child{margin-top:0}
+
+/* ícone da IA fixo + assistente */
+.ai-fab{position:fixed;right:16px;bottom:calc(16px + var(--bottompad));z-index:60;width:62px;height:62px;border-radius:50%;padding:0;box-shadow:0 6px 24px rgba(123,47,247,.75),0 0 0 2px var(--cyan);overflow:hidden;background:var(--bg)}
+.ai-fab img{width:100%;height:100%;display:block}
+.ai-fab:active{transform:scale(.95)}
+.ai-panel{position:fixed;right:14px;bottom:calc(90px + var(--bottompad));z-index:59;width:min(370px,calc(100vw - 28px));max-height:min(540px,72vh);background:var(--panel);border:1px solid var(--border);border-radius:18px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 18px 50px rgba(0,0,0,.65)}
+.ai-panel.open{display:flex}
+.ai-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(90deg,rgba(123,47,247,.4),rgba(34,211,238,.18));border-bottom:1px solid var(--border2)}
+.ai-head img{width:38px;height:38px;border-radius:11px}
+.ai-head b{display:block}.ai-head span{font-size:12px;color:var(--muted)}
+.ai-msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:150px}
+.msg{max-width:88%;padding:9px 12px;border-radius:14px;line-height:1.45;font-size:13.5px;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:var(--panel3);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--accent);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg code{font-family:"Roboto Mono",monospace;color:var(--cyan)}
+.ai-chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
+.ai-chips button{border:1px solid var(--border);border-radius:99px;padding:6px 12px;color:var(--muted);font-size:12.5px}
+.ai-chips button:hover{border-color:var(--cyan);color:#fff}
+.ai-form{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--border2)}
+.ai-form input{flex:1;background:var(--panel2);border:1px solid var(--border);border-radius:99px;padding:0 14px;outline:0;min-height:42px;min-width:0}
+.ai-form button{width:44px;height:44px;border-radius:50%;background:var(--accent);color:#fff;display:grid;place-items:center;flex:none}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(26px + var(--bottompad));z-index:80;background:var(--panel3);border:1px solid var(--accent);color:#fff;padding:11px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.ctxmenu{position:fixed;z-index:90;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:5px;min-width:190px;display:none;box-shadow:0 14px 40px rgba(0,0,0,.65)}
+.ctxmenu.open{display:block}
+.ctxmenu button{display:flex;width:100%;align-items:center;gap:10px;padding:9px 11px;border-radius:8px;text-align:left;color:var(--text)}
+.ctxmenu button:hover{background:var(--panel3)}
+.ctxmenu .ic{width:17px;height:17px;color:var(--muted)}
+.modal-bg{position:fixed;inset:0;background:rgba(2,0,10,.7);z-index:70;display:none;place-items:center;padding:18px}
+.modal-bg.open{display:grid}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;width:min(420px,100%);padding:20px}
+.modal h2{margin:0 0 6px;font-size:17px}
+.modal p{color:var(--muted);margin:0 0 14px;line-height:1.5}
+.modal input[type=text]{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:10px;padding:0 12px;min-height:44px;outline:0}
+.modal .row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.btn{padding:9px 18px;border-radius:10px;border:1px solid var(--border);color:var(--muted)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:500}
+.btn.danger{background:#e11d48;border-color:#e11d48;color:#fff}
+
+@media(max-width:560px){
+  .proj{display:none}
+  .brand .name{font-size:15px}
+}
+@media(max-width:820px){
+  .searchbox{display:none}
+  .proj small{display:none}
+  .brand .name span{display:none}
+  .activity{display:none}
+  .sidebar{position:absolute;z-index:25;top:0;bottom:0;left:0;box-shadow:18px 0 40px rgba(0,0,0,.55)}
+  .sidebar.hidden{display:none}
+  .pane-term{height:46%}
+  .toolbar .hide-m{display:none}
+  .statusdot{display:none}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-view="split">
+
+<header class="top">
+  <button class="iconbtn" id="btnMenu" aria-label="Mostrar ou ocultar arquivos"><svg class="ic" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg></button>
+  <div class="brand">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzA1MDAxMCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTkwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMmQzZWUiIHN0cm9rZS13aWR0aD0iMTgiLz48dGV4dCB4PSIyNTYiIHk9IjMzMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIzMCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SzwvdGV4dD48cGF0aCBkPSJNMzMwIDkwIEwyNzAgMjQwIGg1NSBMMjQwIDQzMCBMMzkwIDIxMCBoLTYwIEwzODAgOTAgWiIgZmlsbD0iIzdiMmZmNyIvPjwvc3ZnPgo=" alt="Logo original do KOD">
+    <div class="name"><b>KOD</b> <span>Cloud Shell</span></div>
+  </div>
+  <button class="proj" id="btnProj" title="Projeto KORVIL"><small>projeto</small> korvil / kod <svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M7 10l5 5 5-5z"/></svg></button>
+  <div class="sp"></div>
+  <label class="searchbox"><svg class="ic" style="width:18px;height:18px" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg><input id="topSearch" type="text" placeholder="Buscar arquivo ou comando (ex.: programa.kod, help)"></label>
+  <button class="iconbtn" id="btnAppsTop" aria-label="Apps do KORVIL" title="Apps do KORVIL"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></button>
+  <button class="iconbtn" id="btnHelpTop" aria-label="Ajuda" title="Ajuda"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 17h-2v-2h2zm2.07-7.75-.9.92A3.5 3.5 0 0 0 13 15h-2v-.5a3.5 3.5 0 0 1 1.17-2.83l1.24-1.26A2 2 0 1 0 10 9H8a4 4 0 1 1 8 0 3.8 3.8 0 0 1-.93 2.25z"/></svg></button>
+  <button class="iconbtn" id="btnSettingsTop" aria-label="Configurações" title="Configurações"><svg class="ic" viewBox="0 0 24 24"><path d="M19.14 12.94a7.4 7.4 0 0 0 0-1.88l2.03-1.58-2-3.46-2.4 1a7.6 7.6 0 0 0-1.62-.94L14.78 3h-4l-.36 2.6a7.6 7.6 0 0 0-1.63.94l-2.4-1-2 3.46 2.03 1.58a7.4 7.4 0 0 0 0 1.88L4.39 14.53l2 3.46 2.4-1a7.6 7.6 0 0 0 1.63.94l.36 2.6h4l.36-2.6a7.6 7.6 0 0 0 1.62-.94l2.4 1 2-3.46zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg></button>
+  <div class="avatar" title="K-TP">K</div>
+</header>
+
+<div class="toolbar">
+  <div class="seg" role="tablist" aria-label="Modo de tela">
+    <button data-view="terminal"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-9 12H5v-2h6zM9 8l-3 3 3 3 1.41-1.41L8.83 11l1.58-1.59z"/></svg>Terminal</button>
+    <button data-view="split" class="on">Editor + Terminal</button>
+    <button data-view="editor" class="hide-m">Editor</button>
+  </div>
+  <button class="tbtn" id="btnPreview"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 5-5 5 5 0 0 1-5 5zm0-8a3 3 0 1 0 3 3 3 3 0 0 0-3-3z"/></svg>Prévia da Web</button>
+  <button class="tbtn hide-m" id="btnUpload"><svg class="ic" viewBox="0 0 24 24"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>Enviar arquivo</button>
+  <button class="tbtn hide-m" id="btnDownloadAll"><svg class="ic" viewBox="0 0 24 24"><path d="M19 9h-4V3H9v6H5l7 7zM5 18h14v2H5z"/></svg>Baixar projeto</button>
+  <input type="file" id="fileInput" hidden multiple>
+  <div class="sp"></div>
+  <span class="statusdot"><i></i>VM do KOD ativa · sessão local</span>
+  <button class="tbtn" id="btnRestart" title="Reiniciar a sessão do terminal"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z"/></svg><span class="hide-m">Reiniciar</span></button>
+</div>
+
+<main>
+  <nav class="activity" aria-label="Atividades">
+    <button class="on" id="actFiles" title="Explorador de arquivos"><svg class="ic" viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"/></svg></button>
+    <button id="actSearch" title="Buscar"><svg class="ic" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button>
+    <button id="actTerm" title="Novo terminal"><svg class="ic" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-9 12H5v-2h6zM9 8l-3 3 3 3 1.41-1.41L8.83 11l1.58-1.59z"/></svg></button>
+    <button id="actApps" title="Apps do KORVIL interligados"><svg class="ic" viewBox="0 0 24 24"><path d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"/></svg></button>
+    <div class="sp"></div>
+    <button id="actSettings" title="Configurações"><svg class="ic" viewBox="0 0 24 24"><path d="M19.14 12.94a7.4 7.4 0 0 0 0-1.88l2.03-1.58-2-3.46-2.4 1a7.6 7.6 0 0 0-1.62-.94L14.78 3h-4l-.36 2.6a7.6 7.6 0 0 0-1.63.94l-2.4-1-2 3.46 2.03 1.58a7.4 7.4 0 0 0 0 1.88L4.39 14.53l2 3.46 2.4-1a7.6 7.6 0 0 0 1.63.94l.36 2.6h4l.36-2.6a7.6 7.6 0 0 0 1.62-.94l2.4 1 2-3.46zM12 15.5A3.5 3.5 0 1 1 15.5 12 3.5 3.5 0 0 1 12 15.5z"/></svg></button>
+  </nav>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="side-head">EXPLORADOR · ~ (HOME)
+      <div class="sp"></div>
+      <button id="btnNewFile" title="Novo arquivo"><svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm2 16H8v-2h8zm0-4H8v-2h8zm-3-5V3.5L18.5 9z"/></svg></button>
+      <button id="btnNewFolder" title="Nova pasta"><svg class="ic" viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2zm-6 9h-3v3h-2v-3H6v-2h3V9h2v3h3z"/></svg></button>
+      <button id="btnRefreshTree" title="Atualizar"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z"/></svg></button>
+    </div>
+    <div class="tree" id="tree"></div>
+  </aside>
+
+  <section class="center">
+    <div class="pane-editor" id="paneEditor">
+      <div class="ed-tabs" id="edTabs">
+        <div class="ed-actions">
+          <button id="btnRun" class="run" title="Rodar o arquivo KOD aberto"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Rodar</button>
+          <button id="btnSave" title="Salvar (Ctrl+S)"><svg class="ic" viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V7zm-5 16a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm3-10H5V5h10z"/></svg><span class="hide-m">Salvar</span></button>
+          <button id="btnEdPreview" title="Prévia da Web"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17a5 5 0 1 1 5-5 5 5 0 0 1-5 5zm0-8a3 3 0 1 0 3 3 3 3 0 0 0-3-3z"/></svg></button>
+        </div>
+      </div>
+      <div class="ed-wrap" id="edWrap">
+        <div class="ed-gutter" id="edGutter">1</div>
+        <div class="ed-scroll">
+          <pre class="ed-hl" id="edHl" aria-hidden="true"></pre>
+          <textarea class="ed-ta" id="edTa" spellcheck="false" aria-label="Editor de código"></textarea>
+        </div>
+      </div>
+      <div class="ed-status"><span id="stPath">~/programa.kod</span><span id="stLang">KOD</span><div class="sp"></div><span id="stPos">Ln 1, Col 1</span><span>UTF-8</span><span>KORVIL</span></div>
+    </div>
+
+    <div class="pane-term" id="paneTerm">
+      <div class="term-bar" id="termBar">
+        <span class="lbl"><svg class="ic" style="width:16px;height:16px" viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm-9 12H5v-2h6zM9 8l-3 3 3 3 1.41-1.41L8.83 11l1.58-1.59z"/></svg>TERMINAL</span>
+        <span id="termTabs" style="display:contents"></span>
+        <button class="ticon" id="btnNewTerm" title="Novo terminal"><svg class="ic" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></svg></button>
+        <div class="sp"></div>
+        <button class="ticon" id="btnCopyTerm" title="Copiar saída do terminal"><svg class="ic" viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11z"/></svg></button>
+        <button class="ticon" id="btnClearTerm" title="Limpar terminal"><svg class="ic" viewBox="0 0 24 24"><path d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6zM19 4h-3.5l-1-1h-5l-1 1H5v2h14z"/></svg></button>
+        <button class="ticon" id="btnMaxTerm" title="Maximizar / restaurar terminal"><svg class="ic" viewBox="0 0 24 24"><path d="M7 14H5v5h5v-2H7zm-2-4h2V7h3V5H5zm12 7h-3v2h5v-5h-2zM14 5v2h3v3h2V5z"/></svg></button>
+      </div>
+      <div id="termBodies" style="flex:1;display:flex;min-height:0"></div>
+    </div>
+  </section>
+
+  <!-- prévia da web -->
+  <aside class="drawer" id="drawerPreview" aria-label="Prévia da Web">
+    <div class="drawer-head"><h2>Prévia da Web</h2>
+      <button class="iconbtn" data-close aria-label="Fechar prévia"><svg class="ic" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="prev-bar">
+      <button class="iconbtn" id="prevReload" aria-label="Recarregar prévia"><svg class="ic" viewBox="0 0 24 24"><path d="M17.65 6.35A8 8 0 1 0 19.73 14h-2.08a6 6 0 1 1-1.41-6.24L13 11h7V4z"/></svg></button>
+      <div class="addr"><svg class="ic" style="width:15px;height:15px" viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zm-6 9a2 2 0 1 1 2-2 2 2 0 0 1-2 2zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0z"/></svg><span id="prevAddr">https://8080-kod.korvil.dev/</span></div>
+      <select id="prevPort" aria-label="Porta da prévia">
+        <option value="8080">Porta 8080</option><option value="3000">Porta 3000</option>
+        <option value="5000">Porta 5000</option><option value="8000">Porta 8000</option>
+      </select>
+    </div>
+    <iframe class="prev-frame" id="prevFrame" title="Prévia do site" sandbox="allow-scripts"></iframe>
+  </aside>
+
+  <!-- apps KORVIL -->
+  <aside class="drawer" id="drawerApps" aria-label="Apps do KORVIL">
+    <div class="drawer-head"><h2>Apps do KORVIL interligados</h2>
+      <button class="iconbtn" data-close aria-label="Fechar apps"><svg class="ic" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="drawer-body"><div class="apps-grid" id="appsGrid"></div></div>
+  </aside>
+
+  <!-- configurações -->
+  <aside class="drawer" id="drawerSettings" aria-label="Configurações">
+    <div class="drawer-head"><h2>Configurações</h2>
+      <button class="iconbtn" data-close aria-label="Fechar configurações"><svg class="ic" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="drawer-body">
+      <h3 class="sec">TERMINAL</h3>
+      <div class="set-row"><div class="tx"><b>Tamanho da fonte do terminal</b><span id="termFontVal">14 px</span></div>
+        <input type="range" id="setTermFont" min="11" max="20" value="14" aria-label="Fonte do terminal"></div>
+      <div class="set-row"><div class="tx"><b>Mensagem de boas-vindas</b><span>Banner ao abrir um terminal novo</span></div>
+        <button class="switch on" id="setBanner" aria-label="Mensagem de boas-vindas"></button></div>
+      <div class="set-row"><div class="tx"><b>Tema do terminal</b><span>Cores da tela do terminal</span></div>
+        <select id="setTheme"><option value="kod">KOD roxo</option><option value="preto">Preto</option><option value="azul">Azul profundo</option></select></div>
+      <h3 class="sec">EDITOR</h3>
+      <div class="set-row"><div class="tx"><b>Tamanho da fonte do editor</b><span id="edFontVal">14 px</span></div>
+        <input type="range" id="setEdFont" min="11" max="20" value="14" aria-label="Fonte do editor"></div>
+      <div class="set-row"><div class="tx"><b>Salvar automaticamente</b><span>Grava no arquivo ao parar de digitar</span></div>
+        <button class="switch" id="setAutosave" aria-label="Salvar automaticamente"></button></div>
+      <div class="set-row"><div class="tx"><b>Quebra de linha</b><span>Quebrar linhas longas no editor</span></div>
+        <button class="switch" id="setWrap" aria-label="Quebra de linha"></button></div>
+      <h3 class="sec">SESSÃO</h3>
+      <div class="set-row"><div class="tx"><b>Usuário e máquina</b><span>ktp@korvil · VM do KOD</span></div></div>
+      <div class="set-row"><div class="tx"><b>Reiniciar sessão</b><span>Limpa os terminais e volta para a home</span></div>
+        <button class="btn" id="setRestart">Reiniciar</button></div>
+      <div class="set-row"><div class="tx"><b>Restaurar arquivos de fábrica</b><span>Volta a home ao estado inicial do KOD</span></div>
+        <button class="btn danger" id="setResetFs">Restaurar</button></div>
+    </div>
+  </aside>
+
+  <!-- ajuda -->
+  <aside class="drawer" id="drawerHelp" aria-label="Ajuda">
+    <div class="drawer-head"><h2>Ajuda — comandos do KOD Cloud Shell</h2>
+      <button class="iconbtn" data-close aria-label="Fechar ajuda"><svg class="ic" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+    </div>
+    <div class="drawer-body" id="helpBody"></div>
+  </aside>
+</main>
+
+<!-- ícone da IA do KOD, fixo no canto inferior direito -->
+<button class="ai-fab" id="aiFab" aria-label="Abrir o assistente do KOD" title="KOD — assistente">
+  <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzA1MDAxMCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTkwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMmQzZWUiIHN0cm9rZS13aWR0aD0iMTgiLz48dGV4dCB4PSIyNTYiIHk9IjMzMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIzMCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SzwvdGV4dD48cGF0aCBkPSJNMzMwIDkwIEwyNzAgMjQwIGg1NSBMMjQwIDQzMCBMMzkwIDIxMCBoLTYwIEwzODAgOTAgWiIgZmlsbD0iIzdiMmZmNyIvPjwvc3ZnPgo=" alt="Ícone original do KOD">
+</button>
+<section class="ai-panel" id="aiPanel" aria-label="Assistente do KOD">
+  <div class="ai-head">
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgcng9IjExMCIgZmlsbD0iIzA1MDAxMCIvPjxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTkwIiBmaWxsPSJub25lIiBzdHJva2U9IiMyMmQzZWUiIHN0cm9rZS13aWR0aD0iMTgiLz48dGV4dCB4PSIyNTYiIHk9IjMzMCIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjIzMCIgZm9udC13ZWlnaHQ9IjkwMCIgZmlsbD0iI2ZmZmZmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSI+SzwvdGV4dD48cGF0aCBkPSJNMzMwIDkwIEwyNzAgMjQwIGg1NSBMMjQwIDQzMCBMMzkwIDIxMCBoLTYwIEwzODAgOTAgWiIgZmlsbD0iIzdiMmZmNyIvPjwvc3ZnPgo=" alt="Logo original do KOD">
+    <div style="flex:1;min-width:0"><b>KOD</b><span>a linguagem do KORVIL · online</span></div>
+    <button class="iconbtn" id="aiClose" aria-label="Fechar assistente"><svg class="ic" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+  </div>
+  <div class="ai-msgs" id="aiMsgs"></div>
+  <div class="ai-chips">
+    <button data-ai="rodar o exemplo">Rodar o exemplo</button>
+    <button data-ai="listar arquivos">Listar arquivos</button>
+    <button data-ai="criar site MeuSite">Criar site MeuSite</button>
+    <button data-ai="ajuda">Ajuda</button>
+  </div>
+  <form class="ai-form" id="aiForm">
+    <input id="aiInput" type="text" placeholder="Peça ao KOD… (ex.: rodar programa.kod)" autocomplete="off">
+    <button type="submit" aria-label="Enviar"><svg class="ic" viewBox="0 0 24 24"><path d="M3.4 20.4 21.85 12 3.4 3.6l-.01 6.53L14 12 3.39 13.87z"/></svg></button>
+  </form>
+</section>
+
+<div class="ctxmenu" id="ctxMenu"></div>
+<div class="modal-bg" id="modalBg"><div class="modal" role="dialog" aria-modal="true">
+  <h2 id="modalTitle">Novo arquivo</h2><p id="modalText"></p>
+  <input type="text" id="modalInput" autocomplete="off">
+  <div class="row"><button class="btn" id="modalCancel">Cancelar</button><button class="btn primary" id="modalOk">Criar</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+var toastT=null;
+function toast(m){var t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show")},2600)}
+
+/* ================= sistema de arquivos virtual (sessão) ================= */
+var EXEMPLO=['K-nota Exemplo híbrido K-O.D','K-definir nome = "KORVIL"','K-mostrar "Ola, " + nome','','K-definir numero = 7','K-repetir 5 vezes','  K-mostrar "7 x " + numero + " = " + (7*numero)','  K-definir numero = numero + 1','K-fim','','K-funcao dobro(x)','  K-retornar x*2','K-fim','K-mostrar "dobro de 21 = " + dobro(21)','','K-se dobro(21) > 40','  K-mostrar "maior que 40"','K-senao','  K-mostrar "menor"','K-fim','','K-ativar','K-pedir "que horas sao"'].join("\n")+"\n";
+var INDEX_HTML='<!DOCTYPE html>\n<html lang="pt-BR">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>MeuSite — gerado pelo KOD</title>\n<link rel="stylesheet" href="estilo.css">\n</head>\n<body>\n<h1>MeuSite</h1>\n<p>Gerado pelo K-O.D, a linguagem do KORVIL.</p>\n<button id="b">Ativar</button>\n<script src="app.js"><\/script>\n</body>\n</html>\n';
+function dir(children){return{type:"dir",children:children||{}}}
+function file(content){return{type:"file",content:content||""}}
+function seedFs(){return dir({
+  "README.md":file("# KOD Cloud Shell\n\nO codigo do KORVIL, num terminal de verdade.\n\n- `help` lista os comandos\n- `kod rodar programa.kod` roda a linguagem KOD\n- `K-combinar site MeuSite` gera um projeto inteiro\n- Editor, previa da web e apps do KORVIL interligados\n"),
+  "programa.kod":file(EXEMPLO),
+  "index.html":file(INDEX_HTML),
+  "estilo.css":file("body{background:#050010;color:#e8f6ff;font-family:system-ui;text-align:center;padding:48px 20px}h1{color:#b388ff;font-size:44px}button{background:#7b2ff7;color:#fff;border:0;padding:13px 26px;border-radius:12px;font-size:16px;cursor:pointer;box-shadow:0 0 18px #7b2ff7}\n"),
+  "app.js":file("document.getElementById('b').addEventListener('click',function(){this.textContent='MeuSite ativo';});\n"),
+  "projetos":dir({"MeuSite":dir({
+    "Inicio":file("K-nome: MeuSite\nK-tipo: site\nK-pagina-inicial: sim\n"),
+    "Codigo":file('K-definir nome = "MeuSite"\nK-mostrar "Ola, " + nome\nK-ativar\n'),
+    "index.html":file(INDEX_HTML),"estilo.css":file("body{background:#050010;color:#e8f6ff;font-family:system-ui}h1{color:#b388ff}\n")
+  })}),
+  "documentos":dir({"linguagem-kod.md":file("# Linguagem KOD\n\nK-definir nome = \"KORVIL\"\nK-mostrar \"Ola, \" + nome\nK-repetir 3 vezes ... K-fim\nK-se / K-senao / K-fim\nK-funcao dobro(x) / K-retornar x*2 / K-fim\nK-ativar — liga os sistemas KORVIL\nK-pedir \"que horas sao\"\nK-combinar site MeuSite — gera projeto\n")}),
+  ".kodrc":file("# configuracao do KOD\nexport KORVIL=ativo\nexport EDITOR=kod\n")
+})}
+var FS=seedFs();
+function resolveParts(cwd,p){
+  if(!p||p==="~")return p==="~"?[]:cwd.slice();
+  var parts=p.charAt(0)==="/"?[]:(p.indexOf("~/")===0?[]:cwd.slice());
+  var segs=p.replace(/^~\//,"").split("/");
+  for(var i=0;i<segs.length;i++){var s=segs[i];
+    if(!s||s===".")continue;
+    if(s==="..")parts.pop(); else if(s==="~")parts=[]; else parts.push(s);}
+  return parts;
+}
+function getNode(parts){var n=FS;for(var i=0;i<parts.length;i++){if(!n||n.type!=="dir")return null;n=n.children[parts[i]]}return n||null}
+function parentOf(parts){return getNode(parts.slice(0,-1))}
+function pathStr(parts){return parts.length?"~/"+parts.join("/"):"~"}
+function absStr(parts){return "/home/ktp"+(parts.length?"/"+parts.join("/"):"")}
+function walk(node,prefix,out){Object.keys(node.children).sort().forEach(function(k){var c=node.children[k];var p=prefix?prefix+"/"+k:k;out.push({path:p,node:c});if(c.type==="dir")walk(c,p,out)});return out}
+
+/* ================= linguagem KOD ================= */
+var SISTEMAS=["K-A.I","K-B.D","K-O.R","SISTEMA K","K-TP","K-AFORTUNADO","K-ALMA","S.O.K.","Alfa","Omega","Forja","K.L","K-OMFOME","K-ONVERSA","K-EDITOR","K-LONE"];
+/* avaliador de expressões (sem eval): números, textos, variáveis, + - * / %, comparações, funções */
+function tokenizeExpr(s){
+  var toks=[],i=0;
+  while(i<s.length){var c=s[i];
+    if(/\s/.test(c)){i++;continue}
+    if(c==='"'||c==="'"){var j=i+1,out="";while(j<s.length&&s[j]!==c){if(s[j]==="\\"&&j+1<s.length){out+=s[j+1];j+=2}else{out+=s[j];j++}}toks.push({t:"str",v:out});i=j+1;continue}
+    if(/[0-9]/.test(c)||(c==="."&&/[0-9]/.test(s[i+1]||""))){var m=s.slice(i).match(/^[0-9]*\.?[0-9]+/);toks.push({t:"num",v:parseFloat(m[0])});i+=m[0].length;continue}
+    if(/[A-Za-z_À-ÿ]/.test(c)){var m2=s.slice(i).match(/^[A-Za-z_À-ÿ][\wÀ-ÿ]*/);toks.push({t:"id",v:m2[0]});i+=m2[0].length;continue}
+    var two=s.slice(i,i+2);
+    if([">=","<=","==","!=","&&","||"].indexOf(two)>=0){toks.push({t:"op",v:two});i+=2;continue}
+    if("+-*/%()<>!,".indexOf(c)>=0){toks.push({t:"op",v:c});i++;continue}
+    throw new Error("caractere inesperado: "+c);
+  }
+  return toks;
+}
+function evalExpr(s,vars,funcs){
+  var toks=tokenizeExpr(s),pos=0;
+  function peek(){return toks[pos]} function next(){return toks[pos++]}
+  function parseOr(){var v=parseAnd();while(peek()&&peek().v==="||"){next();var r=parseAnd();v=!!(v||r)}return v}
+  function parseAnd(){var v=parseCmp();while(peek()&&peek().v==="&&"){next();var r=parseCmp();v=!!(v&&r)}return v}
+  function parseCmp(){var v=parseAdd();while(peek()&&[">","<",">=","<=","==","!="].indexOf(peek().v)>=0){var op=next().v,r=parseAdd();
+    v=op===">"?v>r:op==="<"?v<r:op===">="?v>=r:op==="<="?v<=r:op==="=="?v==r:v!=r}return v}
+  function parseAdd(){var v=parseMul();while(peek()&&(peek().v==="+"||peek().v==="-")){var op=next().v,r=parseMul();
+    v=op==="+"?(typeof v==="string"||typeof r==="string"?String(v)+String(r):v+r):v-r}return v}
+  function parseMul(){var v=parseUnary();while(peek()&&["*","/","%"].indexOf(peek().v)>=0){var op=next().v,r=parseUnary();
+    v=op==="*"?v*r:op==="/"?v/r:v%r}return v}
+  function parseUnary(){if(peek()&&peek().v==="-"){next();return -parseUnary()}if(peek()&&peek().v==="!"){next();return !parseUnary()}return parseAtom()}
+  function parseAtom(){var tk=next();if(!tk)throw new Error("expressão incompleta");
+    if(tk.t==="num"||tk.t==="str")return tk.v;
+    if(tk.v==="("){var v=parseOr();if(!peek()||peek().v!==")")throw new Error("faltou fechar parêntese");next();return v}
+    if(tk.t==="id"){
+      if(tk.v==="verdadeiro"||tk.v==="true")return true;
+      if(tk.v==="falso"||tk.v==="false")return false;
+      if(peek()&&peek().v==="("){next();var args=[];
+        if(!(peek()&&peek().v===")")){args.push(parseOr());while(peek()&&peek().v===","){next();args.push(parseOr())}}
+        if(!peek()||peek().v!==")")throw new Error("faltou fechar parêntese");next();
+        if(!funcs[tk.v])throw new Error("função não definida: "+tk.v);
+        return funcs[tk.v].apply(null,args);}
+      if(!(tk.v in vars))throw new Error("variável não definida: "+tk.v);
+      return vars[tk.v];}
+    throw new Error("expressão inválida perto de: "+tk.v);}
+  var v=parseOr();
+  if(pos<toks.length)throw new Error("sobrou na expressão: "+toks[pos].v);
+  return v;
+}
+function fmtVal(v){if(typeof v==="boolean")return v?"verdadeiro":"falso";return String(v)}
+/* roda código KOD; print(linha, classe) recebe a saída */
+function runKod(code,print,cwd){
+  var lines=code.split("\n"),vars={},funcs={},guard=0;
+  function execBlock(start,end,localVars){
+    var i=start;
+    while(i<end){
+      if(++guard>20000)throw new Error("limite de execução atingido (laço infinito?)");
+      var t=lines[i].trim();i++;
+      if(!t||t.indexOf("K-nota")===0||t.indexOf("//")===0)continue;
+      var m;
+      if(m=t.match(/^K-definir\s+([A-Za-z_À-ÿ][\wÀ-ÿ]*)\s*=\s*(.+)$/)){localVars[m[1]]=evalExpr(m[2],localVars,funcs);continue}
+      if(m=t.match(/^K-mostrar\s+(.+)$/)){print(fmtVal(evalExpr(m[1],localVars,funcs)));continue}
+      if(t==="K-ativar"){print("SISTEMAS KORVIL ATIVOS ("+SISTEMAS.length+"): "+SISTEMAS.join(", "),"o-ok");continue}
+      if(m=t.match(/^K-pedir\s+"?([^"]*)"?$/)){
+        var p=m[1].toLowerCase(),agora=new Date();
+        if(p.indexOf("hora")>=0)print("Agora são "+agora.toLocaleTimeString("pt-BR")+".");
+        else if(p.indexOf("data")>=0||p.indexOf("dia")>=0)print("Hoje é "+agora.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long",year:"numeric"})+".");
+        else print("Pedido recebido, senhor: "+m[1]);continue}
+      if(m=t.match(/^K-combinar\s+(\S+)\s+(\S+)$/)){gerarProjeto(m[1],m[2],cwd,print);continue}
+      if(m=t.match(/^K-funcao\s+([A-Za-z_À-ÿ][\wÀ-ÿ]*)\s*\(([^)]*)\)$/)){
+        var fname=m[1],params=m[2].split(",").map(function(x){return x.trim()}).filter(Boolean);
+        var depth=1,j=i;
+        while(j<end){var lt=lines[j].trim();
+          if(/^K-(funcao|repetir|se|enquanto)\b/.test(lt))depth++;
+          if(lt==="K-fim"){depth--;if(depth===0)break}
+          j++}
+        (function(bodyStart,bodyEnd,params){
+          funcs[fname]=function(){
+            var lv=Object.assign({},vars);
+            for(var k=0;k<params.length;k++)lv[params[k]]=arguments[k];
+            try{execBlock(bodyStart,bodyEnd,lv)}catch(e){if(e&&e.__ret!==undefined)return e.__ret;throw e}
+            return ""};
+        })(i,j,params);
+        i=j+1;continue}
+      if(m=t.match(/^K-retornar\s+(.+)$/)){throw{__ret:evalExpr(m[1],localVars,funcs)}}
+      if(m=t.match(/^K-repetir\s+(.+?)\s+vezes$/)){
+        var n=Math.floor(Number(evalExpr(m[1],localVars,funcs))),depth2=1,j2=i;
+        while(j2<end){var lt2=lines[j2].trim();
+          if(/^K-(funcao|repetir|se|enquanto)\b/.test(lt2))depth2++;
+          if(lt2==="K-fim"){depth2--;if(depth2===0)break}
+          j2++}
+        for(var r=0;r<n;r++)execBlock(i,j2,localVars);
+        i=j2+1;continue}
+      if(m=t.match(/^K-enquanto\s+(.+)$/)){
+        var cond=m[1],depth3=1,j3=i;
+        while(j3<end){var lt3=lines[j3].trim();
+          if(/^K-(funcao|repetir|se|enquanto)\b/.test(lt3))depth3++;
+          if(lt3==="K-fim"){depth3--;if(depth3===0)break}
+          j3++}
+        var voltas=0;
+        while(evalExpr(cond,localVars,funcs)){if(++voltas>1000)throw new Error("K-enquanto passou de 1000 voltas");execBlock(i,j3,localVars)}
+        i=j3+1;continue}
+      if(m=t.match(/^K-se\s+(.+)$/)){
+        var cond2=m[1],depth4=1,j4=i,senaoAt=-1;
+        while(j4<end){var lt4=lines[j4].trim();
+          if(/^K-(funcao|repetir|se|enquanto)\b/.test(lt4))depth4++;
+          else if(lt4==="K-senao"&&depth4===1)senaoAt=j4;
+          else if(lt4==="K-fim"){depth4--;if(depth4===0)break}
+          j4++}
+        if(evalExpr(cond2,localVars,funcs))execBlock(i,senaoAt>=0?senaoAt:j4,localVars);
+        else if(senaoAt>=0)execBlock(senaoAt+1,j4,localVars);
+        i=j4+1;continue}
+      if(t==="K-fim"||t==="K-senao")continue;
+      if(m=t.match(/^K-(javascript|html|css|json|python|sql|typescript):$/)){
+        var conteudo=[];var lang=m[1];
+        while(i<end&&lines[i].trim()!=="K-fim-bloco"&&!/^K-(mostrar|definir|ativar|pedir|combinar|repetir|se|funcao)/.test(lines[i].trim())){conteudo.push(lines[i]);i++}
+        if(i<end&&lines[i].trim()==="K-fim-bloco")i++;
+        print("["+lang+"] bloco recebido ("+conteudo.length+" linhas): "+conteudo.join(" ").trim().slice(0,160),"o-dim");
+        continue}
+      throw new Error("comando KOD não reconhecido: "+t);
+    }
+  }
+  execBlock(0,lines.length,vars);
+}
+function gerarProjeto(tipo,nome,cwd,print){
+  var base=resolveParts(cwd||[],nome);
+  var parent=parentOf(base);
+  if(!parent||parent.type!=="dir"){print("K-combinar: pasta de destino não existe","o-err");return}
+  var proj=dir({});
+  proj.children["README.md"]=file("# "+nome+"\n\nGerado pelo K-O.D (tipo: "+tipo+").\n");
+  proj.children["Inicio"]=file("K-nome: "+nome+"\nK-tipo: "+tipo+"\nK-pagina-inicial: sim\n");
+  proj.children["Codigo"]=file('K-definir nome = "'+nome+'"\nK-mostrar "Ola, " + nome\nK-ativar\n');
+  proj.children[".env.example"]=file("# Nomes apenas. Valores reais ficam no aparelho.\nAPI_KEY=\nDATABASE_URL=\nPORT=3000\n");
+  if(["site","app","jogo"].indexOf(tipo)>=0){
+    proj.children["index.html"]=file(INDEX_HTML.replace(/MeuSite/g,nome));
+    proj.children["estilo.css"]=file("body{background:#050010;color:#e8f6ff;font-family:system-ui}h1{color:#b388ff}button{background:#7b2ff7;color:#fff;border:0;padding:12px 20px;border-radius:12px}\n");
+    proj.children["app.js"]=file("document.getElementById('b').addEventListener('click',function(){this.textContent='"+nome+" ativo'});\n");
+    proj.children["manifest.json"]=file(JSON.stringify({name:nome,short_name:nome,start_url:".",display:"standalone",background_color:"#050010",theme_color:"#7b2ff7"},null,2));
+    if(tipo==="jogo")proj.children["jogo.js"]=file("// loop do jogo "+nome+"\nlet pontos=0;function quadro(){pontos++;requestAnimationFrame(quadro);}quadro();\n");
+  }
+  if(["api","automacao","pc"].indexOf(tipo)>=0){
+    proj.children["index.js"]=file("const http=require('http');\nhttp.createServer((req,res)=>{res.setHeader('Content-Type','application/json');res.end(JSON.stringify({app:'"+nome+"',ok:true}));}).listen(process.env.PORT||3000);\n");
+    proj.children["package.json"]=file(JSON.stringify({name:nome.toLowerCase(),version:"1.0.0",private:true,scripts:{start:"node index.js"}},null,2));
+    proj.children["Dockerfile"]=file("FROM node:20-alpine\nWORKDIR /app\nCOPY . .\nEXPOSE 3000\nCMD [\"node\",\"index.js\"]\n");
+    proj.children["main.py"]=file("def main():\n    print('"+nome+" ativo')\n\nif __name__ == '__main__':\n    main()\n");
+  }
+  if(tipo==="android"){
+    proj.children["MainActivity.kt"]=file('package app.korvil\nimport android.app.Activity\nimport android.os.Bundle\nimport android.widget.TextView\nclass MainActivity : Activity() {\n  override fun onCreate(b: Bundle?) { super.onCreate(b); setContentView(TextView(this).apply { text = "'+nome+'" }) }\n}\n');
+    proj.children["build.gradle.kts"]=file('plugins { id("com.android.application") }\nandroid { namespace = "app.korvil"; compileSdk = 34 }\n');
+  }
+  parent.children[base[base.length-1]]=proj;
+  print("[combinar] projeto "+nome+" ("+tipo+") com "+Object.keys(proj.children).length+" arquivos: "+Object.keys(proj.children).join(", "),"o-ok");
+  renderTree();
+}
+
+/* ================= terminal ================= */
+var settings={banner:true,autosave:false,wrap:false};
+var sessions=[],activeSession=null,sessionSeq=0;
+var COMMANDS=["help","ls","cd","pwd","cat","echo","mkdir","touch","rm","cp","mv","tree","clear","history","whoami","hostname","date","env","export","neofetch","korvil","apps","kod","open","code","edit","preview","previa","download","baixar","exit","uname","id","df","free","ps","grep","wc","head","tail","chmod","sudo","git","npm","node","python3","curl","ping"];
+function promptHTML(cwd){
+  return '<span class="p-user">ktp</span><span class="p-sym">@</span><span class="p-host">korvil</span><span class="p-sym">:</span><span class="p-path">'+esc(pathStr(cwd))+'</span><span class="p-sym">$ </span>';
+}
+function bannerHTML(){
+  return '<span class="banner">Bem-vindo ao <b>KOD Cloud Shell</b> — o código do KORVIL.\n'+
+  'Digite <span class="cy">help</span> para ver os comandos, <span class="cy">kod rodar programa.kod</span> para rodar a linguagem KOD\n'+
+  'ou <span class="cy">K-combinar site MeuSite</span> para gerar um projeto inteiro. Seus arquivos ficam em <span class="cy">~</span> nesta sessão.\n</span>';
+}
+function newSession(){
+  sessionSeq++;
+  var body=document.createElement("div");
+  body.className="term-body";
+  body.innerHTML='<div class="term-out"></div><div class="term-inputrow"><span class="prompt"></span><input type="text" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Linha de comando do terminal"></div>';
+  $("termBodies").appendChild(body);
+  var s={id:sessionSeq,name:"bash — KOD "+sessionSeq,cwd:[],history:[],histIdx:-1,body:body,
+    out:body.querySelector(".term-out"),input:body.querySelector("input"),promptEl:body.querySelector(".prompt")};
+  sessions.push(s);
+  s.input.addEventListener("keydown",function(e){termKey(s,e)});
+  body.addEventListener("click",function(){if(window.getSelection&&String(window.getSelection()))return;s.input.focus()});
+  if(settings.banner)printTo(s,bannerHTML(),true);
+  updatePrompt(s);
+  activateSession(s);
+  setTimeout(function(){s.body.scrollTop=0},60);
+  return s;
+}
+function updatePrompt(s){s.promptEl.innerHTML=promptHTML(s.cwd)}
+function printTo(s,html,isHTML){
+  var div=document.createElement("div");
+  if(isHTML)div.innerHTML=html; else div.textContent=html;
+  s.out.appendChild(div);
+  s.body.scrollTop=s.body.scrollHeight;
+}
+function activateSession(s){
+  activeSession=s;
+  sessions.forEach(function(x){x.body.style.display=x===s?"block":"none"});
+  renderTermTabs();
+  setTimeout(function(){s.input.focus()},30);
+}
+function renderTermTabs(){
+  var wrap=$("termTabs");wrap.innerHTML="";
+  sessions.forEach(function(s){
+    var b=document.createElement("button");
+    b.className="term-tab"+(s===activeSession?" on":"");
+    b.innerHTML='<span>'+esc(s.name)+'</span>';
+    var x=document.createElement("span");x.className="x";x.innerHTML='<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+    x.title="Fechar terminal";
+    x.addEventListener("click",function(e){e.stopPropagation();closeSession(s)});
+    b.appendChild(x);
+    b.addEventListener("click",function(){activateSession(s)});
+    wrap.appendChild(b);
+  });
+}
+function closeSession(s){
+  if(sessions.length===1){toast("Este é o único terminal da sessão");return}
+  s.body.remove();
+  sessions=sessions.filter(function(x){return x!==s});
+  if(activeSession===s)activateSession(sessions[sessions.length-1]);else renderTermTabs();
+}
+function termKey(s,e){
+  if(e.key==="Enter"){
+    var line=s.input.value;
+    printTo(s,promptHTML(s.cwd)+'<span class="cmdline">'+esc(line)+"</span>",true);
+    s.input.value="";
+    if(line.trim()){s.history.push(line);s.histIdx=s.history.length}
+    runLine(s,line);
+    updatePrompt(s);
+    s.body.scrollTop=s.body.scrollHeight;
+  }else if(e.key==="ArrowUp"){
+    e.preventDefault();
+    if(s.histIdx>0){s.histIdx--;s.input.value=s.history[s.histIdx]||""}
+  }else if(e.key==="ArrowDown"){
+    e.preventDefault();
+    if(s.histIdx<s.history.length-1){s.histIdx++;s.input.value=s.history[s.histIdx]||""}
+    else{s.histIdx=s.history.length;s.input.value=""}
+  }else if(e.key==="Tab"){
+    e.preventDefault();complete(s);
+  }else if(e.key==="l"&&e.ctrlKey){
+    e.preventDefault();s.out.innerHTML="";
+  }else if(e.key==="c"&&e.ctrlKey){
+    printTo(s,promptHTML(s.cwd)+'<span class="cmdline">'+esc(s.input.value)+"</span>^C",true);
+    s.input.value="";
+  }
+}
+function complete(s){
+  var v=s.input.value,parts=v.split(/\s+/),last=parts[parts.length-1];
+  var cands;
+  if(parts.length===1&&last.indexOf("/")<0){
+    cands=COMMANDS.concat(["K-mostrar","K-definir","K-ativar","K-combinar","K-pedir"]).filter(function(c){return c.indexOf(last)===0});
+  }else{
+    var slash=last.lastIndexOf("/"),dirPart=slash>=0?last.slice(0,slash+1):"",base=slash>=0?last.slice(slash+1):last;
+    var node=getNode(resolveParts(s.cwd,dirPart||"."));
+    if(!node||node.type!=="dir")return;
+    cands=Object.keys(node.children).filter(function(k){return k.indexOf(base)===0})
+      .map(function(k){return dirPart+k+(node.children[k].type==="dir"?"/":"")});
+  }
+  if(cands.length===1){parts[parts.length-1]=cands[0];s.input.value=parts.join(" ")+(cands[0].slice(-1)==="/"?"":" ")}
+  else if(cands.length>1){
+    printTo(s,promptHTML(s.cwd)+'<span class="cmdline">'+esc(v)+"</span>",true);
+    printTo(s,cands.join("   "),"o-dim" in {}?"":false);
+    s.out.lastChild.innerHTML='<span class="o-dim">'+esc(cands.join("   "))+"</span>";
+  }
+}
+/* quebra a linha em comandos (; e &&), respeitando aspas */
+function splitLine(line){
+  var out=[],cur="",q=null;
+  for(var i=0;i<line.length;i++){var c=line[i];
+    if(q){cur+=c;if(c===q)q=null;continue}
+    if(c==='"'||c==="'"){q=c;cur+=c;continue}
+    if(c===";"||(c==="&"&&line[i+1]==="&")){out.push(cur);cur="";if(c==="&")i++;continue}
+    cur+=c;}
+  if(cur.trim())out.push(cur);
+  return out;
+}
+function parseArgs(str){
+  var args=[],cur="",q=null,has=false;
+  for(var i=0;i<str.length;i++){var c=str[i];
+    if(q){if(c===q)q=null;else cur+=c;continue}
+    if(c==='"'||c==="'"){q=c;has=true;continue}
+    if(/\s/.test(c)){if(cur||has){args.push(cur);cur="";has=false}continue}
+    cur+=c;}
+  if(cur||has)args.push(cur);
+  return args;
+}
+function runLine(s,line){
+  var cmds=splitLine(line);
+  for(var i=0;i<cmds.length;i++){
+    var keep=execCmd(s,cmds[i].trim());
+    if(keep===false)break;
+  }
+  renderTree();
+}
+function err(s,msg){printTo(s,'<span class="o-err">'+esc(msg)+"</span>",true)}
+function execCmd(s,raw){
+  if(!raw)return true;
+  /* redirecionamento echo ... > arquivo / >> */
+  var redir=null,append=false,cmdPart=raw;
+  var rm=raw.match(/^(.*?)\s*(>>|>)\s*(\S+)\s*$/);
+  if(rm&&raw.indexOf("K-")!==0){cmdPart=rm[1];append=rm[2]===">>";redir=rm[3]}
+  var args=parseArgs(cmdPart);
+  if(!args.length)return true;
+  var cmd=args[0],rest=args.slice(1);
+  var outLines=[];
+  function emit(txt,cls){outLines.push({txt:String(txt),cls:cls||""})}
+  function flush(){
+    if(redir){
+      var parts=resolveParts(s.cwd,redir),parent=parentOf(parts),name=parts[parts.length-1];
+      if(!parent||parent.type!=="dir"){err(s,"bash: "+redir+": pasta não existe");return}
+      var text=outLines.map(function(l){return l.txt}).join("\n")+(outLines.length?"\n":"");
+      var existing=parent.children[name];
+      if(existing&&existing.type==="dir"){err(s,"bash: "+redir+": é uma pasta");return}
+      parent.children[name]=file(append&&existing?existing.content+text:text);
+      refreshOpenFile(parts);
+    }else{
+      outLines.forEach(function(l){
+        if(l.cls)printTo(s,'<span class="'+l.cls+'">'+esc(l.txt)+"</span>",true);
+        else printTo(s,l.txt);
+      });
+    }
+  }
+  /* comandos da linguagem KOD direto no terminal */
+  if(/^K-/.test(cmd)){
+    try{runKod(raw,function(t,cls){emit(t,cls)},s.cwd)}catch(e){emit("KOD: "+(e&&e.message?e.message:e),"o-err")}
+    flush();return true;
+  }
+  switch(cmd){
+    case "help": case "ajuda": case "?":
+      emit("Comandos do KOD Cloud Shell:","o-kod");
+      emit("  ls [-la] [pasta]    lista arquivos      cd <pasta>     entra na pasta (cd .. volta, cd ~ home)");
+      emit("  pwd                 onde estou          cat <arquivo>  mostra o arquivo");
+      emit("  echo texto > arq    escreve no arquivo  mkdir <pasta>  cria pasta");
+      emit("  touch <arquivo>     cria arquivo        rm [-r] <alvo> apaga");
+      emit("  cp / mv             copia / move        tree           árvore de arquivos");
+      emit("  clear               limpa a tela        history        histórico de comandos");
+      emit("  open <arquivo>      abre no editor      preview        prévia da web");
+      emit("  korvil / apps       sistemas e apps     neofetch       informações da máquina");
+      emit("Linguagem KOD:","o-kod");
+      emit("  kod rodar programa.kod   roda um programa KOD");
+      emit("  kod ajuda                comandos da linguagem");
+      emit("  K-mostrar \"ola\" · K-definir x = 2 · K-ativar · K-combinar site MeuSite");
+      emit("Atalhos: Tab completa · ↑/↓ histórico · Ctrl+L limpa · Ctrl+C cancela","o-dim");
+      break;
+    case "ls": {
+      var showAll=rest.some(function(a){return a.indexOf("-")===0&&a.indexOf("a")>0});
+      var long=rest.some(function(a){return a.indexOf("-")===0&&a.indexOf("l")>0});
+      var target=rest.filter(function(a){return a.indexOf("-")!==0})[0]||".";
+      var parts=resolveParts(s.cwd,target),node=getNode(parts);
+      if(!node){err(s,"ls: não foi possível acessar '"+target+"': arquivo ou pasta não existe");return true}
+      if(node.type==="file"){emit(parts[parts.length-1]);break}
+      var names=Object.keys(node.children).filter(function(k){return showAll||k.charAt(0)!=="."}).sort();
+      if(long){
+        emit("total "+names.length,"o-dim");
+        names.forEach(function(k){var c=node.children[k];
+          emit((c.type==="dir"?"drwxr-xr-x":"-rw-r--r--")+"  ktp korvil  "+String(c.type==="file"?c.content.length:4096).padStart(6)+"  "+k+(c.type==="dir"?"/":""),c.type==="dir"?"o-dir":(/\.kod$/.test(k)?"o-kod":""))});
+      }else{
+        printTo(s,names.map(function(k){var c=node.children[k];
+          var cls=c.type==="dir"?"o-dir":(/\.kod$/.test(k)?"o-kod":"");
+          return '<span class="'+cls+'">'+esc(k+(c.type==="dir"?"/":""))+"</span>"}).join("   ")||'<span class="o-dim">(pasta vazia)</span>',true);
+        return true;
+      }
+      break}
+    case "cd": {
+      var dest=rest[0]||"~",dp=resolveParts(s.cwd,dest),dn=getNode(dp);
+      if(!dn){err(s,"bash: cd: "+dest+": pasta não existe");return true}
+      if(dn.type!=="dir"){err(s,"bash: cd: "+dest+": não é uma pasta");return true}
+      s.cwd=dp;break}
+    case "pwd": emit(absStr(s.cwd));break;
+    case "cat": {
+      if(!rest.length){err(s,"cat: informe um arquivo");return true}
+      rest.forEach(function(f){var n=getNode(resolveParts(s.cwd,f));
+        if(!n)emit("cat: "+f+": arquivo não existe","o-err");
+        else if(n.type==="dir")emit("cat: "+f+": é uma pasta","o-err");
+        else n.content.replace(/\n$/,"").split("\n").forEach(function(l){emit(l)})});
+      break}
+    case "echo": emit(rest.join(" ").replace(/\$HOME/g,"/home/ktp").replace(/\$USER/g,"ktp").replace(/\$KORVIL/g,"ativo"));break;
+    case "mkdir": {
+      if(!rest.length){err(s,"mkdir: informe o nome da pasta");return true}
+      rest.filter(function(a){return a!=="-p"}).forEach(function(d){
+        var p=resolveParts(s.cwd,d),par=parentOf(p),nm=p[p.length-1];
+        if(!par||par.type!=="dir")emit("mkdir: não foi possível criar '"+d+"': pasta pai não existe","o-err");
+        else if(par.children[nm])emit("mkdir: '"+d+"' já existe","o-err");
+        else par.children[nm]=dir({})});
+      break}
+    case "touch": {
+      rest.forEach(function(f){var p=resolveParts(s.cwd,f),par=parentOf(p),nm=p[p.length-1];
+        if(!par||par.type!=="dir")emit("touch: '"+f+"': pasta não existe","o-err");
+        else if(!par.children[nm])par.children[nm]=file("")});
+      break}
+    case "rm": {
+      var rec=rest.some(function(a){return a.indexOf("-")===0&&(a.indexOf("r")>0||a.indexOf("f")>0)});
+      var alvos=rest.filter(function(a){return a.indexOf("-")!==0});
+      if(!alvos.length){err(s,"rm: informe o que apagar");return true}
+      alvos.forEach(function(f){var p=resolveParts(s.cwd,f),par=parentOf(p),nm=p[p.length-1];
+        if(!p.length){emit("rm: não vou apagar a home inteira, senhor","o-err");return}
+        if(!par||!par.children[nm])emit("rm: '"+f+"': não existe","o-err");
+        else if(par.children[nm].type==="dir"&&!rec)emit("rm: '"+f+"' é uma pasta (use rm -r)","o-err");
+        else{delete par.children[nm];closeTabsUnder(p)}});
+      break}
+    case "cp": case "mv": {
+      if(rest.length<2){err(s,cmd+": uso: "+cmd+" origem destino");return true}
+      var sp=resolveParts(s.cwd,rest[0]),sn=getNode(sp);
+      if(!sn){err(s,cmd+": '"+rest[0]+"' não existe");return true}
+      var dp2=resolveParts(s.cwd,rest[1]),dn2=getNode(dp2);
+      if(dn2&&dn2.type==="dir")dp2=dp2.concat([sp[sp.length-1]]);
+      var dpar=parentOf(dp2);
+      if(!dpar||dpar.type!=="dir"){err(s,cmd+": pasta de destino não existe");return true}
+      dpar.children[dp2[dp2.length-1]]=JSON.parse(JSON.stringify(sn));
+      if(cmd==="mv"){var spar=parentOf(sp);delete spar.children[sp[sp.length-1]];closeTabsUnder(sp)}
+      break}
+    case "tree": {
+      emit(pathStr(s.cwd),"o-dir");
+      (function rec(node,prefix){
+        var keys=Object.keys(node.children).sort();
+        keys.forEach(function(k,idx){var c=node.children[k],last=idx===keys.length-1;
+          emit(prefix+(last?"└── ":"├── ")+k+(c.type==="dir"?"/":""),c.type==="dir"?"o-dir":(/\.kod$/.test(k)?"o-kod":""));
+          if(c.type==="dir")rec(c,prefix+(last?"    ":"│   "))});
+      })(getNode(s.cwd),"");
+      break}
+    case "clear": s.out.innerHTML="";return true;
+    case "history": s.history.forEach(function(h,i){emit("  "+(i+1)+"  "+h)});break;
+    case "whoami": emit("ktp");break;
+    case "hostname": emit("korvil");break;
+    case "id": emit("uid=1000(ktp) gid=1000(korvil) grupos=1000(korvil),27(sudo)");break;
+    case "uname": emit(rest.indexOf("-a")>=0?"Linux korvil 6.8.0-kod #1 KORVIL x86_64 GNU/Linux":"Linux");break;
+    case "date": emit(new Date().toLocaleString("pt-BR",{weekday:"short",day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",second:"2-digit"}));break;
+    case "env": emit("USER=ktp\nHOME=/home/ktp\nSHELL=/bin/kod\nKORVIL=ativo\nEDITOR=kod\nLANG=pt_BR.UTF-8\nPWD="+absStr(s.cwd));break;
+    case "export": emit(rest.length?"exportado nesta sessão: "+rest.join(" "):"","o-dim");break;
+    case "df": emit("Sist. de arquivos  Tam. Usado Disp. Uso% Montado em\n/dev/kod0          5,0G  1,2G  3,8G  24% /home/ktp");break;
+    case "free": emit("              total       usado       livre\nMemória:       7936        2048        5888");break;
+    case "ps": emit("  PID TTY          TEMPO COMANDO\n 1001 pts/0    00:00:01 kod\n 1002 pts/0    00:00:00 bash");break;
+    case "grep": {
+      if(rest.length<2){err(s,"grep: uso: grep texto arquivo");return true}
+      var gn=getNode(resolveParts(s.cwd,rest[1]));
+      if(!gn||gn.type!=="file"){err(s,"grep: "+rest[1]+": arquivo não existe");return true}
+      gn.content.split("\n").forEach(function(l){if(l.toLowerCase().indexOf(rest[0].toLowerCase())>=0)emit(l)});
+      break}
+    case "wc": {
+      var wn=getNode(resolveParts(s.cwd,rest[rest.length-1]||""));
+      if(!wn||wn.type!=="file"){err(s,"wc: arquivo não existe");return true}
+      emit(wn.content.split("\n").length-1+" linhas  "+wn.content.split(/\s+/).filter(Boolean).length+" palavras  "+wn.content.length+" bytes  "+rest[rest.length-1]);
+      break}
+    case "head": case "tail": {
+      var hn=getNode(resolveParts(s.cwd,rest[rest.length-1]||""));
+      if(!hn||hn.type!=="file"){err(s,cmd+": arquivo não existe");return true}
+      var hl=hn.content.replace(/\n$/,"").split("\n");
+      (cmd==="head"?hl.slice(0,10):hl.slice(-10)).forEach(function(l){emit(l)});
+      break}
+    case "chmod": emit("permissões ajustadas: "+rest.join(" "),"o-dim");break;
+    case "sudo": emit("ktp já é o dono desta máquina, senhor. Sem senha.","o-warn");break;
+    case "git":
+      if(rest[0]==="status")emit("No ramo main\nnada para enviar, árvore de trabalho limpa (sessão local do KOD)");
+      else if(rest[0]==="log")emit("a1b2c3d KOD: linguagem do KORVIL ativa\n9f8e7d6 sistemas interligados");
+      else emit("git "+rest.join(" ")+": repositório local do KOD (sem servidor nesta sessão)","o-dim");
+      break;
+    case "npm": case "node": case "python3": case "python":
+      emit(cmd+": runtime disponível na VM do KOD — para rodar código aqui, use a linguagem KOD: kod rodar programa.kod","o-dim");break;
+    case "curl": case "ping":
+      emit(cmd+": rede externa desligada nesta sessão local do KOD","o-warn");break;
+    case "neofetch":
+      printTo(s,'<span class="o-kod">        KKK</span>   <b>ktp@korvil</b>\n<span class="o-kod">      KKKKKKK</span>   SO: KORVIL OS (KOD Cloud Shell)\n<span class="o-dir">     KKK   KKK</span>   Shell: kod 1.0 · linguagem do KORVIL\n<span class="o-dir">      KKKKKKK</span>   Editor: KOD Editor · Terminal: bash-KOD\n<span class="o-kod">        KKK</span>   Sistemas: '+SISTEMAS.length+' interligados',true);
+      return true;
+    case "korvil":
+      emit("SISTEMAS KORVIL ("+SISTEMAS.length+")","o-kod");
+      emit(SISTEMAS.join(" · "));
+      emit("Digite 'apps' para abrir os apps interligados.","o-dim");break;
+    case "apps": openDrawer("drawerApps");emit("abrindo os apps do KORVIL…","o-dim");break;
+    case "open": case "code": case "edit": {
+      if(!rest.length){err(s,cmd+": informe um arquivo");return true}
+      var op=resolveParts(s.cwd,rest[0]),on=getNode(op);
+      if(!on){err(s,cmd+": "+rest[0]+" não existe");return true}
+      if(on.type==="dir"){s.cwd=op;emit("pasta aberta: "+pathStr(op),"o-dim")}
+      else{openFile(op);setView(document.body.dataset.view==="terminal"?"split":document.body.dataset.view);emit("aberto no editor: "+pathStr(op),"o-dim")}
+      break}
+    case "preview": case "previa": openPreview();emit("prévia da web aberta na porta 8080","o-dim");break;
+    case "download": case "baixar": {
+      var dn3=getNode(resolveParts(s.cwd,rest[0]||""));
+      if(!dn3||dn3.type!=="file"){err(s,"download: informe um arquivo");return true}
+      downloadFile(rest[0].split("/").pop(),dn3.content);
+      emit("baixando "+rest[0]+"…","o-dim");break}
+    case "exit": emit("sessão mantida aberta, senhor — feche a aba do terminal no × se quiser.","o-dim");break;
+    case "kod": {
+      var sub=rest[0];
+      if(!sub||sub==="ajuda"||sub==="help"){
+        emit("KOD — a linguagem do KORVIL","o-kod");
+        emit("  kod rodar <arquivo.kod>   roda um programa");
+        emit("  kod versao                versão da linguagem");
+        emit("  K-definir nome = \"KORVIL\"   cria variável");
+        emit("  K-mostrar \"Ola, \" + nome    mostra na tela");
+        emit("  K-repetir 5 vezes … K-fim   laço de repetição");
+        emit("  K-se condicao … K-senao … K-fim");
+        emit("  K-funcao dobro(x) … K-retornar x*2 … K-fim");
+        emit("  K-ativar                  liga os "+SISTEMAS.length+" sistemas KORVIL");
+        emit("  K-pedir \"que horas sao\"   pede informação");
+        emit("  K-combinar site MeuSite   gera projeto (site, app, jogo, api, android)");
+      }else if(sub==="versao"||sub==="--version"||sub==="-v"){
+        emit("KOD 1.0 — o código do KORVIL (K-O.D)");
+      }else if(sub==="rodar"||sub==="run"){
+        var alvo=rest[1]||"programa.kod",kn=getNode(resolveParts(s.cwd,alvo));
+        if(!kn||kn.type!=="file")emit("kod: arquivo não encontrado: "+alvo,"o-err");
+        else{
+          emit("▶ rodando "+alvo,"o-dim");
+          try{runKod(kn.content,function(t,cls){emit(t,cls)},s.cwd)}catch(e){emit("KOD: "+(e&&e.message?e.message:e),"o-err")}
+        }
+      }else{
+        /* kod "K-mostrar ..." direto */
+        try{runKod(rest.join(" "),function(t,cls){emit(t,cls)},s.cwd)}catch(e){emit("KOD: "+(e&&e.message?e.message:e),"o-err")}
+      }
+      break}
+    default:
+      err(s,"bash: "+cmd+": comando não encontrado — digite 'help'");
+      return true;
+  }
+  flush();
+  return true;
+}
+function downloadFile(name,content){
+  var blob=new Blob([content],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+
+/* ================= explorador / árvore ================= */
+var openDirs={"projetos":true};
+var ICONS={
+  dir:'<svg class="ic f-dir" viewBox="0 0 24 24"><path d="M10 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-8z"/></svg>',
+  file:'<svg class="ic" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zm-1 7V3.5L18.5 9z"/></svg>'
+};
+function fileClass(name){
+  if(/\.kod$/.test(name))return"f-kod";if(/\.html?$/.test(name))return"f-html";
+  if(/\.css$/.test(name))return"f-css";if(/\.js$/.test(name))return"f-js";
+  if(/\.md$/.test(name))return"f-md";return"";
+}
+function renderTree(){
+  var tree=$("tree");tree.innerHTML="";
+  function build(node,prefix,container){
+    Object.keys(node.children).sort(function(a,b){
+      var da=node.children[a].type==="dir"?0:1,db=node.children[b].type==="dir"?0:1;
+      return da-db||a.localeCompare(b);
+    }).forEach(function(k){
+      var c=node.children[k],path=prefix?prefix+"/"+k:k;
+      var row=document.createElement("div");
+      row.className="trow"+(c.type==="dir"&&openDirs[path]?" open":"")+(activeFile===path?" sel":"");
+      row.dataset.path=path;
+      if(c.type==="dir"){
+        row.innerHTML='<svg class="ic chev" viewBox="0 0 24 24"><path d="M10 6l6 6-6 6z"/></svg>'+ICONS.dir+'<span class="fname">'+esc(k)+"</span>";
+        row.addEventListener("click",function(){openDirs[path]=!openDirs[path];renderTree()});
+      }else{
+        row.innerHTML='<span style="width:16px;flex:none"></span><span class="'+fileClass(k)+'">'+ICONS.file+'</span><span class="fname">'+esc(k)+"</span>";
+        row.addEventListener("click",function(){
+          openFile(path.split("/"));
+          if(window.innerWidth<=820)$("sidebar").classList.add("hidden");
+          if(document.body.dataset.view==="terminal")setView("split");
+        });
+      }
+      row.addEventListener("contextmenu",function(e){e.preventDefault();showCtx(e.clientX,e.clientY,path,c.type)});
+      container.appendChild(row);
+      if(c.type==="dir"&&openDirs[path]){
+        var kids=document.createElement("div");kids.className="tkids";
+        build(c,path,kids);container.appendChild(kids);
+      }
+    });
+  }
+  build(FS,"",tree);
+}
+function showCtx(x,y,path,type){
+  var menu=$("ctxMenu");
+  var items=[];
+  if(type==="file")items.push(["Abrir no editor",function(){openFile(path.split("/"))}]);
+  if(type==="dir")items.push(["Abrir no terminal (cd)",function(){if(activeSession){activeSession.cwd=path.split("/");updatePrompt(activeSession);activeSession.input.focus()}}]);
+  items.push(["Novo arquivo aqui",function(){askName("Novo arquivo","Nome do arquivo em "+(type==="dir"?"~/"+path:"~"),"novo.kod",function(name){createEntry(type==="dir"?path:"",name,false)})}]);
+  items.push(["Nova pasta aqui",function(){askName("Nova pasta","Nome da pasta","nova-pasta",function(name){createEntry(type==="dir"?path:"",name,true)})}]);
+  if(type==="file")items.push(["Baixar arquivo",function(){var n=getNode(path.split("/"));if(n)downloadFile(path.split("/").pop(),n.content)}]);
+  items.push(["Renomear",function(){
+    askName("Renomear","Novo nome para "+path.split("/").pop(),path.split("/").pop(),function(name){
+      var parts=path.split("/"),par=parentOf(parts);
+      if(par.children[name]){toast("Já existe algo com esse nome");return}
+      par.children[name]=par.children[parts[parts.length-1]];
+      delete par.children[parts[parts.length-1]];
+      closeTabsUnder(parts);renderTree();toast("Renomeado para "+name);
+    })}]);
+  items.push(["Excluir",function(){
+    var parts=path.split("/"),par=parentOf(parts);
+    delete par.children[parts[parts.length-1]];
+    closeTabsUnder(parts);renderTree();toast("Excluído: "+path);
+  }]);
+  menu.innerHTML="";
+  items.forEach(function(it){
+    var b=document.createElement("button");b.textContent=it[0];
+    b.addEventListener("click",function(){menu.classList.remove("open");it[1]()});
+    menu.appendChild(b);
+  });
+  menu.style.left=Math.min(x,window.innerWidth-210)+"px";
+  menu.style.top=Math.min(y,window.innerHeight-items.length*44-16)+"px";
+  menu.classList.add("open");
+}
+document.addEventListener("click",function(e){if(!$("ctxMenu").contains(e.target))$("ctxMenu").classList.remove("open")});
+function createEntry(dirPath,name,isDir){
+  name=(name||"").trim().replace(/\//g,"");
+  if(!name)return;
+  var parts=dirPath?dirPath.split("/"):[];
+  var node=getNode(parts);
+  if(!node||node.type!=="dir"){toast("Pasta não encontrada");return}
+  if(node.children[name]){toast("Já existe: "+name);return}
+  node.children[name]=isDir?dir({}):file(/\.kod$/.test(name)?'K-mostrar "novo programa KOD"\n':"");
+  if(dirPath)openDirs[dirPath]=true;
+  renderTree();
+  if(!isDir)openFile(parts.concat([name]));
+  toast((isDir?"Pasta criada: ":"Arquivo criado: ")+name);
+}
+
+/* ================= editor ================= */
+var edTabs=[],activeFile=null,autosaveT=null;
+function langOf(name){
+  if(/\.kod$/.test(name))return"KOD";if(/\.html?$/.test(name))return"HTML";
+  if(/\.css$/.test(name))return"CSS";if(/\.js$/.test(name))return"JavaScript";
+  if(/\.json$/.test(name))return"JSON";if(/\.md$/.test(name))return"Markdown";
+  if(/\.py$/.test(name))return"Python";return"Texto";
+}
+function openFile(parts){
+  var path=parts.join("/"),node=getNode(parts);
+  if(!node||node.type!=="file")return;
+  var tab=edTabs.filter(function(t){return t.path===path})[0];
+  if(!tab){tab={path:path,dirty:false};edTabs.push(tab)}
+  activeFile=path;
+  $("edTa").value=node.content;
+  renderEdTabs();renderTree();syncEditor();
+  $("stPath").textContent="~/"+path;
+  $("stLang").textContent=langOf(path);
+}
+function renderEdTabs(){
+  var wrap=$("edTabs"),actions=wrap.querySelector(".ed-actions");
+  wrap.querySelectorAll(".ed-tab").forEach(function(el){el.remove()});
+  edTabs.forEach(function(t){
+    var b=document.createElement("button");
+    b.className="ed-tab"+(t.path===activeFile?" on":"")+(t.dirty?" dirty":"");
+    b.innerHTML='<span class="'+fileClass(t.path)+'">'+ICONS.file.replace('class="ic"','class="ic" style="width:15px;height:15px;vertical-align:-3px"')+"</span><span>"+esc(t.path.split("/").pop())+'</span><span class="dot"></span>';
+    var x=document.createElement("span");x.className="x";
+    x.innerHTML='<svg class="ic" style="width:14px;height:14px" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>';
+    x.addEventListener("click",function(e){e.stopPropagation();closeTab(t.path)});
+    b.appendChild(x);
+    b.addEventListener("click",function(){if(t.path!==activeFile){saveCurrent(false);openFile(t.path.split("/"))}});
+    wrap.insertBefore(b,actions);
+  });
+}
+function closeTab(path){
+  edTabs=edTabs.filter(function(t){return t.path!==path});
+  if(activeFile===path){
+    activeFile=null;
+    if(edTabs.length)openFile(edTabs[edTabs.length-1].path.split("/"));
+    else{$("edTa").value="";renderEdTabs();renderTree();syncEditor();$("stPath").textContent="nenhum arquivo aberto";$("stLang").textContent="—"}
+  }else renderEdTabs();
+}
+function closeTabsUnder(parts){
+  var prefix=parts.join("/");
+  edTabs.filter(function(t){return t.path===prefix||t.path.indexOf(prefix+"/")===0})
+    .map(function(t){return t.path}).forEach(closeTab);
+}
+function refreshOpenFile(parts){
+  var path=parts.join("/");
+  if(activeFile===path){var n=getNode(parts);if(n)$("edTa").value=n.content;syncEditor()}
+}
+function saveCurrent(announce){
+  if(!activeFile)return;
+  var node=getNode(activeFile.split("/"));
+  if(!node)return;
+  node.content=$("edTa").value;
+  var tab=edTabs.filter(function(t){return t.path===activeFile})[0];
+  if(tab)tab.dirty=false;
+  renderEdTabs();
+  if(announce)toast("Salvo: ~/"+activeFile);
+}
+function highlight(code){
+  var out=esc(code);
+  out=out.replace(/(&quot;[^&]*?&quot;|"[^"\n]*")/g,'<span class="tok-s">$1</span>');
+  out=out.replace(/\b(K-definir|K-mostrar|K-repetir|K-se|K-senao|K-fim|K-funcao|K-retornar|K-ativar|K-pedir|K-combinar|K-nota|K-enquanto|vezes)\b/g,'<span class="tok-k">$1</span>');
+  out=out.replace(/\b(\d+(?:\.\d+)?)\b/g,'<span class="tok-n">$1</span>');
+  return out+"\n";
+}
+function syncEditor(){
+  var ta=$("edTa"),hl=$("edHl");
+  hl.innerHTML=highlight(ta.value);
+  hl.scrollTop=ta.scrollTop;hl.scrollLeft=ta.scrollLeft;
+  var lines=ta.value.split("\n").length,g="";
+  for(var i=1;i<=lines;i++)g+=i+"\n";
+  $("edGutter").textContent=g;
+  $("edGutter").scrollTop=ta.scrollTop;
+  var upto=ta.value.slice(0,ta.selectionStart),ln=upto.split("\n").length;
+  var col=upto.length-upto.lastIndexOf("\n");
+  $("stPos").textContent="Ln "+ln+", Col "+col;
+}
+$("edTa").addEventListener("input",function(){
+  var tab=edTabs.filter(function(t){return t.path===activeFile})[0];
+  if(tab&&!tab.dirty){tab.dirty=true;renderEdTabs()}
+  syncEditor();
+  if(settings.autosave){clearTimeout(autosaveT);autosaveT=setTimeout(function(){saveCurrent(false)},700)}
+});
+$("edTa").addEventListener("scroll",syncEditor);
+$("edTa").addEventListener("keyup",syncEditor);
+$("edTa").addEventListener("click",syncEditor);
+$("edTa").addEventListener("keydown",function(e){
+  if(e.key==="Tab"){
+    e.preventDefault();
+    var ta=e.target,st=ta.selectionStart;
+    ta.setRangeText("  ",st,ta.selectionEnd,"end");
+    ta.dispatchEvent(new Event("input"));
+  }
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveCurrent(true)}
+});
+$("btnSave").addEventListener("click",function(){saveCurrent(true)});
+$("btnRun").addEventListener("click",function(){
+  saveCurrent(false);
+  if(!activeFile){toast("Abra um arquivo .kod para rodar");return}
+  if(document.body.dataset.view==="editor")setView("split");
+  var s=activeSession||newSession();
+  var rel=activeFile;
+  printTo(s,promptHTML(s.cwd)+'<span class="cmdline">kod rodar ~/'+esc(rel)+"</span>",true);
+  s.history.push("kod rodar ~/"+rel);s.histIdx=s.history.length;
+  execCmd(s,"kod rodar ~/"+rel);
+  s.body.scrollTop=s.body.scrollHeight;
+});
+
+/* ================= prévia da web ================= */
+function previewHTML(){
+  var node=getNode(["index.html"]);
+  var html=node?node.content:"<h1>Sem index.html na home</h1>";
+  var css=getNode(["estilo.css"]),js=getNode(["app.js"]);
+  if(css)html=html.replace(/<link[^>]*estilo\.css[^>]*>/,"<style>"+css.content+"<\/style>");
+  if(js)html=html.replace(/<script[^>]*app\.js[^>]*><\/script>/,"<script>"+js.content+"<\/script>");
+  return html;
+}
+function openPreview(){
+  saveCurrent(false);
+  var port=$("prevPort").value;
+  $("prevAddr").textContent="https://"+port+"-kod.korvil.dev/";
+  $("prevFrame").srcdoc=previewHTML();
+  openDrawer("drawerPreview");
+}
+$("btnPreview").addEventListener("click",openPreview);
+$("btnEdPreview").addEventListener("click",openPreview);
+$("prevReload").addEventListener("click",openPreview);
+$("prevPort").addEventListener("change",openPreview);
+
+/* ================= drawers / vistas ================= */
+function openDrawer(id){
+  document.querySelectorAll(".drawer").forEach(function(d){d.classList.toggle("open",d.id===id)});
+}
+document.querySelectorAll("[data-close]").forEach(function(b){
+  b.addEventListener("click",function(){b.closest(".drawer").classList.remove("open")});
+});
+function setView(v){
+  document.body.dataset.view=v;
+  document.querySelectorAll(".seg button").forEach(function(b){b.classList.toggle("on",b.dataset.view===v)});
+  if(activeSession)setTimeout(function(){activeSession.input.focus()},30);
+}
+document.querySelectorAll(".seg button").forEach(function(b){
+  b.addEventListener("click",function(){setView(b.dataset.view)});
+});
+$("btnMenu").addEventListener("click",function(){$("sidebar").classList.toggle("hidden")});
+$("actFiles").addEventListener("click",function(){$("sidebar").classList.toggle("hidden")});
+$("actSearch").addEventListener("click",function(){var i=$("topSearch");if(i.offsetParent)i.focus();else toast("Use a busca no topo ou o comando grep no terminal")});
+$("actTerm").addEventListener("click",function(){newSession();if(document.body.dataset.view==="editor")setView("split")});
+$("actApps").addEventListener("click",function(){openDrawer("drawerApps")});
+$("actSettings").addEventListener("click",function(){openDrawer("drawerSettings")});
+$("btnAppsTop").addEventListener("click",function(){openDrawer("drawerApps")});
+$("btnHelpTop").addEventListener("click",function(){openDrawer("drawerHelp")});
+$("btnSettingsTop").addEventListener("click",function(){openDrawer("drawerSettings")});
+$("btnProj").addEventListener("click",function(){openDrawer("drawerApps")});
+$("btnNewTerm").addEventListener("click",function(){newSession()});
+$("btnClearTerm").addEventListener("click",function(){if(activeSession){activeSession.out.innerHTML="";activeSession.input.focus()}});
+$("btnCopyTerm").addEventListener("click",function(){
+  if(!activeSession)return;
+  var txt=activeSession.out.innerText;
+  if(navigator.clipboard)navigator.clipboard.writeText(txt).then(function(){toast("Saída do terminal copiada")});
+});
+$("btnMaxTerm").addEventListener("click",function(){
+  setView(document.body.dataset.view==="terminal"?"split":"terminal");
+});
+function restartSession(){
+  sessions.forEach(function(s){s.body.remove()});
+  sessions=[];activeSession=null;sessionSeq=0;
+  newSession();
+  toast("Sessão do KOD reiniciada");
+}
+$("btnRestart").addEventListener("click",restartSession);
+$("setRestart").addEventListener("click",restartSession);
+$("setResetFs").addEventListener("click",function(){
+  FS=seedFs();edTabs=[];activeFile=null;openDirs={"projetos":true};
+  renderTree();openFile(["programa.kod"]);restartSession();
+  toast("Arquivos restaurados para o estado inicial do KOD");
+});
+$("btnRefreshTree").addEventListener("click",function(){renderTree();toast("Explorador atualizado")});
+$("btnNewFile").addEventListener("click",function(){
+  var base=activeSession?activeSession.cwd.join("/"):"";
+  askName("Novo arquivo","Nome do arquivo em "+(base?"~/"+base:"~ (home)"),"novo.kod",function(name){createEntry(base,name,false)});
+});
+$("btnNewFolder").addEventListener("click",function(){
+  var base=activeSession?activeSession.cwd.join("/"):"";
+  askName("Nova pasta","Nome da pasta em "+(base?"~/"+base:"~ (home)"),"nova-pasta",function(name){createEntry(base,name,true)});
+});
+$("btnUpload").addEventListener("click",function(){$("fileInput").click()});
+$("fileInput").addEventListener("change",function(e){
+  Array.prototype.forEach.call(e.target.files,function(f){
+    var reader=new FileReader();
+    reader.onload=function(){
+      FS.children[f.name]=file(String(reader.result||""));
+      renderTree();openFile([f.name]);toast("Arquivo enviado para a home: "+f.name);
+    };
+    reader.readAsText(f);
+  });
+  e.target.value="";
+});
+$("btnDownloadAll").addEventListener("click",function(){
+  var all=walk(FS,"",[]).filter(function(x){return x.node.type==="file"});
+  var txt=all.map(function(x){return "=== ~/"+x.path+" ===\n"+x.node.content}).join("\n");
+  downloadFile("projeto-kod.txt",txt);
+  toast("Projeto baixado com "+all.length+" arquivos");
+});
+$("topSearch").addEventListener("keydown",function(e){
+  if(e.key!=="Enter")return;
+  var q=e.target.value.trim();if(!q)return;
+  var hit=walk(FS,"",[]).filter(function(x){return x.node.type==="file"&&x.path.toLowerCase().indexOf(q.toLowerCase())>=0})[0];
+  if(hit){openFile(hit.path.split("/"));if(document.body.dataset.view==="terminal")setView("split");toast("Aberto: ~/"+hit.path)}
+  else if(activeSession){
+    if(document.body.dataset.view==="editor")setView("split");
+    printTo(activeSession,promptHTML(activeSession.cwd)+'<span class="cmdline">'+esc(q)+"</span>",true);
+    runLine(activeSession,q);updatePrompt(activeSession);
+  }
+  e.target.value="";
+});
+
+/* modal de nome */
+var modalCb=null;
+function askName(title,text,initial,cb){
+  $("modalTitle").textContent=title;
+  $("modalText").textContent=text;
+  $("modalInput").value=initial||"";
+  modalCb=cb;
+  $("modalBg").classList.add("open");
+  setTimeout(function(){$("modalInput").focus();$("modalInput").select()},40);
+}
+function closeModal(){$("modalBg").classList.remove("open");modalCb=null}
+$("modalCancel").addEventListener("click",closeModal);
+$("modalOk").addEventListener("click",function(){var v=$("modalInput").value,cb=modalCb;closeModal();if(cb)cb(v)});
+$("modalInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("modalOk").click();if(e.key==="Escape")closeModal()});
+$("modalBg").addEventListener("click",function(e){if(e.target===$("modalBg"))closeModal()});
+
+/* ================= configurações ================= */
+$("setTermFont").addEventListener("input",function(e){
+  document.documentElement.style.setProperty("--term-font",e.target.value+"px");
+  $("termFontVal").textContent=e.target.value+" px";
+});
+$("setEdFont").addEventListener("input",function(e){
+  document.documentElement.style.setProperty("--ed-font",e.target.value+"px");
+  $("edFontVal").textContent=e.target.value+" px";syncEditor();
+});
+$("setTheme").addEventListener("change",function(e){
+  var v=e.target.value;
+  document.documentElement.style.setProperty("--term-bg",v==="preto"?"#000000":v==="azul"?"#020617":"#070118");
+  toast("Tema do terminal aplicado");
+});
+function wireSwitch(id,fn){$(id).addEventListener("click",function(){this.classList.toggle("on");fn(this.classList.contains("on"))})}
+wireSwitch("setBanner",function(on){settings.banner=on});
+wireSwitch("setAutosave",function(on){settings.autosave=on;toast(on?"Salvar automaticamente ligado":"Salvar automaticamente desligado")});
+wireSwitch("setWrap",function(on){
+  settings.wrap=on;
+  $("edTa").style.whiteSpace=on?"pre-wrap":"pre";
+  $("edHl").style.whiteSpace=on?"pre-wrap":"pre";
+});
+
+/* ================= apps interligados ================= */
+var APPS=[
+  ["kai","Kai (K-A.I)","O Arquiteto — estratégia e memória"],
+  ["kor","Kor (K-O.R)","O Construtor — olhos e visual"],
+  ["kbd","K-B.D","Lógica, SQL e dados"],
+  ["forja","Forja","Construção de apps"],
+  ["klone","K-LONE","Navegador do KORVIL"],
+  ["sok","S.O.K.","Organiza e sistematiza as IAs"],
+  ["keditor","K-EDITOR","Editor de vídeo"],
+  ["alfa","ALFA","Criação e missão do KORVIL"],
+  ["omega","Ômega","Central do ecossistema"],
+  ["kalma","K-ALMA","Saúde e beleza"],
+  ["kafortunado","K-AFORTUNADO","Setor do KORVIL"],
+  ["ktp","K-TP","Setor do KORVIL"],
+  ["sistemak","Sistema K","Setor do KORVIL"],
+  ["konversa","K-ONVERSA","Comunicação e Central de Vozes"],
+  ["kloja","K.L","Loja dos 4 setores"],
+  ["komfome","K-OMFOME","Delivery de comida e bebida"]
+];
+$("appsGrid").innerHTML=APPS.map(function(a){
+  return '<a class="app-card" href="https://korvil-app.github.io/'+a[0]+'/app/" target="_blank" rel="noopener"><b>'+esc(a[1])+"</b><span>"+esc(a[2])+'</span><span class="go">Abrir app →</span></a>';
+}).join("");
+
+/* ================= ajuda ================= */
+$("helpBody").innerHTML=
+ '<h3 class="sec">TERMINAL</h3><table class="help-table">'+
+ [["ls / ls -la","lista arquivos da pasta"],["cd pasta · cd .. · cd ~","navega entre pastas"],["pwd","mostra onde você está"],
+  ["cat arquivo","mostra o conteúdo"],["echo texto > arquivo","escreve no arquivo (>> acrescenta)"],
+  ["mkdir pasta · touch arquivo","cria pasta / arquivo"],["rm arquivo · rm -r pasta","apaga"],
+  ["cp · mv · tree","copia, move e mostra a árvore"],["clear · history","limpa a tela / histórico"],
+  ["open arquivo","abre no editor"],["preview","abre a prévia da web"],["korvil · apps · neofetch","sistemas, apps e máquina"]]
+  .map(function(r){return"<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>"}).join("")+"</table>"+
+ '<h3 class="sec">LINGUAGEM KOD</h3><table class="help-table">'+
+ [["kod rodar programa.kod","roda um programa KOD"],["K-definir nome = \"KORVIL\"","cria variável"],
+  ["K-mostrar \"Ola, \" + nome","mostra na tela"],["K-repetir 5 vezes … K-fim","laço de repetição"],
+  ["K-se x > 40 … K-senao … K-fim","condição"],["K-funcao dobro(x) … K-retornar x*2 … K-fim","função"],
+  ["K-ativar","liga os "+SISTEMAS.length+" sistemas KORVIL"],["K-pedir \"que horas sao\"","pede informação"],
+  ["K-combinar site MeuSite","gera projeto: site, app, jogo, api, automacao, android"]]
+  .map(function(r){return"<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>"}).join("")+"</table>"+
+ '<h3 class="sec">ATALHOS</h3><table class="help-table">'+
+ [["Tab","completa comando e arquivo"],["↑ / ↓","histórico de comandos"],["Ctrl+L · Ctrl+C","limpa / cancela"],
+  ["Ctrl+S","salva o arquivo do editor"],["botão direito num arquivo","menu: abrir, renomear, excluir, baixar"]]
+  .map(function(r){return"<tr><td>"+esc(r[0])+"</td><td>"+esc(r[1])+"</td></tr>"}).join("")+"</table>";
+
+/* ================= assistente do KOD ================= */
+var aiOpened=false;
+function aiMsg(text,me){
+  var d=document.createElement("div");
+  d.className="msg "+(me?"me":"bot");
+  d.textContent=text;
+  $("aiMsgs").appendChild(d);
+  $("aiMsgs").scrollTop=$("aiMsgs").scrollHeight;
+}
+function aiRun(cmd,reply){
+  aiMsg(reply);
+  var s=activeSession||newSession();
+  if(document.body.dataset.view==="editor")setView("split");
+  printTo(s,promptHTML(s.cwd)+'<span class="cmdline">'+esc(cmd)+"</span>",true);
+  s.history.push(cmd);s.histIdx=s.history.length;
+  runLine(s,cmd);updatePrompt(s);
+  s.body.scrollTop=s.body.scrollHeight;
+}
+function aiAnswer(q){
+  var t=q.toLowerCase();
+  if(t.indexOf("rodar")>=0||t.indexOf("exemplo")>=0||t.indexOf("execut")>=0)
+    return aiRun("kod rodar programa.kod","Rodando o programa.kod no terminal, senhor. A saída está lá embaixo.");
+  if(t.indexOf("listar")>=0||t.indexOf("arquivo")>=0)
+    return aiRun("ls -la","Estes são os arquivos da sua home nesta sessão:");
+  if(t.indexOf("criar site")>=0||t.indexOf("meusite")>=0||t.indexOf("combinar")>=0)
+    return aiRun("K-combinar site MeuSite","Gerando o projeto MeuSite com K-combinar. Depois é só abrir a Prévia da Web.");
+  if(t.indexOf("prévia")>=0||t.indexOf("previa")>=0){openPreview();return aiMsg("Prévia da Web aberta, senhor — porta 8080.");}
+  if(t.indexOf("app")>=0){openDrawer("drawerApps");return aiMsg("Aqui estão os apps do KORVIL interligados.");}
+  if(t.indexOf("ajuda")>=0||t.indexOf("comando")>=0){openDrawer("drawerHelp");return aiMsg("Abri a ajuda completa. No terminal, o comando help também lista tudo.");}
+  if(t.indexOf("hora")>=0)return aiRun('K-pedir "que horas sao"',"Perguntando ao KOD…");
+  if(t.indexOf("ativar")>=0||t.indexOf("sistema")>=0)return aiRun("K-ativar","Ativando os sistemas KORVIL…");
+  if(/^k-/.test(t)||/^(ls|cd|cat|echo|mkdir|touch|rm|pwd|clear|help|kod|tree|history)\b/.test(t))
+    return aiRun(q,"Executando no terminal: "+q);
+  aiMsg("Sou o KOD, a linguagem do KORVIL. Posso rodar programas (kod rodar programa.kod), listar arquivos (ls), gerar projetos (K-combinar site MeuSite), abrir a prévia da web e os apps interligados. O que o senhor manda?");
+}
+$("aiFab").addEventListener("click",function(){
+  var p=$("aiPanel");p.classList.toggle("open");
+  if(p.classList.contains("open")&&!aiOpened){
+    aiOpened=true;
+    aiMsg("Pronto, senhor. Sou o KOD, o código do KORVIL. Peça para rodar o exemplo, listar arquivos ou gerar um site — eu executo no terminal de verdade.");
+  }
+  if(p.classList.contains("open"))setTimeout(function(){$("aiInput").focus()},60);
+});
+$("aiClose").addEventListener("click",function(){$("aiPanel").classList.remove("open")});
+$("aiForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var v=$("aiInput").value.trim();if(!v)return;
+  aiMsg(v,true);$("aiInput").value="";
+  setTimeout(function(){aiAnswer(v)},180);
+});
+document.querySelectorAll("[data-ai]").forEach(function(b){
+  b.addEventListener("click",function(){aiMsg(b.dataset.ai,true);setTimeout(function(){aiAnswer(b.dataset.ai)},180)});
+});
+
+/* ================= início ================= */
+if(window.innerWidth<=820)$("sidebar").classList.add("hidden");
+renderTree();
+openFile(["programa.kod"]);
+newSession();
+</script>
+</body>
+</html>
