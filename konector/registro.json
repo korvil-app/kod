@@ -540,5 +540,18 @@
         "K-ALMA"
       ]
     }
-  ]
+  ],
+  "modos": {
+    "sem_token": {
+      "principal": true,
+      "offline": true,
+      "descricao": "NÃO precisa token nem nada: só os códigos, as configurações e os nomes das coisas/das IAs implantados dentro do arquivo do konector (registro embutido) — é esse arquivo que conecta, lendo os nomes e conectando offline."
+    },
+    "com_token": {
+      "principal": false,
+      "opcional": true,
+      "descricao": "Se um caso precisar de token, ativa de qualquer jeito pela opção com token: campo só na tela, nunca salvo em página, código ou repositório. A conexão nunca fica bloqueada esperando token."
+    }
+  },
+  "sem_token": "não precisa token nem nada; nenhum token/chave pedido ou embutido no modo principal"
 }

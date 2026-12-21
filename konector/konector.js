@@ -128,12 +128,30 @@
     return c;
   }
 
+  // Dois modos: sem token é o principal (offline, nomes implantados no
+  // registro embutido — é esse arquivo que conecta); com token é opcional,
+  // só na tela, nunca salvo. A conexão nunca fica bloqueada esperando token.
+  var MODOS = {
+    sem_token: { principal: true, offline: true,
+      descricao: "Não precisa token nem nada: códigos, configurações e nomes implantados no arquivo do konector conectam offline." },
+    com_token: { principal: false, opcional: true,
+      descricao: "Se um caso precisar de token, ativa pela opção com token, campo só na tela, nunca salvo em página, código ou repositório." }
+  };
+
+  // Conecta lendo só os nomes implantados, offline, sem token nenhum.
+  function conectarSemToken(linha, registro) {
+    var r = interpretar(linha, registro);
+    if (r.ok) { r.modo = "sem_token"; r.offline = true; r.token = null; }
+    return r;
+  }
+
   var api = { FUNCOES: FUNCOES, interpretar: interpretar, gerar: gerar,
               reconhecerTipo: reconhecerTipo,
               ativacaoPermanente: ativacaoPermanente,
               registrarEvento: registrarEvento, combinar: combinar,
               eventos: function () { return eventos.slice(); },
-              combinacoes: function () { return combinacoesGuardadas.slice(); } };
+              combinacoes: function () { return combinacoesGuardadas.slice(); },
+              modos: MODOS, conectarSemToken: conectarSemToken };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.Konector = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -32,6 +32,9 @@ select,input{width:100%;padding:13px;border-radius:10px;border:1px solid #35b6ff
 <main>
 <section>
 <h2>Ativar API de uma IA</h2>
+<label>Modo de conexão</label>
+<label><input type="radio" name="modo" id="modoSemToken" value="sem_token" checked> Sem token (principal, offline — nomes implantados conectam)</label>
+<label><input type="radio" name="modo" id="modoComToken" value="com_token"> Com token (opcional — só se um caso precisar; campo só na tela, nunca salvo)</label>
 <label for="selIa">1. Escolher a IA</label>
 <select id="selIa"></select>
 <label for="nomeApi">2. Nome da API que você nomeou</label>
@@ -65,6 +68,17 @@ function preencherNome(){
 }
 sel.addEventListener("change",preencherNome);preencherNome();
 document.getElementById("btnAtivar").addEventListener("click",function(){
+  if(document.getElementById("modoSemToken").checked){
+    var est0=document.getElementById("estado");
+    est0.className="testando";
+    est0.innerHTML="🔵 CONECTADO sem token, offline: "+esc(sel.value)+
+      ' <span class="conectado">K-konector</span> '+
+      esc(document.getElementById("nomeApi").value.trim()||"API")+
+      " [api-ia] — os nomes implantados no arquivo do konector conectam, sem token nenhum. "+
+      "Se um caso precisar de token, troque para o modo com token.";
+    document.getElementById("campoChave").value="";
+    return;
+  }
   var est=document.getElementById("estado");
   est.className="testando";est.textContent="Reconhecendo e testando de verdade…";
   API_IA.ativar(document.getElementById("nomeApi").value.trim(),
