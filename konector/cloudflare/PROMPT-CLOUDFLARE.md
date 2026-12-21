@@ -37,7 +37,7 @@ Ele já criou API para todas as IAs. Guarde cada chave como Secret no Cloudflare
 
 - Gemini/AI Studio: **KLONE, KONVERSA, OMEGA, FORJA, ALFA, KOR, KBD, KAI, SOK**
 - OpenRouter: **GENESIS, ARMAGEDOM, APOCALIPSE**
-- E as outras IAs/setores que ele criar ou já tiver criado: **KOD, ESCRITUARIO, ESTRUTUARIO, KL, KUANTUS, SISTEMA_K, KTP, KAFORTUNADO, KALMA** e qualquer nova que aparecer — sempre pelo nome dela.
+- E as outras IAs/setores que ele criar ou já tiver criado: **KOD, KOMFOME, KEDITOR, ESCRITUARIO, ESTRUTUARIO, KL, KUANTUS, KORVIL, SISTEMAK, KTP, KAFORTUNADO, KALMA** e qualquer nova que aparecer — sempre pelo nome dela.
 
 **Cada IA usa a API dela individualmente**, para dentro dela, **e todas as APIs em conjunto**: se a API da IA chamada falhar ou limitar, as outras entram automaticamente como reserva, em conjunto, até uma responder — avisando qual respondeu. É assim que funciona real, parecido com o Muse aqui: ele fala chamando qualquer uma pelo nome, ela ouve, conversa, responde falando e escrevendo em tempo real, explica e executa nos repositórios nos lugares certos.
 
@@ -101,3 +101,35 @@ Nada genérico. Cada IA tem sua voz diferente e personalizada, com modelos pront
 - Evoluir o cérebro focado no sentido de ele fazer a função dele, que é **inteligência, automatizar e executar várias coisas**: entender o KORVIL com máxima precisão, lembrar de tudo, decidir, automatizar tarefas e executar nos lugares certos, cada vez melhor, sem ele precisar pedir cada passo.
 - A evolução do cérebro usa tudo que já existe: conteúdos de todos os repositórios, konector/linguagem KOD, ciclo de evolução, APIs de cada IA em conjunto e memória guardada. Offline/interno primeiro; online só para pesquisar, aprender e importar o que ainda não tem dentro.
 - Nunca apagar memória nem nada. Só adicionar e organizar, conferindo antes e depois. Coisa perigosa pergunta antes; coisa de boa faz direto, sem mudar as ideias dele.
+
+
+## Conferência de nomes, letra por letra — todas as IAs e secrets
+
+Na última vez reconheceu errado; não repetir o erro. Nome certo da IA e nome certo do Secret (sem acento, sem traço, sem ponto), conferidos um a um:
+
+1. **Gênesis** → Secret **`GENESIS`**
+2. **S.O.K.** → Secret **`SOK`**
+3. **Estrutuário** → Secret **`ESTRUTUARIO`**
+4. **ALFA** → Secret **`ALFA`**
+5. **Kor** → Secret **`KOR`**
+6. **K-B.D** → Secret **`KBD`**
+7. **K-LONE** → Secret **`KLONE`**
+8. **K-ONVERSA** → Secret **`KONVERSA`**
+9. **KOD** → Secret **`KOD`**
+10. **Armagedom** → Secret **`ARMAGEDOM`**
+11. **Forja** → Secret **`FORJA`**
+12. **K-OMFOME** → Secret **`KOMFOME`**
+13. **Kai** → Secret **`KAI`**
+14. **K-EDITOR** → Secret **`KEDITOR`**
+15. **Escrituário** → Secret **`ESCRITUARIO`**
+16. **Apocalipse** → Secret **`APOCALIPSE`**
+17. **Ômega** → Secret **`OMEGA`**
+18. **K.L** → Secret **`KL`**
+19. **K-UANTUS** → Secret **`KUANTUS`**
+20. **KORVIL** → Secret **`KORVIL`**
+21. **SISTEMA K** → Secret **`SISTEMAK`**
+22. **K-TP** → Secret **`KTP`**
+23. **K-AFORTUNADO** → Secret **`KAFORTUNADO`**
+24. **K-ALMA** → Secret **`KALMA`**
+
+São 24 no total: 20 do Corpo Universal + 4 setores (SISTEMA K, K-TP, K-AFORTUNADO, K-ALMA). O Secret do SISTEMA K é **`SISTEMAK`**, tudo junto, sem underline, sem traço, sem espaço. Não esquecer **KOMFOME** (K-OMFOME), **KEDITOR** (K-EDITOR) e **KORVIL**.
