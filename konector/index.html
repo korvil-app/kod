@@ -61,6 +61,7 @@ select,input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px so
 <div id="grafoPainel"></div>
 </section>
 <section class="largo"><h2>Arquivos de todos os repositórios — só os nomes, dentro do konector</h2>
+<p>A linguagem KOD é exatamente a combinação de todas as linguagens possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD. O konector reconhece a linguagem de cada arquivo pelo nome/caminho/extensão e combina a linguagem certa de cada um na conexão, sem precisar copiar o código.</p>
 <p>Os nomes dos repositórios e dos arquivos de cada coisa ficam implantados aqui dentro, no <code>registro-arquivos.json</code> do konector: só nomes e caminhos, nenhum conteúdo, nenhuma chave, sem token. Não precisa colocar o nome do konector em cada arquivo em cada repositório — é este arquivo de nomes que conecta. Busque por nome de arquivo, repositório ou IA, com reconhecimento automático; depois de abrir uma vez, a busca funciona offline pelo cache.</p>
 <label>Buscar arquivo, repositório ou IA<input type="text" id="buscaArquivos" placeholder="ex.: multi-cameras, konector/index.html, Kai, sok"></label>
 <div id="resumoArquivos"><p>Carregando os nomes dos arquivos…</p></div>
@@ -183,6 +184,9 @@ document.getElementById("baixarGerado").onclick=function(){baixar("konector.kod"
   var donoPorRepo={};
   Object.keys(REGISTRO.repo_dono||{}).forEach(function(ia){donoPorRepo["korvil-app/"+REGISTRO.repo_dono[ia]]=ia;});
   function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+
+  var LINGUAGENS={js:"JavaScript",mjs:"JavaScript",cjs:"JavaScript",jsx:"JavaScript",ts:"TypeScript",tsx:"TypeScript",py:"Python",cpp:"C++",cc:"C++",cxx:"C++",hpp:"C++",c:"C",h:"C",cs:"C#",java:"Java",kt:"Kotlin",kts:"Kotlin",swift:"Swift",go:"Go",rs:"Rust",rb:"Ruby",php:"PHP",html:"HTML",htm:"HTML",css:"CSS",scss:"CSS",json:"JSON",md:"Markdown",kod:"KOD",sh:"Shell",sql:"SQL",yml:"YAML",yaml:"YAML",toml:"TOML",xml:"XML",svg:"SVG",lua:"Lua",dart:"Dart",vue:"Vue",svelte:"Svelte"};
+  function linguagemDe(caminho){var nome=String(caminho).split("/").pop().toLowerCase();if(nome==="package.json")return "Node";if(nome==="dockerfile")return "Docker";var ext=nome.indexOf(".")>=0?nome.split(".").pop():"";return LINGUAGENS[ext]||"KOD (combina todas)";}
   function linhaDe(repo,arq){
     var ia=donoPorRepo[repo]||"KOD";
     return ia+" K-konector "+repo+" "+arq+" [ponte]";
@@ -210,7 +214,7 @@ document.getElementById("baixarGerado").onclick=function(){baixar("konector.kod"
     caixa.innerHTML="<p>"+achados.length+(achados.length===50?"+":"")+" resultado(s) para “"+esc(q)+"”:</p>"+
       achados.map(function(a){
         return '<div class="card"><b>'+esc(a.arquivo)+'</b><span>Repositório: '+esc(a.repo)+
-          ' ('+dados.repositorios[a.repo].total+' arquivos)'+(donoPorRepo[a.repo]?" · IA: "+esc(donoPorRepo[a.repo]):"")+
+          ' ('+dados.repositorios[a.repo].total+' arquivos)'+(donoPorRepo[a.repo]?" · IA: "+esc(donoPorRepo[a.repo]):"")+' · Linguagem: '+esc(linguagemDe(a.arquivo))+
           '</span><span>'+esc(donoPorRepo[a.repo]||"KOD")+' <span class="conectado">K-konector</span> '+
           esc(a.repo)+' <span class="conectado">'+esc(a.arquivo)+'</span> [ponte]</span></div>';
       }).join("");

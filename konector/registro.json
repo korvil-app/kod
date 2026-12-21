@@ -565,5 +565,25 @@
   "linha": "KOD K-konector atualizar",
   "ultima_atualizacao": "2026-12-21T18:06:34.347Z",
   "ultimos_novos": 0
+ },
+ "linguagem_kod": {
+  "definicao": "A linguagem KOD é exatamente a combinação de todas as linguagens possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD.",
+  "reconhecimento": "o konector reconhece a linguagem de cada arquivo pelo nome/caminho/extensão e combina a linguagem certa de cada um na conexão, sem precisar copiar o código: só nome + caminho + repo dono",
+  "exemplos": [
+   "Node",
+   "Python",
+   "JavaScript",
+   "C++",
+   "TypeScript",
+   "Java",
+   "Kotlin",
+   "Go",
+   "Rust",
+   "HTML",
+   "CSS",
+   "SQL",
+   "Shell",
+   "e todas as outras"
+  ]
  }
 }

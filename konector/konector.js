@@ -145,7 +145,37 @@
     return r;
   }
 
-  var api = { FUNCOES: FUNCOES, interpretar: interpretar, gerar: gerar,
+
+  // A linguagem KOD é exatamente a combinação de todas as linguagens
+  // possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo
+  // combinado do que for precisar e for útil para usar na linguagem KOD.
+  // O konector reconhece a linguagem de cada arquivo pelo nome/caminho/
+  // extensão e combina a linguagem certa de cada um na conexão, sem
+  // precisar copiar o código: só nome + caminho + repo dono.
+  var LINGUAGEM_KOD = "A linguagem KOD é exatamente a combinação de todas as linguagens possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD.";
+  var LINGUAGENS_POR_EXTENSAO = {
+    js: "JavaScript", mjs: "JavaScript", cjs: "JavaScript", jsx: "JavaScript",
+    ts: "TypeScript", tsx: "TypeScript", py: "Python", cpp: "C++", cc: "C++",
+    cxx: "C++", hpp: "C++", c: "C", h: "C", cs: "C#", java: "Java",
+    kt: "Kotlin", kts: "Kotlin", swift: "Swift", go: "Go", rs: "Rust",
+    rb: "Ruby", php: "PHP", html: "HTML", htm: "HTML", css: "CSS",
+    scss: "CSS", json: "JSON", md: "Markdown", kod: "KOD", sh: "Shell",
+    bat: "Batch", ps1: "PowerShell", sql: "SQL", yml: "YAML", yaml: "YAML",
+    toml: "TOML", xml: "XML", svg: "SVG", lua: "Lua", r: "R", dart: "Dart",
+    ex: "Elixir", erl: "Erlang", hs: "Haskell", scala: "Scala", pl: "Perl",
+    groovy: "Groovy", vue: "Vue", svelte: "Svelte", ipynb: "Jupyter",
+    gradle: "Gradle", dockerfile: "Docker", env: "Configuração"
+  };
+  function reconhecerLinguagem(caminho) {
+    var nome = String(caminho || "").split("/").pop().toLowerCase();
+    if (nome === "dockerfile") return "Docker";
+    if (nome === "package.json") return "Node";
+    var ext = nome.indexOf(".") >= 0 ? nome.split(".").pop() : "";
+    return LINGUAGENS_POR_EXTENSAO[ext] || "KOD (combina todas)";
+  }
+
+  var api = { FUNCOES: FUNCOES, LINGUAGEM_KOD: LINGUAGEM_KOD,
+              reconhecerLinguagem: reconhecerLinguagem, interpretar: interpretar, gerar: gerar,
               reconhecerTipo: reconhecerTipo,
               ativacaoPermanente: ativacaoPermanente,
               registrarEvento: registrarEvento, combinar: combinar,
