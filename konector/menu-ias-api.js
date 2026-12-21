@@ -122,6 +122,105 @@
     caixas[nome] = caixa;
   });
 
+
+  /* ---------- OFFLINE INTERNO (sem gastar token) ----------
+     Depois de abrir uma vez com internet, ficam guardados no aparelho:
+     estado verde/vermelho, registro de nomes/arquivos e a fila offline.
+     Sem internet, cada IA responde do conteúdo interno guardado (papel,
+     função, nomes exatos, busca de arquivo no registro). O que precisa
+     de API externa/GitHub entra na fila e executa/sincroniza sozinho
+     quando voltar online (com o código digitado; o código nunca é
+     guardado no aparelho). */
+  var PAPEIS = {
+    genesis:"espírito, fonte e criação de tudo", sok:"corpo completo, sistematiza todas as IAs",
+    estrutuario:"esqueleto, a estrutura", alfa:"cabeça, cérebro, memória e mentalidade",
+    kor:"olhos, visão, câmeras e scanner", kbd:"nariz, fareja lógica, algoritmos e informações",
+    klone:"ouvidos, audição e entendimento", konversa:"boca e voz, conversa e comunicação",
+    kod:"língua, a linguagem de código kod", armageddon:"coração, vigilante e segurança",
+    forja:"core, geração, mestre de obras", komfome:"estômago, fome",
+    kai:"braços, arquiteto, pega a ideia e direciona", keditor:"mãos, edição",
+    escrituario:"dedos, conexões", apocalipse:"pernas",
+    omega:"pés, base final, tarefas e entrega", kl:"armadura, loja",
+    kuantus:"sangue, circula por todo o corpo", "korvil-app":"todas juntas, o completo",
+    sistemak:"serviços e tecnologias", ktp:"treinamento personalizado",
+    kafortunado:"empreendedorismo e finanças", kalma:"saúde e beleza"
+  };
+  function guardarLocal(chave, valor) {
+    try { localStorage.setItem("korvil-" + chave, JSON.stringify(valor)); } catch (e) {}
+  }
+  function lerLocal(chave) {
+    try { var v = localStorage.getItem("korvil-" + chave); return v ? JSON.parse(v) : null; }
+    catch (e) { return null; }
+  }
+  function filaOffline() { return lerLocal("fila-offline") || []; }
+  function enfileirar(item) {
+    var fila = filaOffline();
+    item.em = new Date().toISOString();
+    fila.push(item);
+    guardarLocal("fila-offline", fila);
+    return fila.length;
+  }
+  function buscarNoRegistro(texto) {
+    var reg = lerLocal("registro-arquivos");
+    if (!reg || !reg.repositorios) return "";
+    var termo = texto.toLowerCase().split(/[^a-z0-9._-]+/).filter(function (t) { return t.length > 3; });
+    var achados = [];
+    Object.keys(reg.repositorios).forEach(function (repo) {
+      (reg.repositorios[repo].arquivos || []).forEach(function (arq) {
+        if (termo.some(function (t) { return arq.toLowerCase().indexOf(t) >= 0; }) &&
+            achados.length < 8) achados.push(repo + "/" + arq);
+      });
+    });
+    return achados.length ? "\nNo registro guardado achei:\n" + achados.join("\n") : "";
+  }
+  function responderOffline(nome, texto) {
+    var t = String(texto || "").toLowerCase();
+    var base = nome + " (offline interno, sem gastar token): sou " + (PAPEIS[nome] || "uma IA do KORVIL") +
+      ", interligado com todas pelo konector.";
+    if (/quem|funç|faz|papel|serve/.test(t)) return base + buscarNoRegistro(t);
+    if (/verde|vermelho|estado|ativ/.test(t)) {
+      var est = lerLocal("estado-ias") || [];
+      var item = est.filter(function (i) { return i.nome === nome; })[0];
+      return base + (item ? " Último estado guardado: " + (item.ok ? "VERDE" : "VERMELHO") +
+        (item.motivo ? " — " + item.motivo : "") + "." : " Ainda não tenho estado guardado neste aparelho.");
+    }
+    if (/arquivo|onde|procura|busca|nome/.test(t)) {
+      return base + (buscarNoRegistro(t) ||
+        " Não achei esse nome no registro guardado. Nomes exatos valem sem acento, ex. K- genesis konector kai kbd kor K-");
+    }
+    return base + " Recebi: \"" + texto + "\". Offline eu respondo do conteúdo interno guardado " +
+      "(papel, estado, nomes e arquivos do registro). O que precisa de API externa ou GitHub " +
+      "eu deixo na fila e executo sozinho quando voltar online." + buscarNoRegistro(t);
+  }
+  async function guardarRegistro() {
+    try {
+      var r = await fetch("https://korvil-app.github.io/kod/konector/registro-arquivos.json");
+      if (r.ok) guardarLocal("registro-arquivos", await r.json());
+    } catch (e) { /* offline: usa o já guardado */ }
+  }
+  async function sincronizarFila() {
+    var fila = filaOffline();
+    if (!fila.length) return;
+    if (!codigo()) {
+      mostrar("Voltou online. Tem " + fila.length + " coisa(s) na fila offline: digite seu código de acesso que eu executo e sincronizo sozinho.");
+      return;
+    }
+    var restantes = [], feitos = [];
+    for (var i = 0; i < fila.length; i++) {
+      try {
+        var d = await chamar(fila[i].rota, Object.assign({ codigo: codigo() }, fila[i].corpo));
+        feitos.push(fila[i].descricao + ": " + (d.resposta || d.estado || "feito"));
+      } catch (e) { restantes.push(fila[i]); }
+    }
+    guardarLocal("fila-offline", restantes);
+    if (feitos.length) mostrar("Sincronizei a fila offline:\n" + feitos.join("\n\n"));
+  }
+  window.addEventListener("online", sincronizarFila);
+  if ("serviceWorker" in navigator && location.hostname === "korvil-app.github.io" &&
+      location.pathname.indexOf("/kod/") === 0) {
+    navigator.serviceWorker.register("/kod/konector/sw.js").catch(function () {});
+  }
+
   function selecionadas() {
     return IAS.filter(function (n) { return caixas[n].checked; });
   }
@@ -145,6 +244,7 @@
   }
 
   function pintarEstado(itens) {
+    guardarLocal("estado-ias", itens || []);
     var porNome = {};
     (itens || []).forEach(function (i) { porNome[i.nome] = i; });
     IAS.forEach(function (nome) {
@@ -168,8 +268,14 @@
   async function verEstado() {
     if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
     mostrar("Conferindo verde/vermelho de todas no konector...");
-    try { pintarEstado((await chamar("/estado", { codigo: codigo() })).itens); }
-    catch (e) { mostrar("Não consegui conferir: " + e.message); }
+    try { pintarEstado((await chamar("/estado", { codigo: codigo() })).itens); guardarRegistro(); }
+    catch (e) {
+      var guardado = lerLocal("estado-ias");
+      if (guardado && guardado.length) {
+        pintarEstado(guardado);
+        mostrar(saida.textContent + "\n(offline: último estado guardado neste aparelho)");
+      } else mostrar("Não consegui conferir: " + e.message);
+    }
   }
 
   function falar(texto) {
@@ -186,6 +292,15 @@
     if (!nomes.length) { mostrar("Selecione pelo menos uma IA."); return; }
     if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
     if (!texto) { mostrar("Escreva ou fale o que você quer."); return; }
+    if (!navigator.onLine) {
+      var total = enfileirar({ rota: "/conversar", corpo: { ia: nomes[0], texto: texto },
+        descricao: "conversar com " + nomes.join(", ") });
+      var respOff = nomes.map(function (n) { return responderOffline(n, texto); });
+      mostrar(respOff.join("\n\n") + "\n\nFila offline: " + total +
+        " coisa(s) esperando; executo sozinho quando voltar online.");
+      falar(respOff.join(". "));
+      return;
+    }
     mostrar("Falando com " + nomes.join(", ") + " pelo konector...");
     var respostas = [];
     for (var i = 0; i < nomes.length; i++) {
@@ -232,7 +347,7 @@
 
   btn.addEventListener("click", function () {
     painel.hidden = !painel.hidden;
-    if (!painel.hidden && codigo()) verEstado();
+    if (!painel.hidden) { guardarRegistro(); sincronizarFila(); if (codigo()) verEstado(); }
   });
   $("km-estado").addEventListener("click", verEstado);
   $("km-todas").addEventListener("click", function () {
@@ -252,6 +367,11 @@
     if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
     var texto = $("km-texto").value.trim();
     if (!texto) { mostrar("Escreva o que criar. Exemplo: K- kai konector keditor criar uma imagem do kai K-"); return; }
+    if (!navigator.onLine) {
+      var totalC = enfileirar({ rota: "/prompt", corpo: { prompt: texto }, descricao: "criar" });
+      mostrar("Offline: criação guardada na fila (" + totalC + "). Executo sozinho quando voltar online, sem gastar token agora.");
+      return;
+    }
     mostrar("Criando pelo konector no Cloudflare...");
     try {
       var d = await chamar("/prompt", { codigo: codigo(), prompt: texto });
@@ -263,6 +383,15 @@
     if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
     var texto = $("km-texto").value.trim();
     if (!texto) { mostrar("Escreva a tarefa ou o comando: K- genesis konector kai kbd kor K-"); return; }
+    if (!navigator.onLine) {
+      var ehComando = /^K-[\s\S]*K-$/.test(texto);
+      var totalE = enfileirar(ehComando
+        ? { rota: "/comando", corpo: { comando: texto }, descricao: "comando kod " + texto }
+        : { rota: "/conversar", corpo: { ia: selecionadas()[0] || "kai", texto: texto }, descricao: "executar tarefa" });
+      mostrar("Offline: " + (ehComando ? "comando kod" : "tarefa") + " guardado na fila (" + totalE +
+        "). Executo e sincronizo sozinho quando voltar online.");
+      return;
+    }
     mostrar("Executando pelo konector...");
     try {
       if (/^K-[\s\S]*K-$/.test(texto)) {
@@ -308,6 +437,13 @@
       caixa.__menuKodExecutando = true;
       painel.hidden = false;
       $("km-texto").value = valor;
+      if (!navigator.onLine) {
+        var totalK = enfileirar({ rota: "/comando", corpo: { comando: valor }, descricao: "comando kod " + valor });
+        mostrar("kod offline: comando guardado na fila (" + totalK + "), executo sozinho quando voltar online.\n" +
+          responderOffline(selecionadas()[0] || "kod", valor));
+        caixa.__menuKodExecutando = false;
+        return;
+      }
       mostrar("kod ativado: executando " + valor);
       chamar("/comando", { codigo: codigo(), comando: valor })
         .then(function (d) { mostrar("concluído\n\n" + (d.resposta || "feito")); falar(d.resposta || "concluído"); })
@@ -317,5 +453,5 @@
   });
 
   window.KorvilMenuIasApi = { abrir: function () { painel.hidden = false; },
-    estado: verEstado, conversar: conversar, ias: IAS.slice(), setores: SETORES.slice() };
+    estado: verEstado, conversar: conversar, responderOffline: responderOffline, filaOffline: filaOffline, sincronizarFila: sincronizarFila, ias: IAS.slice(), setores: SETORES.slice() };
 })();
