@@ -299,7 +299,9 @@ const CHAVE_ESTADO = "estado:v1";
 async function derivarChave(codigo, salB64) {
   const base = await crypto.subtle.importKey("raw", enc.encode(codigo), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt: deB64(salB64), iterations: 210000, hash: "SHA-256" },
+    // 100000 é o máximo que o Cloudflare Workers aceita no PBKDF2;
+    // acima disso ele lança NotSupportedError e o cofre não fecha.
+    { name: "PBKDF2", salt: deB64(salB64), iterations: 100000, hash: "SHA-256" },
     base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 
@@ -771,6 +773,17 @@ async function promptCloudflare(env, codigo, pedido) {
 // ---------- rotas ----------
 export default {
   async fetch(request, env) {
+    // Qualquer erro inesperado volta como JSON com CORS e o motivo real,
+    // para a tela mostrar o que aconteceu em vez de "não consegui falar".
+    try {
+      return await tratar(request, env);
+    } catch (e) {
+      return json({ erro: "erro no konector: " + (e && e.message ? e.message : String(e)) }, 500);
+    }
+  },
+};
+
+async function tratar(request, env) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
 
@@ -822,5 +835,4 @@ export default {
       return conversar(env, codigo, nomeIA, texto, pedido.contexto || "");
     }
     return json({ erro: "rota não existe" }, 404);
-  },
-};
+}

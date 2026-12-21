@@ -27,6 +27,7 @@
   #estado li{padding:9px 12px;border:1px solid #173a5e;border-radius:9px;margin-bottom:8px;font-size:15px;display:flex;justify-content:space-between;gap:10px;background:#071120}
   .verde{color:#3ddc74;font-weight:700}
   .vermelho{color:#ff5d5d;font-weight:700}
+  .motivo{display:block;color:#ff9d9d;font-size:13px;margin-top:3px}
   .neutro{color:#9db8d6}
   .topo{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px 0}
   .topo button{background:#0a1c33;color:#bfe3ff;border:1px solid #1e4d7a;font-size:13px;padding:9px 12px;font-weight:600}
@@ -58,7 +59,7 @@
 kai = chave-nova-do-kai
 konversa = chave-nova-da-konversa
 genesis = chave-nova-da-genesis"></textarea>
-    <p class="hint">Só chave <strong>nova</strong>. As antigas expostas precisam ser apagadas antes nos provedores. Nada fica salvo nesta página, no navegador ou no repositório: ao ativar, envia só para o cofre no Cloudflare e os campos são limpos.</p>
+    <p class="hint">Só chave <strong>nova</strong>. As antigas expostas precisam ser apagadas antes nos provedores. Nada fica salvo nesta página, no navegador ou no repositório: ao ativar, envia só para o cofre no Cloudflare e os campos só são limpos depois que der certo.</p>
   </section>
 
   <section class="card">
@@ -151,8 +152,14 @@ function desenharEstado(itens) {
     const li = document.createElement("li");
     const nome = document.createElement("span");
     nome.textContent = item.nome || item.name || "IA";
-    const estado = document.createElement("span");
     const ok = item.ok === true || item.estado === "verde" || item.status === "ok";
+    if (!ok && item.motivo) {
+      const motivo = document.createElement("span");
+      motivo.className = "motivo";
+      motivo.textContent = item.motivo;
+      nome.appendChild(motivo);
+    }
+    const estado = document.createElement("span");
     estado.textContent = ok ? "● VERDE" : "● VERMELHO";
     estado.className = ok ? "verde" : "vermelho";
     li.append(nome, estado);
@@ -177,15 +184,15 @@ botao.addEventListener("click", async () => {
     const dados = await resposta.json().catch(() => ({}));
     desenharEstado(dados.itens || dados.resultados || []);
     if (resposta.ok) {
-      mostrarAviso("Enviado para o cofre. Verde conectou de verdade; vermelho não conectou. Os campos foram limpos.", true);
+      mostrarAviso("Enviado para o cofre. Verde conectou de verdade; vermelho não conectou e o motivo está na lista. Os campos foram limpos.", true);
+      campoCodigo.value = "";
+      campoTudo.value = "";
     } else {
-      mostrarAviso("O cofre recusou: " + (dados.erro || dados.error || resposta.status) + ". Confira o código de acesso e tente de novo.");
+      mostrarAviso("O cofre recusou: " + (dados.erro || dados.error || resposta.status) + ". Confira o código de acesso e tente de novo. Seus campos continuam preenchidos, não precisa colar tudo de novo.");
     }
   } catch (e) {
-    mostrarAviso("Não consegui falar com o cofre no Cloudflare. Confira a internet e o endereço do cofre. Nada foi salvo nesta página.");
+    mostrarAviso("Não consegui falar com o cofre no Cloudflare: " + e.message + ". Nada foi salvo nesta página e seus campos continuam preenchidos, não precisa colar tudo de novo.");
   } finally {
-    campoCodigo.value = "";
-    campoTudo.value = "";
     botao.disabled = false;
     botao.textContent = "ATIVAR";
   }
