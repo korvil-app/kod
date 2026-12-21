@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KORVIL — Cofre do Konector</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#050a14;color:#e6f2ff;min-height:100vh}
+  header{padding:20px 16px 8px;text-align:center}
+  h1{margin:0;font-size:26px;letter-spacing:2px;color:#35c4ff;text-shadow:0 0 14px rgba(53,196,255,.55)}
+  h1 .k{color:#7ee7ff}
+  p.sub{margin:6px 0 0;color:#9db8d6;font-size:14px}
+  main{max-width:760px;margin:0 auto;padding:16px}
+  .card{background:#0a1424;border:1px solid #173a5e;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 0 24px rgba(20,120,220,.15)}
+  label{display:block;font-size:14px;color:#bfe3ff;margin:0 0 6px}
+  input[type=password],textarea{width:100%;background:#050d1a;color:#e6f2ff;border:1px solid #1e4d7a;border-radius:10px;padding:12px;font-size:15px;outline:none}
+  input[type=password]:focus,textarea:focus{border-color:#35c4ff;box-shadow:0 0 0 2px rgba(53,196,255,.35)}
+  textarea{min-height:180px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace}
+  .hint{font-size:13px;color:#8fb0d4;margin-top:6px;line-height:1.45}
+  button{cursor:pointer;border:0;border-radius:10px;padding:13px 18px;font-size:16px;font-weight:700}
+  #ativar{width:100%;background:linear-gradient(90deg,#0e7fd6,#35c4ff);color:#02101f;letter-spacing:1px}
+  #ativar:disabled{background:#1a2c44;color:#6f8cae;cursor:not-allowed}
+  .aviso{background:#2a1c05;border:1px solid #8a6414;color:#ffd98a;border-radius:10px;padding:12px;font-size:14px;line-height:1.5;margin-bottom:14px}
+  .ok{background:#06240f;border-color:#1d7a3a;color:#a9f2bd}
+  #estado{list-style:none;margin:0;padding:0}
+  #estado li{padding:9px 12px;border:1px solid #173a5e;border-radius:9px;margin-bottom:8px;font-size:15px;display:flex;justify-content:space-between;gap:10px;background:#071120}
+  .verde{color:#3ddc74;font-weight:700}
+  .vermelho{color:#ff5d5d;font-weight:700}
+  .neutro{color:#9db8d6}
+  .topo{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px 0}
+  .topo button{background:#0a1c33;color:#bfe3ff;border:1px solid #1e4d7a;font-size:13px;padding:9px 12px;font-weight:600}
+  footer{text-align:center;color:#6f8cae;font-size:12px;padding:8px 16px 26px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="topo">
+  <button type="button" id="baixar">Baixar arquivo completo</button>
+  <button type="button" id="copiar">Copiar todo o código</button>
+  <button type="button" id="ver">Ver código completo</button>
+</div>
+<header>
+  <h1><span class="k">K-</span>KONECTOR · COFRE</h1>
+  <p class="sub">Cole tudo de uma vez: nomes das IAs + chaves novas. Vai direto para o cofre no Cloudflare.</p>
+</header>
+<main>
+  <div id="aviso" class="aviso" hidden></div>
+
+  <section class="card">
+    <label for="codigo">Seu código de acesso (KORVIL_CODE)</label>
+    <input type="password" id="codigo" autocomplete="off" placeholder="Digite seu código de acesso">
+    <p class="hint">Sem esse código, ninguém guarda, lê nem usa chave nenhuma.</p>
+  </section>
+
+  <section class="card">
+    <label for="tudo">Nomes das IAs e chaves novas, tudo de uma vez</label>
+    <textarea id="tudo" autocomplete="off" spellcheck="false" placeholder="Um por linha, nome e chave. Exemplo do formato (sem chave de verdade aqui):
+KAI = chave-nova-do-kai
+KONVERSA = chave-nova-da-konversa
+GENESIS = chave-nova-da-genesis"></textarea>
+    <p class="hint">Só chave <strong>nova</strong>. As antigas expostas precisam ser apagadas antes nos provedores. Nada fica salvo nesta página, no navegador ou no repositório: ao ativar, envia só para o cofre no Cloudflare e os campos são limpos.</p>
+  </section>
+
+  <section class="card">
+    <button type="button" id="ativar">ATIVAR</button>
+  </section>
+
+  <section class="card">
+    <label>Estado de cada IA</label>
+    <ul id="estado"><li><span class="neutro">Nada enviado ainda.</span></li></ul>
+  </section>
+</main>
+<footer>KORVIL · konector no repositório do KOD · cofre e chaves no Cloudflare<br>Nenhuma chave em chat, código ou repositório.</footer>
+
+<script>
+"use strict";
+/* Endereço do cofre no Cloudflare. Preencher quando o Worker korvil-konector
+   for publicado, por exemplo: "https://korvil-konector.SEU-SUBDOMINIO.workers.dev"
+   Enquanto estiver vazio, a tela não aceita colar chaves. */
+const COFRE_CLOUDFLARE_URL = "";
+
+const aviso = document.getElementById("aviso");
+const botao = document.getElementById("ativar");
+const campoCodigo = document.getElementById("codigo");
+const campoTudo = document.getElementById("tudo");
+const lista = document.getElementById("estado");
+
+function mostrarAviso(texto, ok) {
+  aviso.textContent = texto;
+  aviso.className = "aviso" + (ok ? " ok" : "");
+  aviso.hidden = false;
+}
+
+if (!COFRE_CLOUDFLARE_URL) {
+  mostrarAviso("Cofre do Cloudflare ainda não publicado — não cole chaves ainda. Assim que o konector for publicado no Cloudflare e o endereço dele entrar nesta tela, o botão ATIVAR libera e você cola tudo de uma vez.");
+  botao.disabled = true;
+  campoTudo.disabled = true;
+  campoCodigo.disabled = true;
+}
+
+function desenharEstado(itens) {
+  lista.innerHTML = "";
+  if (!itens || !itens.length) {
+    lista.innerHTML = '<li><span class="neutro">Sem resposta do cofre.</span></li>';
+    return;
+  }
+  for (const item of itens) {
+    const li = document.createElement("li");
+    const nome = document.createElement("span");
+    nome.textContent = item.nome || item.name || "IA";
+    const estado = document.createElement("span");
+    const ok = item.ok === true || item.estado === "verde" || item.status === "ok";
+    estado.textContent = ok ? "● VERDE" : "● VERMELHO";
+    estado.className = ok ? "verde" : "vermelho";
+    li.append(nome, estado);
+    lista.appendChild(li);
+  }
+}
+
+botao.addEventListener("click", async () => {
+  if (!COFRE_CLOUDFLARE_URL) return;
+  const codigo = campoCodigo.value.trim();
+  const tudo = campoTudo.value.trim();
+  if (!codigo) { mostrarAviso("Digite seu código de acesso primeiro."); return; }
+  if (!tudo) { mostrarAviso("Cole os nomes das IAs e as chaves novas, tudo de uma vez."); return; }
+  botao.disabled = true;
+  botao.textContent = "ENVIANDO PARA O COFRE...";
+  try {
+    const resposta = await fetch(COFRE_CLOUDFLARE_URL.replace(/\/$/, "") + "/guardar", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codigo, tudo })
+    });
+    const dados = await resposta.json().catch(() => ({}));
+    desenharEstado(dados.itens || dados.resultados || []);
+    if (resposta.ok) {
+      mostrarAviso("Enviado para o cofre. Verde conectou de verdade; vermelho não conectou. Os campos foram limpos.", true);
+    } else {
+      mostrarAviso("O cofre recusou: " + (dados.erro || dados.error || resposta.status) + ". Confira o código de acesso e tente de novo.");
+    }
+  } catch (e) {
+    mostrarAviso("Não consegui falar com o cofre no Cloudflare. Confira a internet e o endereço do cofre. Nada foi salvo nesta página.");
+  } finally {
+    campoCodigo.value = "";
+    campoTudo.value = "";
+    botao.disabled = false;
+    botao.textContent = "ATIVAR";
+  }
+});
+
+/* Baixar / copiar / ver o código completo deste arquivo */
+function codigoCompleto() {
+  return "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+}
+document.getElementById("baixar").addEventListener("click", () => {
+  const blob = new Blob([codigoCompleto()], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "cofre.html";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+});
+document.getElementById("copiar").addEventListener("click", async (ev) => {
+  try {
+    await navigator.clipboard.writeText(codigoCompleto());
+    ev.target.textContent = "Código copiado";
+  } catch (e) {
+    ev.target.textContent = "Não consegui copiar";
+  }
+  setTimeout(() => { ev.target.textContent = "Copiar todo o código"; }, 2500);
+});
+document.getElementById("ver").addEventListener("click", () => {
+  const blob = new Blob([codigoCompleto()], { type: "text/plain;charset=utf-8" });
+  window.open(URL.createObjectURL(blob), "_blank");
+});
+</script>
+</body>
+</html>
