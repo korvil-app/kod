@@ -349,7 +349,9 @@ async function fecharCofre(env, codigo, conteudo) {
 // ---------- reconhecer e testar cada chave de verdade ----------
 function provedorDaChave(valor) {
   if (/^sk-or-/.test(valor)) return "openrouter";
-  if (/^AIza/.test(valor)) return "gemini";
+  // Gemini: chaves antigas começam com "AIza"; as auth keys novas do
+  // Google AI Studio (desde 2026-05-28) começam com "AQ.".
+  if (/^AIza/.test(valor) || /^AQ\./.test(valor)) return "gemini";
   if (/^gsk_/.test(valor)) return "groq";
   if (/BEGIN (RSA )?PRIVATE KEY/.test(valor)) return "github-app";
   return "desconhecido";
@@ -360,8 +362,9 @@ async function testarChave(env, provedor, valor, extras) {
     if (provedor === "gemini") {
       const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models",
         { headers: { "x-goog-api-key": valor } });
-      return r.ok ? { ok: true, motivo: "Gemini respondeu" }
-                  : { ok: false, motivo: "Gemini recusou (" + r.status + ")" };
+      if (r.ok) return { ok: true, motivo: "Gemini respondeu" };
+      const detalhe = await r.json().then((d) => (d.error && d.error.message) || "").catch(() => "");
+      return { ok: false, motivo: "Gemini recusou (" + r.status + ")" + (detalhe ? ": " + String(detalhe).slice(0, 160) : "") };
     }
     if (provedor === "openrouter") {
       const r = await fetch("https://openrouter.ai/api/v1/auth/key",

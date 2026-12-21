@@ -27,7 +27,7 @@
   #estado li{padding:9px 12px;border:1px solid #173a5e;border-radius:9px;margin-bottom:8px;font-size:15px;display:flex;justify-content:space-between;gap:10px;background:#071120}
   .verde{color:#3ddc74;font-weight:700}
   .vermelho{color:#ff5d5d;font-weight:700}
-  .motivo{display:block;color:#ff9d9d;font-size:13px;margin-top:3px}
+  .motivo{display:block;color:#ffb3b3;font-size:15px;line-height:1.45;margin-top:5px;font-weight:600}
   .neutro{color:#9db8d6}
   .topo{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:10px 16px 0}
   .topo button{background:#0a1c33;color:#bfe3ff;border:1px solid #1e4d7a;font-size:13px;padding:9px 12px;font-weight:600}
@@ -153,10 +153,11 @@ function desenharEstado(itens) {
     const nome = document.createElement("span");
     nome.textContent = item.nome || item.name || "IA";
     const ok = item.ok === true || item.estado === "verde" || item.status === "ok";
-    if (!ok && item.motivo) {
+    if (!ok) {
       const motivo = document.createElement("span");
       motivo.className = "motivo";
-      motivo.textContent = item.motivo;
+      motivo.textContent = "Motivo" + (item.provedor ? " (" + item.provedor + ")" : "") +
+        ": " + (item.motivo || "não conectou");
       nome.appendChild(motivo);
     }
     const estado = document.createElement("span");
@@ -184,9 +185,17 @@ botao.addEventListener("click", async () => {
     const dados = await resposta.json().catch(() => ({}));
     desenharEstado(dados.itens || dados.resultados || []);
     if (resposta.ok) {
-      mostrarAviso("Enviado para o cofre. Verde conectou de verdade; vermelho não conectou e o motivo está na lista. Os campos foram limpos.", true);
-      campoCodigo.value = "";
-      campoTudo.value = "";
+      const itens = dados.itens || dados.resultados || [];
+      const vermelhos = itens.filter((i) => !(i.ok === true || i.estado === "verde")).length;
+      if (vermelhos) {
+        mostrarAviso("As verdes conectaram e ficaram guardadas. " + vermelhos +
+          " vermelha(s) não conectaram — o motivo está escrito embaixo de cada nome. " +
+          "Seus campos continuam preenchidos: corrija só as vermelhas e aperte ATIVAR de novo com o mesmo código.");
+      } else {
+        mostrarAviso("Tudo verde: conectou de verdade e ficou guardado no cofre. Os campos foram limpos.", true);
+        campoCodigo.value = "";
+        campoTudo.value = "";
+      }
     } else {
       mostrarAviso("O cofre recusou: " + (dados.erro || dados.error || resposta.status) + ". Confira o código de acesso e tente de novo. Seus campos continuam preenchidos, não precisa colar tudo de novo.");
     }
