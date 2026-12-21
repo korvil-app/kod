@@ -88,7 +88,8 @@
     "<button type=\"button\" id=\"km-parar\">Parar</button>" +
     "<button type=\"button\" id=\"km-criar\">Criar</button>" +
     "<button type=\"button\" id=\"km-executar\">Executar</button>" +
-    "<button type=\"button\" id=\"km-ativar\">Ativar</button></div>" +
+    "<button type=\"button\" id=\"km-ativar\">Ativar</button>" +
+    "<button type=\"button\" id=\"km-cerebro\">Cérebro ALFA</button></div>" +
     "<label for=\"km-chaves\">Ativar chaves novas, tudo de uma vez (nome exato = chave, uma por linha)</label>" +
     "<textarea id=\"km-chaves\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"kai = chave-nova-do-kai\"></textarea>" +
     "<div id=\"km-saida\">Abra, digite seu código e toque em Ver verde/vermelho.</div>" +
@@ -188,7 +189,17 @@
       return base + (buscarNoRegistro(t) ||
         " Não achei esse nome no registro guardado. Nomes exatos valem sem acento, ex. K- genesis konector kai kbd kor K-");
     }
-    return base + " Recebi: \"" + texto + "\". Offline eu respondo do conteúdo interno guardado " +
+    var memOff = lerLocal("memoria-alfa");
+    var lembranca = "";
+    if (memOff && memOff.itens && memOff.itens.length) {
+      var termosM = t.split(/[^a-z0-9]+/).filter(function (x) { return x.length > 3; });
+      var rel = memOff.itens.filter(function (i) {
+        return termosM.some(function (x) { return (i.texto || "").toLowerCase().indexOf(x) >= 0; });
+      }).slice(-3);
+      if (rel.length) lembranca = "\nDo cérebro do ALFA guardado neste aparelho:\n" +
+        rel.map(function (i) { return "- [" + i.ia + "] " + i.texto; }).join("\n");
+    }
+    return base + lembranca + " Recebi: \"" + texto + "\". Offline eu respondo do conteúdo interno guardado " +
       "(papel, estado, nomes e arquivos do registro). O que precisa de API externa ou GitHub " +
       "eu deixo na fila e executo sozinho quando voltar online." + buscarNoRegistro(t);
   }
@@ -412,6 +423,41 @@
       var vermelhas = (d.itens || []).filter(function (i) { return !(i.ok === true || i.estado === "verde"); });
       if (!vermelhas.length) $("km-chaves").value = "";
     } catch (e) { mostrar("Não consegui ativar: " + e.message); }
+  });
+
+  $("km-cerebro").addEventListener("click", async function () {
+    var texto = $("km-texto").value.trim();
+    if (!navigator.onLine) {
+      var mem = lerLocal("memoria-alfa");
+      if (texto) {
+        var totalM = enfileirar({ rota: "/memoria",
+          corpo: { acao: "aprender", ia: selecionadas()[0] || "alfa", texto: texto },
+          descricao: "aprender com o alfa" });
+        mostrar("Offline: aprendizado guardado na fila do cérebro do ALFA (" + totalM +
+          "); sincronizo sozinho quando voltar online.");
+      } else {
+        mostrar(mem
+          ? "Cérebro do ALFA (offline, guardado neste aparelho)\nMentalidade: " + mem.mentalidade +
+            "\nMaster prompts: " + mem.masterPrompts.universal +
+            "\nMemória (" + mem.total + "):\n" +
+            (mem.itens || []).map(function (i) { return "- [" + i.ia + "] " + i.texto; }).join("\n")
+          : "Cérebro do ALFA ainda não guardado neste aparelho: abra uma vez online e toque em Cérebro ALFA.");
+      }
+      return;
+    }
+    if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
+    mostrar(texto ? "Guardando no cérebro do ALFA..." : "Lendo o cérebro do ALFA...");
+    try {
+      var d = await chamar("/memoria", texto
+        ? { codigo: codigo(), acao: "aprender", ia: selecionadas()[0] || "alfa", texto: texto }
+        : { codigo: codigo(), acao: "ler" });
+      guardarLocal("memoria-alfa", d);
+      mostrar("Cérebro do ALFA — cabeça, dono único de memória/mentalidade/master prompts\n" +
+        "Mentalidade: " + d.mentalidade + "\nMaster prompts: " + d.masterPrompts.universal +
+        " e " + d.masterPrompts.porIA + "\nMemória (" + d.total + "):\n" +
+        (d.itens || []).map(function (i) { return "- [" + i.ia + "] " + i.texto; }).join("\n") +
+        "\nTodas as IAs consultam e aprendem com o ALFA ao conversar.");
+    } catch (e) { mostrar("Não consegui ler o cérebro do ALFA: " + e.message); }
   });
 
   function codigoCompleto() { return "<!DOCTYPE html>\n" + document.documentElement.outerHTML; }

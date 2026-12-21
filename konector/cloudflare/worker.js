@@ -694,6 +694,73 @@ async function estado(env, codigo) {
   return json({ itens });
 }
 
+
+// ---------- CÉREBRO DO ALFA: cabeça, memória e mentalidade (dono único) ----------
+// ALFA é a cabeça e o dono único de cérebro/memória/mentalidade e dos
+// master prompts (repo alfa: cabeca/cabeca.js, prompt-master/). Nenhuma
+// outra IA separa cabeça/memória: todas consultam e aprendem com o ALFA
+// pelo konector. A memória viva fica cifrada dentro do cofre no
+// Cloudflare (__memoria_alfa), lida e escrita só com o código de acesso.
+const MASTER_PROMPTS_ALFA = {
+  dono: "alfa",
+  universal: "alfa/prompt-master/PROMPT-MASTER-UNIVERSAL.md",
+  porIA: "alfa/prompt-master/prompts-masters/<nome-exato>.md",
+  cabeca: "alfa/cabeca/cabeca.js",
+};
+function memoriaDoCofre(cofre) {
+  if (!cofre.__memoria_alfa) {
+    cofre.__memoria_alfa = { dono: "alfa", mentalidade:
+      "Direto, prático, em pt-BR; nomes exatos letra por letra; só adicionar e organizar, nunca apagar; " +
+      "todas as IAs interligadas pelo konector formando um só KORVIL, cada uma também individual; " +
+      "offline interno primeiro sem gastar token, online pelas APIs em união.",
+      masterPrompts: MASTER_PROMPTS_ALFA, itens: [] };
+  }
+  return cofre.__memoria_alfa;
+}
+function contextoMemoriaAlfa(cofre, texto) {
+  const mem = memoriaDoCofre(cofre);
+  const termos = String(texto || "").toLowerCase().split(/[^a-z0-9]+/)
+    .filter((t) => t.length > 3);
+  const relevantes = mem.itens.filter((i) =>
+    termos.some((t) => (i.texto || "").toLowerCase().includes(t)));
+  const escolhidos = (relevantes.length ? relevantes : mem.itens).slice(-12);
+  return "CÉREBRO DO ALFA (cabeça, dono único de memória/mentalidade/master prompts; " +
+    "consulte e aprenda com ele, nunca separe cabeça/memória em outra IA).\n" +
+    "Mentalidade: " + mem.mentalidade + "\n" +
+    "Master prompts no repo alfa: " + MASTER_PROMPTS_ALFA.universal + " e " +
+    MASTER_PROMPTS_ALFA.porIA + ".\n" +
+    (escolhidos.length
+      ? "Memória guardada:\n" + escolhidos.map((i) =>
+          "- [" + i.ia + "] " + i.texto).join("\n")
+      : "Memória ainda sem itens guardados.");
+}
+async function aprenderComAlfa(env, codigo, cofre, ia, texto) {
+  const mem = memoriaDoCofre(cofre);
+  const limpo = String(texto || "").trim().slice(0, 600);
+  if (!limpo) return mem;
+  if (!mem.itens.some((i) => i.ia === ia && i.texto === limpo)) {
+    mem.itens.push({ ia, texto: limpo, em: new Date().toISOString() });
+    if (mem.itens.length > 300) mem.itens = mem.itens.slice(-300);
+    await fecharCofre(env, codigo, cofre);
+  }
+  return mem;
+}
+async function memoriaAlfa(env, codigo, pedido) {
+  const conferencia = await conferirCodigo(env, codigo);
+  if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
+  const cofre = await abrirCofre(env, codigo).catch(() => ({}));
+  const acao = String(pedido.acao || "ler");
+  if (acao === "guardar" || acao === "aprender") {
+    const ia = acharIA(pedido.ia || "alfa") || "alfa";
+    const mem = await aprenderComAlfa(env, codigo, cofre, ia, pedido.texto);
+    return json({ feito: true, dono: "alfa", total: mem.itens.length,
+      mentalidade: mem.mentalidade, masterPrompts: mem.masterPrompts, itens: mem.itens.slice(-30) });
+  }
+  const mem = memoriaDoCofre(cofre);
+  return json({ dono: "alfa", total: mem.itens.length, mentalidade: mem.mentalidade,
+    masterPrompts: mem.masterPrompts, itens: mem.itens.slice(-50) });
+}
+
 // ---------- conversar: API da IA, outras em conjunto como reserva ----------
 function instrucaoDaIA(nomeIA, contexto) {
   return "Você é " + nomeIA + ", uma das IAs do KORVIL (" + IAS[nomeIA].papel +
@@ -747,7 +814,14 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
   const conferencia = await conferirCodigo(env, codigo);
   if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
   const cofre = await abrirCofre(env, codigo).catch(() => ({}));
-  const instrucao = instrucaoDaIA(nomeIA, contexto);
+  const instrucao = instrucaoDaIA(nomeIA,
+    contextoMemoriaAlfa(cofre, texto) + (contexto ? "\n" + contexto : ""));
+  const responder = async (saida) => {
+    await aprenderComAlfa(env, codigo, cofre, nomeIA,
+      "pergunta: " + texto.slice(0, 240) + " | resposta: " +
+      String(saida.resposta || "").slice(0, 300)).catch(() => {});
+    return json({ ...saida, cerebro: "alfa" });
+  };
   const tentativas = [];
   const ordem = [nomeIA].concat(Object.keys(IAS).filter((n) => n !== nomeIA));
 
@@ -758,7 +832,7 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
   if (usoProprio) {
     try {
       const r = await chamarWorkersAIUso(env, usoProprio, instrucao, texto);
-      return json({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
+      return responder({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
         apiUsada: nomeIA,
         provedor: usoProprio === "korvil-app" ? "workers-ai-korvil-app" : "workers-ai",
         tentativas });
@@ -775,7 +849,7 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
     try {
       const resultado = await chamarProvedor(env, provedor, chave, instrucao, texto,
         doCofre ? doCofre.modelo : "");
-      return json({ resposta: resultado.resposta, modeloUsado: resultado.modelo,
+      return responder({ resposta: resultado.resposta, modeloUsado: resultado.modelo,
         ia: nomeIA, apiUsada: nome, provedor, tentativas });
     } catch (e) { tentativas.push(nome + " (" + provedor + "): " + e.message); }
   }
@@ -786,7 +860,7 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
     if (uso === usoProprio) continue;
     try {
       const r = await chamarWorkersAIUso(env, uso, instrucao, texto);
-      return json({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
+      return responder({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
         apiUsada: uso === "korvil-app" ? "korvil-app" : "sistemak",
         provedor: uso === "korvil-app" ? "workers-ai-korvil-app" : "workers-ai",
         tentativas });
@@ -1042,7 +1116,8 @@ async function tratar(request, env) {
           "POST /conversar {codigo, ia, texto}", "POST /comando {codigo, comando, texto}",
           "POST /prompt {codigo, prompt, salvar?{repo,caminho}}",
           "POST /nomes {codigo, nome} ou {codigo, repo, caminho}",
-          "POST /github {codigo, acao, repo, caminho, conteudo}"],
+          "POST /github {codigo, acao, repo, caminho, conteudo}",
+          "POST /memoria {codigo, acao: ler|guardar|aprender, ia, texto} (cérebro do alfa)"],
       });
     }
 
@@ -1055,6 +1130,7 @@ async function tratar(request, env) {
     if (url.pathname === "/nomes") return nomes(env, codigo, pedido);
     if (url.pathname === "/prompt") return promptCloudflare(env, codigo, pedido);
     if (url.pathname === "/estado") return estado(env, codigo);
+    if (url.pathname === "/memoria") return memoriaAlfa(env, codigo, pedido);
     if (url.pathname === "/github") return executarGithub(env, codigo, pedido);
     if (url.pathname === "/comando") {
       const comando = lerComandoK(pedido.comando || pedido.texto || "");
