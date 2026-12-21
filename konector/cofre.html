@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KORVIL — Cofre do Konector</title>
+<title>KORVIL — cofre do konector</title>
 <style>
   *{box-sizing:border-box}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#050a14;color:#e6f2ff;min-height:100vh}
@@ -40,7 +40,7 @@
   <button type="button" id="ver">Ver código completo</button>
 </div>
 <header>
-  <h1><span class="k">K-</span>KONECTOR · COFRE</h1>
+  <h1><span class="k">K-</span>konector · cofre</h1>
   <p class="sub">Cole tudo de uma vez: nomes das IAs + chaves novas. Vai direto para o cofre no Cloudflare.</p>
 </header>
 <main>
@@ -55,9 +55,9 @@
   <section class="card">
     <label for="tudo">Nomes das IAs e chaves novas, tudo de uma vez</label>
     <textarea id="tudo" autocomplete="off" spellcheck="false" placeholder="Um por linha, nome e chave. Exemplo do formato (sem chave de verdade aqui):
-KAI = chave-nova-do-kai
-KONVERSA = chave-nova-da-konversa
-GENESIS = chave-nova-da-genesis"></textarea>
+kai = chave-nova-do-kai
+konversa = chave-nova-da-konversa
+genesis = chave-nova-da-genesis"></textarea>
     <p class="hint">Só chave <strong>nova</strong>. As antigas expostas precisam ser apagadas antes nos provedores. Nada fica salvo nesta página, no navegador ou no repositório: ao ativar, envia só para o cofre no Cloudflare e os campos são limpos.</p>
   </section>
 
@@ -68,7 +68,7 @@ GENESIS = chave-nova-da-genesis"></textarea>
   <section class="card">
     <label for="prompt">Prompt para o Cloudflare criar/ativar</label>
     <textarea id="prompt" autocomplete="off" spellcheck="false" placeholder="Cole aqui o prompt. A tela envia direto para o konector no Cloudflare (rota /prompt, protegida pelo seu código), ele usa o Workers AI — a API do próprio Cloudflare — cria/ativa o que der e manda o código de volta aqui."></textarea>
-    <p class="hint">Nenhum token da API do Cloudflare fica nesta página: se ficasse, qualquer visitante leria e tomaria a conta. Quem fala com o Cloudflare é o Worker, depois do primeiro deploy.</p>
+    <p class="hint">Nos nomes, vale o nome exato do repositório, sem acento: exemplo <strong>K- genesis konector kai kbd kor K-</strong>. Nome com acento ou diferente do repositório o konector reconhece como erro e sugere o nome exato. Nenhum token da API do Cloudflare fica nesta página: se ficasse, qualquer visitante leria e tomaria a conta. Quem fala com o Cloudflare é o Worker, depois do primeiro deploy.</p>
     <button type="button" id="enviarPrompt" style="width:100%;background:linear-gradient(90deg,#0e7fd6,#35c4ff);color:#02101f;letter-spacing:1px">ENVIAR PROMPT AO CLOUDFLARE</button>
     <label for="respostaPrompt" style="margin-top:12px">Código/resposta que voltou do Cloudflare</label>
     <textarea id="respostaPrompt" readonly placeholder="Aqui aparece o código e o estado que o Cloudflare devolver."></textarea>
@@ -79,7 +79,7 @@ GENESIS = chave-nova-da-genesis"></textarea>
     <ul id="estado"><li><span class="neutro">Nada enviado ainda.</span></li></ul>
   </section>
 </main>
-<footer>KORVIL · konector no repositório do KOD · cofre e chaves no Cloudflare<br>Nenhuma chave em chat, código ou repositório.</footer>
+<footer>KORVIL · konector no repositório do kod · cofre e chaves no Cloudflare<br>Nenhuma chave em chat, código ou repositório.</footer>
 
 <script>
 "use strict";
