@@ -1,0 +1,134 @@
+{
+  "descricao": "Organização de cada API de cada IA dentro do konector (kod/konector/api-ia/). Só nome da API, provedor conhecido e estado; valor de chave nunca neste arquivo, nunca em código, nunca em repositório. A chave fica no cofre do Cloudflare, o S.O.K. sistematiza e o konector conecta.",
+  "regra_universal": "UNIVERSAL: este arquivo serve para TODAS automaticamente — qualquer IA, qualquer API, qualquer repositório, qualquer arquivo e qualquer função, com reconhecimento automático de IA, API, repositório, arquivo e função. Não é feito para uma função, uma coisa ou uma API só. Nenhuma chave, token ou senha aqui: só nomes. As chaves ficam no cofre do Cloudflare.",
+  "apis_pelo_nome": [
+    "Gemini/AI Studio",
+    "OpenRouter",
+    "Groq",
+    "Pollinations",
+    "Cloudflare",
+    "GitHub API"
+  ],
+  "organizacao": [
+    {
+      "ia": "Gênesis",
+      "api_nome": "Gênesis",
+      "provedor_conhecido": "OpenRouter"
+    },
+    {
+      "ia": "S.O.K",
+      "api_nome": "SOK",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "Estrutuário",
+      "api_nome": "",
+      "provedor_conhecido": ""
+    },
+    {
+      "ia": "ALFA",
+      "api_nome": "ALFA",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "Kor",
+      "api_nome": "KOR",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "K-B.D",
+      "api_nome": "KBD",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "K-LONE",
+      "api_nome": "KLONE",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "K-ONVERSA",
+      "api_nome": "KONVERSA",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "KOD",
+      "api_nome": "",
+      "provedor_conhecido": ""
+    },
+    {
+      "ia": "Armagedom",
+      "api_nome": "Armagedom",
+      "provedor_conhecido": "OpenRouter"
+    },
+    {
+      "ia": "Forja",
+      "api_nome": "FORJA",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "K-OMFOME",
+      "api_nome": "",
+      "provedor_conhecido": ""
+    },
+    {
+      "ia": "Kai",
+      "api_nome": "KAI",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "K-EDITOR",
+      "api_nome": "",
+      "provedor_conhecido": ""
+    },
+    {
+      "ia": "Escrituário",
+      "api_nome": "",
+      "provedor_conhecido": ""
+    },
+    {
+      "ia": "Apocalipse",
+      "api_nome": "Apocalipse",
+      "provedor_conhecido": "OpenRouter"
+    },
+    {
+      "ia": "Ômega",
+      "api_nome": "OMEGA",
+      "provedor_conhecido": "Gemini/AI Studio"
+    },
+    {
+      "ia": "K.L",
+      "api_nome": "",
+      "provedor_conhecido": ""
+    },
+    {
+      "ia": "K-UANTUS",
+      "api_nome": "",
+      "provedor_conhecido": ""
+    },
+    {
+      "ia": "KORVIL",
+      "api_nome": "",
+      "provedor_conhecido": ""
+    },
+    {
+      "ia": "SISTEMA K",
+      "api_nome": "SISTEMA K",
+      "provedor_conhecido": "Cloudflare"
+    },
+    {
+      "ia": "K-TP",
+      "api_nome": "K-TP",
+      "provedor_conhecido": "Cloudflare"
+    },
+    {
+      "ia": "K-AFORTUNADO",
+      "api_nome": "K-AFORTUNADO",
+      "provedor_conhecido": "Cloudflare"
+    },
+    {
+      "ia": "K-ALMA",
+      "api_nome": "K-ALMA",
+      "provedor_conhecido": "Cloudflare"
+    }
+  ]
+}

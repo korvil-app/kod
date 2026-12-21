@@ -21,7 +21,7 @@
 (function (global) {
   "use strict";
 
-  var FUNCOES = ["ponte", "ancora", "conexao", "combinacoes", "biblioteca"];
+  var FUNCOES = ["ponte", "ancora", "conexao", "combinacoes", "biblioteca", "api-ia"];
 
   function normalizar(nome) {
     return String(nome || "").trim();
@@ -87,7 +87,21 @@
     return linha.trim();
   }
 
-  var api = { FUNCOES: FUNCOES, interpretar: interpretar, gerar: gerar };
+  // Reconhecimento automático universal: qualquer nome vira IA, setor, API,
+  // repositório, arquivo ou função, sem prender o código a um caso só.
+  function reconhecerTipo(nome, registro) {
+    var n = normalizar(nome);
+    if (FUNCOES.indexOf(n) !== -1) return "funcao";
+    if (!registro) return /\.[a-z0-9]+$/i.test(n) || n.indexOf("/") !== -1 ? "arquivo" : "nome";
+    if ((registro.ias || []).some(function (i) { return i.nome === n; })) return "ia";
+    if ((registro.setores || []).indexOf(n) !== -1) return "setor";
+    if ((registro.apis || []).some(function (a) { return a.nome === n; })) return "api";
+    if ((registro.repositorios || []).indexOf(n) !== -1) return "repositorio";
+    if (/\.[a-z0-9]+$/i.test(n) || n.indexOf("/") !== -1) return "arquivo";
+    return "nome";
+  }
+
+  var api = { FUNCOES: FUNCOES, interpretar: interpretar, gerar: gerar, reconhecerTipo: reconhecerTipo };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.Konector = api;
 })(typeof window !== "undefined" ? window : globalThis);

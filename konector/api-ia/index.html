@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API-IA — konector KOD</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;min-height:100%}body{font-family:system-ui,Arial,sans-serif;background:#050914;color:#eaf2ff;padding:16px}h1{margin:0 0 6px;font-size:26px}.azul,.conectado{color:#35b6ff;font-weight:700}p{color:#b9cdf5;line-height:1.55;max-width:900px}.linha{font-size:21px;background:#020617;border:2px solid #1e90ff;border-radius:12px;padding:16px;word-break:break-word;max-width:900px}.botoes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button,a.btn{background:#123a7a;color:#fff;border:1px solid #35b6ff;border-radius:10px;padding:12px 14px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}code{color:#7ee7ff}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;max-width:1400px}
+section{background:#0a1430;border:1px solid #1c3568;border-radius:14px;padding:12px}
+h2{margin:0 0 10px;font-size:18px}
+.card{background:#081026;border:1px solid #1c3568;border-radius:12px;padding:10px;margin-bottom:8px;word-break:break-word}
+.card b{display:block;font-size:16px}.card span{color:#a9c8e8;font-size:13px;display:block;margin-top:3px}
+label{display:block;margin:14px 0 6px;font-size:14px;color:#a9c8e8}
+select,input{width:100%;padding:13px;border-radius:10px;border:1px solid #35b6ff;background:#050914;color:#fff;font-size:16px}
+#btnAtivar{width:100%;padding:15px;margin-top:20px;border:0;border-radius:10px;background:#123a7a;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+#estado{margin-top:16px;padding:14px;border-radius:10px;text-align:center;font-weight:700;display:none;line-height:1.5}
+#estado.verde{display:block;background:#063d1e;color:#4dff88;border:1px solid #4dff88}
+#estado.vermelho{display:block;background:#3d0606;color:#ff5c5c;border:1px solid #ff5c5c}
+#estado.testando{display:block;background:#0e1a38;color:#7ee7ff;border:1px solid #1d3a6e}
+</style>
+</head>
+<body>
+<h1><span class="azul">K-</span>konector · API-IA</h1>
+<p>Organização de cada API de cada IA: nome da API + chave + <b>ATIVAR</b>, com reconhecimento automático do provedor pelo nome e pela chave. Verde só se ativar de verdade, com confirmação do provedor. A chave nunca fica salva nesta página nem no repositório: guardar é no cofre do Cloudflare, e o S.O.K. sistematiza.</p>
+<p>UNIVERSAL: este arquivo serve para TODAS automaticamente — qualquer IA, qualquer API, qualquer repositório, qualquer arquivo e qualquer função, com reconhecimento automático de IA, API, repositório, arquivo e função. Não é feito para uma função, uma coisa ou uma API só. Nenhuma chave, token ou senha aqui: só nomes. As chaves ficam no cofre do Cloudflare.</p>
+<div class="botoes">
+<button id="baixarCompleto" type="button">Baixar arquivo completo</button>
+<button id="copiarCompleto" type="button">Copiar todo o código do arquivo completo</button>
+<a class="btn" href="../index.html">Voltar ao konector</a>
+</div>
+<main>
+<section>
+<h2>Ativar API de uma IA</h2>
+<label for="selIa">1. Escolher a IA</label>
+<select id="selIa"></select>
+<label for="nomeApi">2. Nome da API que você nomeou</label>
+<input id="nomeApi" type="text" placeholder="Ex.: KAI, KONVERSA, Gênesis" autocomplete="off">
+<label for="campoChave">3. Chave API que você criou</label>
+<input id="campoChave" type="password" placeholder="Cole a chave API aqui" autocomplete="off">
+<button id="btnAtivar" type="button">ATIVAR</button>
+<div id="estado"></div>
+<p>APIs pelo nome: Gemini/AI Studio, OpenRouter, Groq, Pollinations, Cloudflare, GitHub API. Provedor e modelos são reconhecidos sozinhos, sem escolher modelo por modelo. Depois do teste o campo da chave é limpo.</p>
+</section>
+<section>
+<h2>Cada IA com suas APIs</h2>
+<div id="organizacao"></div>
+</section>
+</main>
+<script src="reconhecer.js"></script>
+<script>
+var ORGANIZACAO = [{"ia": "Gênesis", "api_nome": "Gênesis", "provedor_conhecido": "OpenRouter"}, {"ia": "S.O.K", "api_nome": "SOK", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "Estrutuário", "api_nome": "", "provedor_conhecido": ""}, {"ia": "ALFA", "api_nome": "ALFA", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "Kor", "api_nome": "KOR", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "K-B.D", "api_nome": "KBD", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "K-LONE", "api_nome": "KLONE", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "K-ONVERSA", "api_nome": "KONVERSA", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "KOD", "api_nome": "", "provedor_conhecido": ""}, {"ia": "Armagedom", "api_nome": "Armagedom", "provedor_conhecido": "OpenRouter"}, {"ia": "Forja", "api_nome": "FORJA", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "K-OMFOME", "api_nome": "", "provedor_conhecido": ""}, {"ia": "Kai", "api_nome": "KAI", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "K-EDITOR", "api_nome": "", "provedor_conhecido": ""}, {"ia": "Escrituário", "api_nome": "", "provedor_conhecido": ""}, {"ia": "Apocalipse", "api_nome": "Apocalipse", "provedor_conhecido": "OpenRouter"}, {"ia": "Ômega", "api_nome": "OMEGA", "provedor_conhecido": "Gemini/AI Studio"}, {"ia": "K.L", "api_nome": "", "provedor_conhecido": ""}, {"ia": "K-UANTUS", "api_nome": "", "provedor_conhecido": ""}, {"ia": "KORVIL", "api_nome": "", "provedor_conhecido": ""}, {"ia": "SISTEMA K", "api_nome": "SISTEMA K", "provedor_conhecido": "Cloudflare"}, {"ia": "K-TP", "api_nome": "K-TP", "provedor_conhecido": "Cloudflare"}, {"ia": "K-AFORTUNADO", "api_nome": "K-AFORTUNADO", "provedor_conhecido": "Cloudflare"}, {"ia": "K-ALMA", "api_nome": "K-ALMA", "provedor_conhecido": "Cloudflare"}];
+var APIS = ["Gemini/AI Studio", "OpenRouter", "Groq", "Pollinations", "Cloudflare", "GitHub API"];
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+var sel=document.getElementById("selIa");
+sel.innerHTML=ORGANIZACAO.map(function(o){return "<option>"+esc(o.ia)+"</option>";}).join("");
+document.getElementById("organizacao").innerHTML=ORGANIZACAO.map(function(o){
+  return '<div class="card"><b>'+esc(o.ia)+'</b><span>API: '+esc(o.api_nome||"— ainda sem nome")+
+   '</span><span>Provedor conhecido: '+esc(o.provedor_conhecido||"reconhece automático ao ativar")+
+   '</span><span>'+esc(o.ia)+' <span class="conectado">K-konector</span> '+esc(o.provedor_conhecido||"API")+' [api-ia]</span></div>';
+}).join("");
+function preencherNome(){
+  var o=ORGANIZACAO.filter(function(i){return i.ia===sel.value;})[0];
+  if(o)document.getElementById("nomeApi").value=o.api_nome||"";
+}
+sel.addEventListener("change",preencherNome);preencherNome();
+document.getElementById("btnAtivar").addEventListener("click",function(){
+  var est=document.getElementById("estado");
+  est.className="testando";est.textContent="Reconhecendo e testando de verdade…";
+  API_IA.ativar(document.getElementById("nomeApi").value.trim(),
+                document.getElementById("campoChave").value.trim()).then(function(res){
+    if(res.ok){
+      est.className="verde";
+      est.textContent="🟢 ATIVADO de verdade: "+sel.value+" no "+res.provedor+
+        ", modelo principal "+(res.principal||"reconhecido")+
+        " ("+res.modelos.length+" modelos reconhecidos).";
+    }else{
+      est.className="vermelho";
+      est.textContent="🔴 Não ativou certo: "+res.motivo+".";
+    }
+    document.getElementById("campoChave").value=""; // chave nunca fica salva na página
+  });
+});
+
+function baixar(nome,texto){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([texto],{type:"text/plain;charset=utf-8"}));a.download=nome;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+function copiar(texto,btn){navigator.clipboard.writeText(texto).then(function(){var t=btn.textContent;btn.textContent="Copiado!";setTimeout(function(){btn.textContent=t;},1500);});}
+document.getElementById("baixarCompleto").onclick=function(){baixar(document.title+".html","<!DOCTYPE html>\n"+document.documentElement.outerHTML);};
+document.getElementById("copiarCompleto").onclick=function(e){copiar("<!DOCTYPE html>\n"+document.documentElement.outerHTML,e.target);};
+
+</script>
+</body>
+</html>

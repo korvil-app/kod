@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conexão — konector KOD</title>
+<style>*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;min-height:100%}body{font-family:system-ui,Arial,sans-serif;background:#050914;color:#eaf2ff;padding:16px}h1{margin:0 0 6px;font-size:26px}.azul,.conectado{color:#35b6ff;font-weight:700}p{color:#b9cdf5;line-height:1.55;max-width:900px}.linha{font-size:21px;background:#020617;border:2px solid #1e90ff;border-radius:12px;padding:16px;word-break:break-word;max-width:900px}.botoes{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}button,a.btn{background:#123a7a;color:#fff;border:1px solid #35b6ff;border-radius:10px;padding:12px 14px;font-size:15px;cursor:pointer;text-decoration:none;display:inline-block}code{color:#7ee7ff}</style>
+</head>
+<body>
+<h1><span class="azul">K-</span>konector · Conexão</h1>
+<p>Abre a conexão em si: várias coisas ao mesmo tempo e também individualmente. O símbolo K- marca conectado, azul na interface, e os nomes seguintes entram na mesma conexão.</p>
+<p>UNIVERSAL: este arquivo serve para TODAS automaticamente — qualquer IA, qualquer API, qualquer repositório, qualquer arquivo e qualquer função, com reconhecimento automático de IA, API, repositório, arquivo e função. Não é feito para uma função, uma coisa ou uma API só. Nenhuma chave, token ou senha aqui: só nomes. As chaves ficam no cofre do Cloudflare.</p>
+<div class="linha">KOD <span class="conectado">K-konector</span> <span class="conectado">conexao</span></div>
+<p>Exemplo com várias ao mesmo tempo: <code>Gênesis K-konector Kai K-B.D Kor [conexao]</code> — troque qualquer nome por qualquer IA, API, repositório ou arquivo: o reconhecimento é automático.</p>
+<div class="botoes">
+<button id="baixarCompleto" type="button">Baixar arquivo completo</button>
+<button id="copiarCompleto" type="button">Copiar todo o código do arquivo completo</button>
+<a class="btn" href="../index.html">Voltar ao konector</a>
+<a class="btn" href="../api-ia/index.html">API-IA</a>
+<a class="btn" href="conexao.kod">Arquivo conexao.kod</a>
+<a class="btn" href="conexao.js">Código conexao.js</a>
+</div>
+<script>
+function baixar(nome,texto){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([texto],{type:"text/plain;charset=utf-8"}));a.download=nome;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+function copiar(texto,btn){navigator.clipboard.writeText(texto).then(function(){var t=btn.textContent;btn.textContent="Copiado!";setTimeout(function(){btn.textContent=t;},1500);});}
+document.getElementById("baixarCompleto").onclick=function(){baixar(document.title+".html","<!DOCTYPE html>\n"+document.documentElement.outerHTML);};
+document.getElementById("copiarCompleto").onclick=function(e){copiar("<!DOCTYPE html>\n"+document.documentElement.outerHTML,e.target);};
+</script>
+</body>
+</html>
