@@ -8,12 +8,13 @@
 // repositório ou arquivo.
 //
 // Sintaxe KOD (modo principal):
-//   K- Nome1 + konector + Nome2 + Nome3 + Nome4 + ...
-// O KOD é o K-: ele abre o modo. Depois o nome de uma IA, depois +, depois
-// o nome konector (uma vez só), depois +, depois o nome da outra IA, e
-// pode conectar quantas quiser: depois é só + nome de outra IA, + nome de
-// outra IA, assim vai, sem repetir o konector. Exemplo:
-//   K- Gênesis + konector + Kai + K-B.D + Kor
+//   K- Nome1 konector Nome2 Nome3 Nome4 -K
+// O KOD é o K-: ele abre o modo. Depois é só escrever, sem precisar sinais
+// nem código: o nome de uma IA, konector (uma vez só), os nomes das outras
+// IAs, quantas quiser, e fecha com o símbolo espelho -K. Enter/enviar
+// também fecha o comando. O + continua aceito, mas não é obrigatório.
+// Exemplo:
+//   K- Gênesis konector Kai K-B.D Kor -K
 // Funções podem vir entre colchetes no fim da linha:
 //   K- Gênesis + konector + Kai [ponte+conexao]
 // A forma antiga (Origem K-konector Destinos) continua aceita só na leitura.
@@ -42,14 +43,15 @@
       texto = texto.slice(0, mFuncoes.index).trim();
     }
     var nomes = null;
+    texto = texto.replace(/\s*-K\s*$/, ""); // fecha com o espelho -K
     if (/^K-/.test(texto)) {
       // Modo principal: K- Nome1 + konector + Nome2 + konector + Nome3
-      var partes = texto.slice(2).split("+").map(normalizar).filter(Boolean);
+      var partes = texto.slice(2).split(/[+\s]+/).map(normalizar).filter(Boolean);
       nomes = partes.filter(function (p) { return p.toLowerCase() !== "konector"; });
       var conectores = partes.length - nomes.length;
       if (nomes.length < 2 || conectores < 1) {
         return { ok: false, linha: linha,
-          erro: "Escreva: K- Nome1 + konector + Nome2 + Nome3 (konector uma vez só; depois só + nome de outra IA, quantas quiser)." };
+          erro: "Escreva: K- Nome1 konector Nome2 Nome3 -K (só escrever, sem sinais; konector uma vez só, quantas IAs quiser)." };
       }
     } else if (texto.indexOf("K-konector") !== -1) {
       // Forma antiga, aceita só na leitura.
@@ -64,7 +66,7 @@
       }
     } else {
       return { ok: false, linha: linha,
-        erro: "Ative com K-: K- Nome1 + konector + Nome2" };
+        erro: "Ative com K- maiúsculo: K- Nome1 konector Nome2 -K" };
     }
     var origem = nomes[0], destinos = nomes.slice(1);
     function tipoDe(nome) {
@@ -102,7 +104,7 @@
   function gerar(origem, destinos, funcoes) {
     var nomes = [normalizar(origem)].concat(
       (destinos || []).map(normalizar).filter(Boolean));
-    var linha = "K- " + nomes[0] + " + konector + " + nomes.slice(1).join(" + ");
+    var linha = "K- " + nomes[0] + " konector " + nomes.slice(1).join(" ") + " -K";
     var f = (funcoes || []).map(normalizar).filter(Boolean);
     if (f.length) linha += " [" + f.join("+") + "]";
     return linha.trim();

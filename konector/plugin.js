@@ -5,11 +5,12 @@
 //
 // A partir daí, em qualquer caixa de digitar/chat da página:
 //   K-                    -> aparece o ícone do KORVIL azul: modo KOD ativado
-//   K- Gênesis + konector + Kai + K-B.D + Kor
+//   K- Gênesis konector Kai K-B.D Kor -K
 //                         -> conexão ativada em azul na própria caixa/página
-// O KOD é o K-, que abre o modo; depois o nome de uma IA, +, konector (uma
-// vez só), +, o nome da outra IA, e pode conectar quantas quiser: depois
-// é só + nome de outra IA, + nome de outra IA, sem repetir o konector.
+// O KOD é o K-, que abre o modo; depois é só escrever, sem sinais nem
+// código: nome de uma IA, konector (uma vez só), nomes das outras IAs,
+// quantas quiser, e fecha com o símbolo espelho -K. Enter/enviar também
+// fecha o comando. O + continua aceito, mas não é obrigatório.
 // A forma antiga (Origem K-konector Destinos) é aceita só na leitura.
 // Regra: para ativar a linguagem KOD, sempre K maiúsculo + traço: K-.
 // Ao digitar K-, mostra o ícone do KORVIL. Tudo que escrever/digitar depois
@@ -161,7 +162,7 @@
     campoAtual = campo;
     caixa.style.display = "block";
     posicionar(campo);
-    var texto = v.trim(), funcoes = [];
+    var texto = v.trim().replace(/\s*-K\s*$/, ""), funcoes = [];
     var mf = texto.match(/\[([^\]]+)\]\s*$/);
     if (mf) {
       funcoes = mf[1].split("+").map(function (x) { return x.trim(); })
@@ -170,7 +171,7 @@
     }
     var nomes = null;
     if (/^K-/.test(texto)) {
-      var partes = texto.replace(/^K-\s*/, "").split("+")
+      var partes = texto.replace(/^K-\s*/, "").split(/[+\s]+/)
         .map(function (x) { return x.trim(); });
       nomes = partes.filter(function (x) {
         return x && x.toLowerCase() !== "konector";
@@ -191,8 +192,8 @@
         nomes = achados.map(function (a) { return a.n; });
         if (!nomes.length) nomes = ["KORVIL", depoisK];
         if (nomes.length === 1) nomes.push("KORVIL");
-        linhaAtualPlugin = "K- " + nomes[0] + " + konector + " +
-          nomes.slice(1).join(" + ") +
+        linhaAtualPlugin = "K- " + nomes[0] + " konector " +
+          nomes.slice(1).join(" ") + " -K" +
           (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
         estadoEl.innerHTML = '<b style="color:#35b6ff">KOD ativado — ' +
           "tudo depois do K- virou prompt de comando KOD</b>";
@@ -202,7 +203,7 @@
           ' <b style="color:#35b6ff">+ konector +</b> ' +
           nomes.slice(1).map(function (n) {
             return '<b style="color:#35b6ff">' + esc(n) + "</b>";
-          }).join(' <b style="color:#35b6ff">+</b> ') +
+          }).join(" ") + ' <b style="color:#35b6ff">-K</b>' +
           '<div style="font-size:14px;color:#b9cdf5;margin-top:6px">' +
           "Prompt: " + esc(depoisK) + "</div>";
         campo.style.outline = "3px solid #35b6ff";
@@ -231,8 +232,8 @@
       return null;
     }
     sugestaoEl.style.display = "none";
-    var linha = "K- " + nomes[0] + " + konector + " +
-      nomes.slice(1).join(" + ") +
+    var linha = "K- " + nomes[0] + " konector " +
+      nomes.slice(1).join(" ") + " -K" +
       (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
     estadoEl.innerHTML = '<b style="color:#35b6ff">KOD funcionando — ' +
       "conectado em azul, sem token</b>";
@@ -299,6 +300,14 @@
         ehCaixa(e.target)) {
       e.preventDefault();
       caixa.querySelector("#konector-plugin-completar").click();
+    }
+    if (e.key === "Enter" && !e.shiftKey && ehCaixa(e.target)) {
+      // Enter/enviar fecha o comando com o símbolo espelho -K.
+      var v = valorDe(e.target) || "";
+      if (v.indexOf("K-") >= 0 && !/-K\s*$/.test(v)) {
+        porValor(e.target, v.replace(/\s+$/, "") + " -K");
+      }
+      analisar(e.target);
     }
   }, true);
 
