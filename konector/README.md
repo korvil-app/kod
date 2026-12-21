@@ -50,3 +50,5 @@ O konector **sempre ativa e adiciona automaticamente todas as coisas novas** que
 - Ao abrir a página online, ela busca a versão nova do registro, mostra "atualizado em" e o que entrou de novo em azul, e guarda em cache (`sw.js`).
 
 Automático de verdade pelo Actions + abertura da página; offline usa a última versão guardada no aparelho.
+
+> Nota: a integração do GitHub recusou gravar direto em `.github/workflows/` (403, sem permissão de workflows). O arquivo pronto está em `konector/konector-atualizar.workflow.yml`: para ligar o automático de hora em hora, crie no GitHub o arquivo `.github/workflows/konector-atualizar.yml` no repositório kod com esse conteúdo (só o dono do repositório consegue). Enquanto isso, a atualização já funciona ao abrir a página online e rodando `node konector/atualizar.js`.

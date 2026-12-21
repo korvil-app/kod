@@ -1,0 +1,46 @@
+name: konector atualizar automaticamente
+
+# KOD K-konector atualizar
+# Atualização automática permanente do konector: de hora em hora (e manual),
+# relista os repositórios públicos de korvil-app e sistemak e os nomes dos
+# arquivos de cada um, regenera konector/registro-arquivos.json e
+# konector/registro.json só adicionando o que é novo (nunca apaga nomes,
+# combinações nem eventos; o que sumir fica marcado em sumidos) e commita
+# de volta se mudou. Sem token do usuário: usa só o token automático do
+# próprio GitHub Actions.
+
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: konector-atualizar
+  cancel-in-progress: false
+
+jobs:
+  atualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Atualizar nomes dos repositórios e arquivos no konector
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node konector/atualizar.js
+      - name: Commitar se mudou
+        run: |
+          git config user.name "konector"
+          git config user.email "konector@users.noreply.github.com"
+          git add konector/registro-arquivos.json konector/registro.json
+          if git diff --cached --quiet; then
+            echo "Nada novo: registro já atualizado."
+          else
+            git commit -m "konector: atualização automática dos nomes dos repositórios e arquivos"
+            git push
+          fi
