@@ -93,3 +93,11 @@ Nada genérico. Cada IA tem sua voz diferente e personalizada, com modelos pront
 7. Nunca apagar nada. Só adicionar e organizar. Avisar ele de tudo que fizer, em português, em poucas palavras quando ele pedir resumo.
 
 *Arquivo preparado em 21/12/2026. Nenhuma chave ou token de verdade está neste arquivo — só nomes.*
+
+## 9. Evoluir o cérebro da ALFA sempre, com mais foco no cérebro
+
+- O Cloudflare já deve ir evoluindo o cérebro da IA do KORVIL, que é a **ALFA** (cabeça, dona única de cérebro, memória e mentalidade). Sempre evoluir o cérebro dela e as memórias dela.
+- Também evoluir todas as outras IAs, se conseguir evoluir, mas com **mais foco no cérebro**.
+- Evoluir o cérebro focado no sentido de ele fazer a função dele, que é **inteligência, automatizar e executar várias coisas**: entender o KORVIL com máxima precisão, lembrar de tudo, decidir, automatizar tarefas e executar nos lugares certos, cada vez melhor, sem ele precisar pedir cada passo.
+- A evolução do cérebro usa tudo que já existe: conteúdos de todos os repositórios, konector/linguagem KOD, ciclo de evolução, APIs de cada IA em conjunto e memória guardada. Offline/interno primeiro; online só para pesquisar, aprender e importar o que ainda não tem dentro.
+- Nunca apagar memória nem nada. Só adicionar e organizar, conferindo antes e depois. Coisa perigosa pergunta antes; coisa de boa faz direto, sem mudar as ideias dele.
