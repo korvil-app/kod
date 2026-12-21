@@ -155,7 +155,15 @@
         "box-shadow:0 0 18px " + azulKonector + "88";
       document.body.appendChild(el);
     }
-    el.textContent = estado === "feito" ? "K- feito" : "K- konector";
+    el.textContent = estado === "feito" ? "K- concluído" :
+      estado === "erro" ? "K- nome errado" : "K- kod 0s";
+    if (estado !== "feito" && estado !== "erro") {
+      var inicio = Date.now();
+      if (el._contador) clearInterval(el._contador);
+      el._contador = setInterval(function () {
+        el.textContent = "K- kod " + Math.floor((Date.now() - inicio) / 1000) + "s";
+      }, 250);
+    } else if (el._contador) clearInterval(el._contador);
     el.style.opacity = "1";
     if (estado !== "feito") {
       var ligado = true;
@@ -165,7 +173,7 @@
       }, 450);
     } else if (el._timer) {
       clearInterval(el._timer);
-      setTimeout(function () { el.remove(); }, 2500);
+      setTimeout(function () { el.remove(); }, 3500);
     }
     return el;
   }
@@ -186,7 +194,68 @@
     });
   }
 
-  var api = { lerComandoK: lerComandoK, validarNomeRepo: validarNomeRepo,
+  // Executa o comando fechado no konector (Worker no Cloudflare), sem
+  // Enter. O código de acesso vem de window.KORVIL_CODIGO_ACESSO() ou do
+  // campo #codigo/#km-codigo da tela, se existir. Erro de nome volta com
+  // a sugestão do nome exato.
+  function executar(comandoTexto, aoResponder) {
+    var comando = lerComandoK(comandoTexto);
+    mostrarIcone("gerando");
+    if (!comando || !comando.repos.length) {
+      mostrarIcone("erro");
+      if (aoResponder) aoResponder({ ok: false, erro: "comando kod não reconhecido: use nomes exatos, ex. K- genesis konector kai kbd kor K-" });
+      return Promise.resolve(null);
+    }
+    if (comando.erros.length) {
+      mostrarIcone("erro");
+      if (aoResponder) aoResponder({ ok: false, erros: comando.erros,
+        comandoCorrigido: comando.comandoCorrigido,
+        erro: comando.erros.map(function (e) { return e.erro; }).join("\n") +
+          "\nNome exato: " + comando.comandoCorrigido });
+      return Promise.resolve(null);
+    }
+    var codigo = "";
+    if (typeof global.KORVIL_CODIGO_ACESSO === "function") codigo = global.KORVIL_CODIGO_ACESSO() || "";
+    if (!codigo && typeof document !== "undefined") {
+      var campo = document.getElementById("km-codigo") || document.getElementById("codigo");
+      if (campo) codigo = campo.value.trim();
+    }
+    return fetch("https://korvil-konector.korvil-sok.workers.dev/comando", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codigo: codigo, comando: comandoTexto })
+    }).then(function (r) { return r.json().catch(function () { return {}; })
+      .then(function (d) { return { r: r, d: d }; }); })
+      .then(function (x) {
+        mostrarIcone(x.r.ok ? "feito" : "erro");
+        if (aoResponder) aoResponder({ ok: x.r.ok, dados: x.d,
+          erro: x.r.ok ? "" : (x.d.erro || ("konector recusou (" + x.r.status + ")")) });
+        return x.d;
+      }).catch(function (e) {
+        mostrarIcone("erro");
+        if (aoResponder) aoResponder({ ok: false, erro: "não consegui falar com o konector: " + e.message });
+        return null;
+      });
+  }
+
+  // Liga sozinho em qualquer caixa de digitar da tela: digitou K-, ícone
+  // kod com contador; fechou com K-, executa na hora, sem Enter.
+  function ligarTodas(aoResponder) {
+    if (typeof document === "undefined") return;
+    document.addEventListener("input", function (ev) {
+      var caixa = ev.target;
+      if (!caixa || (caixa.tagName !== "TEXTAREA" && caixa.tagName !== "INPUT")) return;
+      var valor = String(caixa.value || "").trim();
+      if (/^K-/.test(valor)) mostrarIcone("gerando");
+      if (/^K-[\s\S]+K-$/.test(valor) && valor.length > 5 && !caixa.__kodExecutando) {
+        caixa.__kodExecutando = true;
+        Promise.resolve(executar(valor, aoResponder))
+          .finally(function () { caixa.__kodExecutando = false; });
+      }
+    });
+  }
+  if (typeof document !== "undefined") ligarTodas();
+
+  var api = { lerComandoK: lerComandoK, executar: executar, ligarTodas: ligarTodas, validarNomeRepo: validarNomeRepo,
     mostrarIcone: mostrarIcone, ligarCaixa: ligarCaixa, IAS: IAS,
     REPOS: REPOS, NOMES_REPOS: NOMES_REPOS, azulKonector: azulKonector };
   global.KCommand = api;

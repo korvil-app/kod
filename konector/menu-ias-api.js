@@ -1,0 +1,321 @@
+/* menu-ias-api.js — Menu IAs API do KORVIL, ligável em qualquer tela dele.
+   Abrir o menu: usar, falar (texto e voz), ativar, criar e executar com
+   todas as IAs, interligadas pelo konector, união de APIs como reserva.
+   Nomes no código/comando = nomes exatos dos repositórios, sem acento.
+   Uso: <script src="https://korvil-app.github.io/kod/konector/menu-ias-api.js"></script>
+   Opcional antes dele: window.KORVIL_IA = "kai"; (nome exato da IA da tela)
+   Ícone no canto inferior direito. Nenhuma chave fica na página: o código
+   de acesso só vai para o Worker korvil-konector no Cloudflare. */
+(function () {
+  "use strict";
+  if (window.__korvilMenuIasApi) return;
+  window.__korvilMenuIasApi = true;
+
+  var WORKER = "https://korvil-konector.korvil-sok.workers.dev";
+  var IAS = ["genesis","sok","estrutuario","alfa","kor","kbd","klone","konversa",
+    "kod","armageddon","forja","komfome","kai","keditor","escrituario",
+    "apocalipse","omega","kl","kuantus","korvil-app",
+    "sistemak","ktp","kafortunado","kalma"];
+  var SETORES = ["sistemak","ktp","kafortunado","kalma"];
+
+  function iaDaTela() {
+    if (window.KORVIL_IA && IAS.indexOf(window.KORVIL_IA) >= 0) return window.KORVIL_IA;
+    var partes = location.pathname.split("/").filter(Boolean);
+    for (var i = 0; i < partes.length; i++) {
+      if (IAS.indexOf(partes[i]) >= 0) return partes[i];
+    }
+    return "kai";
+  }
+
+  var css = document.createElement("style");
+  css.textContent =
+    "#korvil-menu-btn{position:fixed;right:14px;bottom:14px;z-index:2147483647;" +
+    "background:linear-gradient(90deg,#0e7fd6,#35c4ff);color:#02101f;border:0;" +
+    "border-radius:999px;padding:13px 18px;font:700 15px system-ui,sans-serif;" +
+    "cursor:pointer;box-shadow:0 0 18px rgba(53,196,255,.55)}" +
+    "#korvil-menu{position:fixed;right:10px;bottom:66px;z-index:2147483646;" +
+    "width:min(430px,calc(100vw - 20px));max-height:calc(100vh - 86px);overflow:auto;" +
+    "background:#050a14;color:#e6f2ff;border:1px solid #1e4d7a;border-radius:16px;" +
+    "padding:14px;font:15px system-ui,sans-serif;box-shadow:0 0 30px rgba(20,120,220,.35)}" +
+    "#korvil-menu h2{margin:0 0 4px;font-size:19px;color:#35c4ff;letter-spacing:1px}" +
+    "#korvil-menu .sub{color:#9db8d6;font-size:13px;margin:0 0 10px;line-height:1.45}" +
+    "#korvil-menu label{display:block;font-size:13px;color:#bfe3ff;margin:10px 0 5px}" +
+    "#korvil-menu input[type=password],#korvil-menu textarea{width:100%;box-sizing:border-box;" +
+    "background:#050d1a;color:#e6f2ff;border:1px solid #1e4d7a;border-radius:10px;" +
+    "padding:11px;font-size:15px;outline:none}" +
+    "#korvil-menu textarea{min-height:76px;resize:vertical}" +
+    "#korvil-menu .grade{display:grid;grid-template-columns:1fr 1fr;gap:6px}" +
+    "#korvil-menu .ia{display:flex;align-items:center;gap:7px;background:#071120;" +
+    "border:1px solid #173a5e;border-radius:9px;padding:8px 9px;font-size:14px;cursor:pointer}" +
+    "#korvil-menu .ia input{width:17px;height:17px;flex:none}" +
+    "#korvil-menu .ponto{margin-left:auto;font-weight:700}" +
+    "#korvil-menu .verde{color:#3ddc74}#korvil-menu .vermelho{color:#ff5d5d}" +
+    "#korvil-menu .neutro{color:#9db8d6}" +
+    "#korvil-menu .acoes{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}" +
+    "#korvil-menu button{cursor:pointer;border:1px solid #1e4d7a;border-radius:10px;" +
+    "padding:11px 13px;font-size:14px;font-weight:700;background:#0a1c33;color:#bfe3ff}" +
+    "#korvil-menu button.principal{background:linear-gradient(90deg,#0e7fd6,#35c4ff);color:#02101f;border:0}" +
+    "#korvil-menu button:disabled{opacity:.55;cursor:not-allowed}" +
+    "#korvil-menu #km-saida{white-space:pre-wrap;word-break:break-word;background:#071120;" +
+    "border:1px solid #173a5e;border-radius:10px;padding:11px;margin-top:10px;" +
+    "font-size:14px;line-height:1.5;min-height:44px}";
+  document.head.appendChild(css);
+
+  var btn = document.createElement("button");
+  btn.id = "korvil-menu-btn";
+  btn.type = "button";
+  btn.textContent = "K- IAs API";
+  btn.title = "Menu IAs API do KORVIL: usar, falar, ativar, criar, executar";
+  document.body.appendChild(btn);
+
+  var painel = document.createElement("div");
+  painel.id = "korvil-menu";
+  painel.hidden = true;
+  painel.innerHTML =
+    "<h2>K- IAs API</h2>" +
+    "<p class=\"sub\">Todas interligadas pelo konector, união de APIs como reserva. " +
+    "Os 4 setores usam UMA API do Cloudflare juntos; o korvil-app tem outra de reserva, sem colar chave deles.</p>" +
+    "<label for=\"km-codigo\">Seu código de acesso</label>" +
+    "<input type=\"password\" id=\"km-codigo\" autocomplete=\"off\" placeholder=\"Digite seu código de acesso\">" +
+    "<label>Escolha uma ou várias IAs</label><div class=\"grade\" id=\"km-grade\"></div>" +
+    "<div class=\"acoes\"><button type=\"button\" id=\"km-estado\">Ver verde/vermelho</button>" +
+    "<button type=\"button\" id=\"km-todas\">Selecionar todas</button></div>" +
+    "<label for=\"km-texto\">Falar / pedir / criar / executar</label>" +
+    "<textarea id=\"km-texto\" placeholder=\"Escreva normal, ou comando kod: K- genesis konector kai kbd kor K-\"></textarea>" +
+    "<div class=\"acoes\">" +
+    "<button type=\"button\" class=\"principal\" id=\"km-falar-texto\">Enviar e falar</button>" +
+    "<button type=\"button\" id=\"km-voz\">Falar</button>" +
+    "<button type=\"button\" id=\"km-parar\">Parar</button>" +
+    "<button type=\"button\" id=\"km-criar\">Criar</button>" +
+    "<button type=\"button\" id=\"km-executar\">Executar</button>" +
+    "<button type=\"button\" id=\"km-ativar\">Ativar</button></div>" +
+    "<label for=\"km-chaves\">Ativar chaves novas, tudo de uma vez (nome exato = chave, uma por linha)</label>" +
+    "<textarea id=\"km-chaves\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"kai = chave-nova-do-kai\"></textarea>" +
+    "<div id=\"km-saida\">Abra, digite seu código e toque em Ver verde/vermelho.</div>" +
+    "<div class=\"acoes\">" +
+    "<button type=\"button\" id=\"km-baixar\">Baixar arquivo completo</button>" +
+    "<button type=\"button\" id=\"km-copiar\">Copiar todo o código</button></div>";
+  document.body.appendChild(painel);
+
+  function $(id) { return painel.querySelector("#" + id); }
+  var saida = $("km-saida");
+  function mostrar(texto) { saida.textContent = texto; }
+  function codigo() { return $("km-codigo").value.trim(); }
+
+  var grade = $("km-grade");
+  var caixas = {};
+  IAS.forEach(function (nome) {
+    var rotulo = document.createElement("label");
+    rotulo.className = "ia";
+    var caixa = document.createElement("input");
+    caixa.type = "checkbox";
+    caixa.value = nome;
+    caixa.checked = nome === iaDaTela();
+    var texto = document.createElement("span");
+    texto.textContent = nome;
+    var ponto = document.createElement("span");
+    ponto.className = "ponto neutro";
+    ponto.textContent = "●";
+    ponto.id = "km-ponto-" + nome;
+    rotulo.append(caixa, texto, ponto);
+    grade.appendChild(rotulo);
+    caixas[nome] = caixa;
+  });
+
+  function selecionadas() {
+    return IAS.filter(function (n) { return caixas[n].checked; });
+  }
+
+  async function chamar(rota, corpo) {
+    var r = await fetch(WORKER + rota, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(corpo)
+    });
+    var dados = await r.json().catch(function () { return {}; });
+    if (!r.ok) {
+      var extra = "";
+      if (dados.erros && dados.erros.length) {
+        extra = "\n" + dados.erros.map(function (e) { return e.erro || e; }).join("\n") +
+          (dados.comandoCorrigido ? "\nNome exato: " + dados.comandoCorrigido : "");
+      }
+      throw new Error((dados.erro || ("konector recusou (" + r.status + ")")) + extra);
+    }
+    return dados;
+  }
+
+  function pintarEstado(itens) {
+    var porNome = {};
+    (itens || []).forEach(function (i) { porNome[i.nome] = i; });
+    IAS.forEach(function (nome) {
+      var ponto = $("km-ponto-" + nome);
+      var item = porNome[nome] || (nome === "korvil-app" ? porNome["korvil"] : null);
+      if (!item) { ponto.className = "ponto neutro"; ponto.title = "sem estado ainda"; return; }
+      var ok = item.ok === true || item.estado === "verde";
+      ponto.className = "ponto " + (ok ? "verde" : "vermelho");
+      ponto.title = (ok ? "VERDE" : "VERMELHO") + (item.motivo ? " — " + item.motivo : "");
+    });
+    var verdes = IAS.filter(function (n) {
+      var i = porNome[n] || (n === "korvil-app" ? porNome["korvil"] : null);
+      return i && (i.ok === true || i.estado === "verde");
+    });
+    var vermelhas = IAS.filter(function (n) { return verdes.indexOf(n) < 0; });
+    mostrar("VERDES (" + verdes.length + "): " + (verdes.join(", ") || "nenhuma") +
+      "\nVERMELHAS (" + vermelhas.length + "): " + (vermelhas.join(", ") || "nenhuma") +
+      "\nToque numa IA e envie para falar com ela. Vermelha entra na união: outra API responde por ela.");
+  }
+
+  async function verEstado() {
+    if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
+    mostrar("Conferindo verde/vermelho de todas no konector...");
+    try { pintarEstado((await chamar("/estado", { codigo: codigo() })).itens); }
+    catch (e) { mostrar("Não consegui conferir: " + e.message); }
+  }
+
+  function falar(texto) {
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(String(texto).slice(0, 900));
+      u.lang = "pt-BR";
+      speechSynthesis.speak(u);
+    } catch (e) { /* sem voz neste navegador: a resposta fica na tela */ }
+  }
+
+  async function conversar(texto) {
+    var nomes = selecionadas();
+    if (!nomes.length) { mostrar("Selecione pelo menos uma IA."); return; }
+    if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
+    if (!texto) { mostrar("Escreva ou fale o que você quer."); return; }
+    mostrar("Falando com " + nomes.join(", ") + " pelo konector...");
+    var respostas = [];
+    for (var i = 0; i < nomes.length; i++) {
+      try {
+        var d = await chamar("/conversar", { codigo: codigo(), ia: nomes[i], texto: texto });
+        respostas.push(nomes[i] + ": " + (d.resposta || "sem resposta") +
+          (d.apiUsada && d.apiUsada !== nomes[i] ? " [união: respondeu " + d.apiUsada + "]" : ""));
+      } catch (e) {
+        respostas.push(nomes[i] + ": não respondeu — " + e.message);
+      }
+    }
+    mostrar(respostas.join("\n\n"));
+    falar(respostas.join(". "));
+  }
+
+  var reconhecimento = null;
+  function ouvir() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { mostrar("Este navegador não tem microfone de voz aqui. Escreva e toque em Enviar e falar."); return; }
+    reconhecimento = new SR();
+    reconhecimento.lang = "pt-BR";
+    reconhecimento.interimResults = true;
+    reconhecimento.continuous = false;
+    var final = "";
+    reconhecimento.onresult = function (ev) {
+      var parcial = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) final += ev.results[i][0].transcript;
+        else parcial += ev.results[i][0].transcript;
+      }
+      $("km-texto").value = final + parcial;
+    };
+    reconhecimento.onerror = function (ev) {
+      mostrar("Microfone: " + ev.error + ". Permita o microfone para esta página e toque em Falar de novo.");
+    };
+    reconhecimento.onend = function () {
+      $("km-voz").textContent = "Falar";
+      if (final.trim()) conversar(final.trim());
+    };
+    $("km-voz").textContent = "Ouvindo...";
+    mostrar("Ouvindo em português. Fale o nome da IA e o pedido.");
+    reconhecimento.start();
+  }
+
+  btn.addEventListener("click", function () {
+    painel.hidden = !painel.hidden;
+    if (!painel.hidden && codigo()) verEstado();
+  });
+  $("km-estado").addEventListener("click", verEstado);
+  $("km-todas").addEventListener("click", function () {
+    IAS.forEach(function (n) { caixas[n].checked = true; });
+  });
+  $("km-falar-texto").addEventListener("click", function () {
+    conversar($("km-texto").value.trim());
+  });
+  $("km-voz").addEventListener("click", ouvir);
+  $("km-parar").addEventListener("click", function () {
+    if (reconhecimento) try { reconhecimento.stop(); } catch (e) {}
+    try { speechSynthesis.cancel(); } catch (e) {}
+    $("km-voz").textContent = "Falar";
+    mostrar("Parado.");
+  });
+  $("km-criar").addEventListener("click", async function () {
+    if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
+    var texto = $("km-texto").value.trim();
+    if (!texto) { mostrar("Escreva o que criar. Exemplo: K- kai konector keditor criar uma imagem do kai K-"); return; }
+    mostrar("Criando pelo konector no Cloudflare...");
+    try {
+      var d = await chamar("/prompt", { codigo: codigo(), prompt: texto });
+      mostrar((d.estado || "feito") + "\n\n" + (d.codigo || d.resposta || ""));
+      falar("Criado. O código voltou aqui no menu para baixar ou copiar.");
+    } catch (e) { mostrar("Não consegui criar: " + e.message); }
+  });
+  $("km-executar").addEventListener("click", async function () {
+    if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
+    var texto = $("km-texto").value.trim();
+    if (!texto) { mostrar("Escreva a tarefa ou o comando: K- genesis konector kai kbd kor K-"); return; }
+    mostrar("Executando pelo konector...");
+    try {
+      if (/^K-[\s\S]*K-$/.test(texto)) {
+        var d = await chamar("/comando", { codigo: codigo(), comando: texto });
+        mostrar(d.resposta || "feito");
+        falar(d.resposta || "feito");
+      } else {
+        await conversar("Execute esta tarefa agora, interligado com as outras IAs pelo konector: " + texto);
+      }
+    } catch (e) { mostrar("Não consegui executar: " + e.message); }
+  });
+  $("km-ativar").addEventListener("click", async function () {
+    if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
+    mostrar("Ativando tudo de uma vez: chaves coladas + setores + korvil-app no Cloudflare...");
+    try {
+      var d = await chamar("/guardar", { codigo: codigo(), tudo: $("km-chaves").value.trim() });
+      pintarEstado(d.itens);
+      var vermelhas = (d.itens || []).filter(function (i) { return !(i.ok === true || i.estado === "verde"); });
+      if (!vermelhas.length) $("km-chaves").value = "";
+    } catch (e) { mostrar("Não consegui ativar: " + e.message); }
+  });
+
+  function codigoCompleto() { return "<!DOCTYPE html>\n" + document.documentElement.outerHTML; }
+  $("km-baixar").addEventListener("click", function () {
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([codigoCompleto()], { type: "text/html;charset=utf-8" }));
+    a.download = "korvil-ias-api.html";
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  });
+  $("km-copiar").addEventListener("click", async function (ev) {
+    try { await navigator.clipboard.writeText(codigoCompleto()); ev.target.textContent = "Código copiado"; }
+    catch (e) { ev.target.textContent = "Não consegui copiar"; }
+    setTimeout(function () { ev.target.textContent = "Copiar todo o código"; }, 2500);
+  });
+
+  /* Linguagem kod em qualquer caixa desta tela: K- ... K- executa sem Enter. */
+  document.addEventListener("input", function (ev) {
+    var caixa = ev.target;
+    if (!caixa || (caixa.tagName !== "TEXTAREA" && caixa.tagName !== "INPUT")) return;
+    var valor = String(caixa.value || "").trim();
+    if (/^K-[\s\S]+K-$/.test(valor) && valor.length > 5 && !caixa.__menuKodExecutando) {
+      caixa.__menuKodExecutando = true;
+      painel.hidden = false;
+      $("km-texto").value = valor;
+      mostrar("kod ativado: executando " + valor);
+      chamar("/comando", { codigo: codigo(), comando: valor })
+        .then(function (d) { mostrar("concluído\n\n" + (d.resposta || "feito")); falar(d.resposta || "concluído"); })
+        .catch(function (e) { mostrar("kod: " + e.message); })
+        .finally(function () { caixa.__menuKodExecutando = false; });
+    }
+  });
+
+  window.KorvilMenuIasApi = { abrir: function () { painel.hidden = false; },
+    estado: verEstado, conversar: conversar, ias: IAS.slice(), setores: SETORES.slice() };
+})();

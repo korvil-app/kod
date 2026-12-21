@@ -675,8 +675,22 @@ async function estado(env, codigo) {
   // Setores + korvil-app são testados de verdade agora (Workers AI),
   // sem chave colada; o resto vem do estado guardado na ativação.
   const cloudflare = await itensCloudflare(env);
-  const nomesCF = new Set(cloudflare.map((i) => i.nome));
-  const itens = guardados.filter((i) => !nomesCF.has(i.nome) && i.nome !== "korvil").concat(cloudflare);
+  const porNome = {};
+  for (const i of guardados) porNome[i.nome] = i;
+  for (const i of cloudflare) porNome[i.nome] = i;
+  // Menu IAs API: TODAS as IAs + setores + korvil-app, sempre, com
+  // verde/vermelho real; quem ainda não ativou entra vermelho com motivo.
+  const itens = Object.keys(IAS).map((nome) => {
+    const nomeMenu = nome === "korvil" ? "korvil-app" : nome;
+    const item = porNome[nomeMenu] || porNome[nome];
+    if (item) return { ...item, nome: nomeMenu, papel: IAS[nome].papel,
+      repo: REPO_DA_IA[nome] || nomeMenu };
+    return { nome: nomeMenu, provedor: "sem-api-ativada", ok: false,
+      estado: "vermelho", papel: IAS[nome].papel, repo: REPO_DA_IA[nome] || nomeMenu,
+      motivo: "ainda não ativada no cofre; na união, outra API responde por ela" };
+  });
+  const githubApp = guardados.find((i) => i.nome === "GitHub App sok");
+  if (githubApp) itens.push({ ...githubApp, papel: "executar e editar nos repositórios pelo konector" });
   return json({ itens });
 }
 
