@@ -357,15 +357,118 @@ function provedorDaChave(valor) {
   return "desconhecido";
 }
 
+// Modelos Flash atuais confirmados na documentação oficial do Gemini API
+// (2026-12-21). Isto é só reserva: o teste primeiro lista os modelos da
+// própria chave e escolhe o Flash mais novo que ela aceita, para não
+// depender de nome decorado. "flash 3.5" hoje é gemini-3.5-flash-lite;
+// o Flash estável mais novo listado é gemini-3.8-flash. O antigo
+// gemini-2.0-flash foi desligado (shut down) e não entra mais.
+const GEMINI_MODELOS_FLASH = [
+  "gemini-3.8-flash",
+  "gemini-3.6-flash",
+  "gemini-3.5-flash-lite",
+  "gemini-3.1-flash-lite",
+  "gemini-2.5-flash-lite",
+];
+
+function detalheErroGemini(dados, valor) {
+  const erro = (dados && dados.error) || {};
+  const partes = [];
+  if (erro.status) partes.push(String(erro.status));
+  if (erro.message) partes.push(String(erro.message));
+  for (const d of erro.details || []) {
+    if (d && d.reason) partes.push(String(d.reason));
+  }
+  let texto = partes.join(" — ").slice(0, 220);
+  if (valor) texto = texto.split(valor).join("[chave]");
+  return texto;
+}
+
+function ordenarModelosFlashGemini(modelos) {
+  const candidatos = [];
+  for (const m of modelos || []) {
+    const nome = String((m && m.name) || "").replace(/^models\//, "");
+    const metodos = (m && (m.supportedGenerationMethods || m.supported_actions)) || [];
+    if (metodos.length && !metodos.includes("generateContent")) continue;
+    const versao = nome.match(/^gemini-(\d+(?:\.\d+)?)-flash(-lite)?$/);
+    if (versao) {
+      candidatos.push({ nome, versao: parseFloat(versao[1]), lite: versao[2] ? 1 : 0 });
+    } else if (nome === "gemini-3-flash-preview") {
+      candidatos.push({ nome, versao: 3, lite: 2 });
+    }
+  }
+  candidatos.sort((a, b) => (b.versao - a.versao) || (a.lite - b.lite));
+  return candidatos.map((c) => c.nome);
+}
+
+async function listarModelosGemini(valor) {
+  const modelos = [];
+  let pagina = "";
+  for (let i = 0; i < 5; i++) {
+    const url = "https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000" +
+      (pagina ? "&pageToken=" + encodeURIComponent(pagina) : "");
+    const r = await fetch(url, { headers: { "x-goog-api-key": valor } });
+    const dados = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      throw new Error("listar modelos (" + r.status + ")" +
+        (detalheErroGemini(dados, valor) ? ": " + detalheErroGemini(dados, valor) : ""));
+    }
+    modelos.push(...(dados.models || []));
+    pagina = dados.nextPageToken || "";
+    if (!pagina) break;
+  }
+  return modelos;
+}
+
+async function gerarGemini(valor, modelo, instrucao, texto) {
+  const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
+    encodeURIComponent(modelo) + ":generateContent", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "x-goog-api-key": valor },
+    body: JSON.stringify({
+      ...(instrucao ? { systemInstruction: { parts: [{ text: instrucao }] } } : {}),
+      contents: [{ role: "user", parts: [{ text: texto }] }],
+      generationConfig: { maxOutputTokens: 512 },
+    }),
+  });
+  const dados = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    throw new Error("Gemini recusou (" + r.status + ") no modelo " + modelo +
+      (detalheErroGemini(dados, valor) ? ": " + detalheErroGemini(dados, valor) : ""));
+  }
+  const partes = (((dados.candidates || [])[0] || {}).content || {}).parts || [];
+  return partes.map((parte) => parte.text || "").join("").trim();
+}
+
+async function testarGemini(valor) {
+  let candidatos = [];
+  let erroLista = "";
+  try {
+    candidatos = ordenarModelosFlashGemini(await listarModelosGemini(valor));
+  } catch (e) {
+    // Listar pode estar restrito mesmo com generateContent liberado:
+    // nesse caso testa direto nos Flash atuais de reserva.
+    erroLista = e.message;
+  }
+  for (const modelo of GEMINI_MODELOS_FLASH) {
+    if (!candidatos.includes(modelo)) candidatos.push(modelo);
+  }
+  const erros = [];
+  for (const modelo of candidatos.slice(0, 6)) {
+    try {
+      await gerarGemini(valor, modelo, "", "Responda só: ok");
+      return { ok: true, modelo, motivo: "Gemini respondeu com o modelo " + modelo };
+    } catch (e) {
+      erros.push(e.message);
+    }
+  }
+  return { ok: false, motivo: (erroLista ? erroLista + "; " : "") +
+    (erros[0] || "Gemini não respondeu em nenhum modelo Flash") };
+}
+
 async function testarChave(env, provedor, valor, extras) {
   try {
-    if (provedor === "gemini") {
-      const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models",
-        { headers: { "x-goog-api-key": valor } });
-      if (r.ok) return { ok: true, motivo: "Gemini respondeu" };
-      const detalhe = await r.json().then((d) => (d.error && d.error.message) || "").catch(() => "");
-      return { ok: false, motivo: "Gemini recusou (" + r.status + ")" + (detalhe ? ": " + String(detalhe).slice(0, 160) : "") };
-    }
+    if (provedor === "gemini") return await testarGemini(valor);
     if (provedor === "openrouter") {
       const r = await fetch("https://openrouter.ai/api/v1/auth/key",
         { headers: { "Authorization": "Bearer " + valor } });
@@ -451,10 +554,12 @@ async function guardar(env, pedido) {
         conteudo.__github_private_key = item.valor;
         if (appIdItem) conteudo.__github_app_id = appIdItem.valor;
       } else {
-        conteudo[nome] = { provedor, chave: item.valor };
+        conteudo[nome] = { provedor, chave: item.valor,
+          ...(teste.modelo ? { modelo: teste.modelo } : {}) };
       }
     }
-    itens.push({ nome, provedor, ok: teste.ok, estado: teste.ok ? "verde" : "vermelho", motivo: teste.motivo });
+    itens.push({ nome, provedor, ok: teste.ok, estado: teste.ok ? "verde" : "vermelho",
+      motivo: teste.motivo, ...(teste.modelo ? { modelo: teste.modelo } : {}) });
   }
   if (appIdItem && !lidos.some((i) => provedorDaChave(i.valor) === "github-app")) {
     conteudo.__github_app_id = appIdItem.valor;
@@ -464,7 +569,8 @@ async function guardar(env, pedido) {
 
   await fecharCofre(env, codigo, conteudo);
   const estado = itens.map((i) => ({ nome: i.nome, provedor: i.provedor, ok: i.ok,
-    estado: i.estado, motivo: i.motivo, em: new Date().toISOString() }));
+    estado: i.estado, motivo: i.motivo, ...(i.modelo ? { modelo: i.modelo } : {}),
+    em: new Date().toISOString() }));
   await env.VAULT.put(CHAVE_ESTADO, JSON.stringify(estado));
   return json({ feito: true, itens });
 }
@@ -486,22 +592,23 @@ function instrucaoDaIA(nomeIA, contexto) {
     (contexto ? "\nConteúdos internos que você já tem:\n" + contexto : "");
 }
 
-async function chamarProvedor(env, provedor, chave, instrucao, texto) {
+async function chamarProvedor(env, provedor, chave, instrucao, texto, modeloGuardado) {
   if (provedor === "gemini") {
-    const modelo = env.GEMINI_MODELO || "gemini-2.0-flash";
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" +
-      encodeURIComponent(modelo) + ":generateContent", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": chave },
-      body: JSON.stringify({ systemInstruction: { parts: [{ text: instrucao }] },
-        contents: [{ role: "user", parts: [{ text: texto }] }] }),
-    });
-    if (!r.ok) throw new Error("gemini " + r.status);
-    const d = await r.json();
-    const partes = (((d.candidates || [])[0] || {}).content || {}).parts || [];
-    const resposta = partes.map((p) => p.text || "").join("").trim();
-    if (!resposta) throw new Error("gemini sem resposta");
-    return resposta;
+    // Primeiro o modelo descoberto no teste da própria chave; depois os
+    // Flash atuais de reserva. Nunca o gemini-2.0-flash (desligado).
+    const candidatos = [];
+    for (const modelo of [env.GEMINI_MODELO, modeloGuardado, ...GEMINI_MODELOS_FLASH]) {
+      if (modelo && !candidatos.includes(modelo)) candidatos.push(modelo);
+    }
+    const erros = [];
+    for (const modelo of candidatos.slice(0, 6)) {
+      try {
+        const resposta = await gerarGemini(chave, modelo, instrucao, texto);
+        if (!resposta) throw new Error("Gemini sem resposta no modelo " + modelo);
+        return { resposta, modelo };
+      } catch (e) { erros.push(e.message); }
+    }
+    throw new Error(erros[0] || "Gemini não respondeu");
   }
   const conf = provedor === "openrouter"
     ? { url: "https://openrouter.ai/api/v1/chat/completions", modelo: env.OPENROUTER_MODELO || "openrouter/free" }
@@ -516,7 +623,7 @@ async function chamarProvedor(env, provedor, chave, instrucao, texto) {
   const d = await r.json();
   const resposta = (((d.choices || [])[0] || {}).message || {}).content || "";
   if (!resposta.trim()) throw new Error(provedor + " sem resposta");
-  return resposta.trim();
+  return { resposta: resposta.trim(), modelo: conf.modelo };
 }
 
 async function chamarWorkersAI(env, instrucao, texto) {
@@ -550,8 +657,10 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
     if (!chave) continue;
     const provedor = doCofre ? doCofre.provedor : provedorDaChave(chave);
     try {
-      const resposta = await chamarProvedor(env, provedor, chave, instrucao, texto);
-      return json({ resposta, ia: nomeIA, apiUsada: nome, provedor, tentativas });
+      const resultado = await chamarProvedor(env, provedor, chave, instrucao, texto,
+        doCofre ? doCofre.modelo : "");
+      return json({ resposta: resultado.resposta, modeloUsado: resultado.modelo,
+        ia: nomeIA, apiUsada: nome, provedor, tentativas });
     } catch (e) { tentativas.push(nome + " (" + provedor + "): " + e.message); }
   }
   return json({ erro: "nenhuma API respondeu; confira o estado no cofre", ia: nomeIA, tentativas }, 502);
