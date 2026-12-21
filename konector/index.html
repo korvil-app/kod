@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>konector — KOD</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;width:100%;min-height:100%}
+body{font-family:system-ui,Arial,sans-serif;background:#050914;color:#eaf2ff}
+header{padding:14px 16px;background:#0a1230;border-bottom:2px solid #1e90ff}
+h1{margin:0;font-size:26px}h1 .azul,.conectado{color:#35b6ff;font-weight:700}
+p.sub{margin:6px 0 0;color:#b9cdf5}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px;background:#081026}
+button{background:#123a7a;color:#fff;border:1px solid #35b6ff;border-radius:10px;padding:12px 14px;font-size:15px;cursor:pointer}
+button:active{background:#1e90ff}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:12px 16px}
+section{background:#0a1430;border:1px solid #1c3568;border-radius:14px;padding:12px}
+h2{margin:0 0 10px;font-size:18px}
+label{display:flex;gap:8px;align-items:center;padding:6px 4px;border-radius:8px;cursor:pointer;word-break:break-word}
+label:hover{background:#12245c}input[type=checkbox]{width:20px;height:20px;flex:0 0 auto}
+select,input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #35b6ff;background:#050914;color:#fff;font-size:16px;margin-bottom:8px}
+#saida{grid-column:1/-1;background:#04102a;border:2px solid #1e90ff}
+#linhaGerada{font-size:22px;line-height:1.5;word-break:break-word;background:#020617;padding:16px;border-radius:12px;min-height:64px}
+#codigoGerado{white-space:pre-wrap;word-break:break-word;background:#020617;padding:12px;border-radius:12px;color:#b9cdf5}
+.aviso{color:#ffd97a;font-size:14px}
+</style>
+</head>
+<body>
+<header>
+<h1><span class="azul">K-</span>konector</h1>
+<p class="sub">Código na linguagem KOD — a linguagem já é o nome KOD. Uma coisa só que conecta para tudo: ponte, âncora, conexão e combinações entre todas as IAs, todas as APIs, todos os repositórios e todos os arquivos de cada um. Escolha sem criar código manualmente: a interface gera o código KOD já pronto por comando, com os nomes conectados em azul.</p>
+</header>
+<div class="botoes">
+<button id="baixarCompleto" type="button">Baixar arquivo completo</button>
+<button id="copiarCompleto" type="button">Copiar todo o código do arquivo completo</button>
+<button id="copiarGerado" type="button">Copiar código gerado</button>
+<button id="baixarGerado" type="button">Baixar código gerado</button>
+</div>
+<main>
+<section><h2>1. Origem</h2><select id="origem"></select>
+<label>Arquivo (opcional)<input type="text" id="arquivo" placeholder="ex.: index.html"></label>
+<p class="aviso">Nenhuma chave aqui: só nomes das APIs. As chaves ficam no cofre do Cloudflare.</p></section>
+<section><h2>2. Funções universais</h2><div id="funcoes"></div></section>
+<section><h2>3. IAs e setores</h2><div id="ias"></div></section>
+<section><h2>4. APIs (só nomes)</h2><div id="apis"></div></section>
+<section><h2>5. Repositórios</h2><div id="repos"></div></section>
+<section id="saida"><h2>Código KOD gerado</h2>
+<div id="linhaGerada"></div>
+<pre id="codigoGerado"></pre>
+</section>
+</main>
+<script>
+var REGISTRO = {"apis": [{"nome": "Gemini/AI Studio", "observacao": "só o nome; a chave fica no cofre do Cloudflare, nunca em código ou repositório"}, {"nome": "OpenRouter", "observacao": "só o nome; a chave fica no cofre do Cloudflare, nunca em código ou repositório"}, {"nome": "Groq", "observacao": "só o nome; a chave fica no cofre do Cloudflare, nunca em código ou repositório"}, {"nome": "Pollinations", "observacao": "só o nome; nenhuma chave em código ou repositório"}, {"nome": "Cloudflare", "observacao": "só o nome; segredos ficam nos secrets do Cloudflare, nunca em código ou repositório"}, {"nome": "GitHub API", "observacao": "só o nome; o token fica no cofre do Cloudflare, nunca em código ou repositório"}], "descricao": "Registro universal do konector: uma coisa só que conecta para tudo — ponte, âncora, conexão e combinações entre todas as IAs, todas as APIs, todos os repositórios e todos os arquivos de cada um, o funcionamento da IA interna de todos eles e o funcionamento de todas as IAs reais criadas nos outros sites para cada um. Conecta várias coisas ao mesmo tempo e também individualmente. Todas as funções são universais.", "exemplo": "Gênesis K-konector Kai K-B.D Kor", "funcoes": ["ponte", "ancora", "conexao", "combinacoes", "biblioteca"], "ias": [{"nome": "Gênesis", "parte": "espírito, fonte, alma, criação"}, {"nome": "S.O.K.", "parte": "corpo completo, monta o corpo e sistematiza"}, {"nome": "Estrutuário", "parte": "esqueleto, estrutura"}, {"nome": "ALFA", "parte": "cabeça, cérebro, memória, mentalidade"}, {"nome": "Kor", "parte": "olhos"}, {"nome": "K-B.D", "parte": "nariz, fareja lógica e dados"}, {"nome": "K-LONE", "parte": "ouvidos"}, {"nome": "K-ONVERSA", "parte": "boca e voz"}, {"nome": "KOD", "parte": "língua, linguagem de código"}, {"nome": "Armagedom", "parte": "coração, vigilante e segurança"}, {"nome": "Forja", "parte": "core, núcleo de geração"}, {"nome": "K-OMFOME", "parte": "estômago, fome"}, {"nome": "Kai", "parte": "braços, Arquiteto"}, {"nome": "K-EDITOR", "parte": "mãos"}, {"nome": "Escrituário", "parte": "dedos, conexões"}, {"nome": "Apocalipse", "parte": "pernas"}, {"nome": "Ômega", "parte": "pés"}, {"nome": "K.L", "parte": "armadura"}, {"nome": "K-UANTUS", "parte": "sangue"}, {"nome": "KORVIL", "parte": "todas juntas, o completo"}], "linguagem": "KOD", "nome": "konector", "repositorios": ["korvil-app/alfa", "korvil-app/apocalipse", "korvil-app/armageddon", "korvil-app/forja", "korvil-app/genesis", "korvil-app/kafortunado", "korvil-app/kai", "korvil-app/kai_gemini", "korvil-app/kalma", "korvil-app/kbd", "korvil-app/keditor", "korvil-app/kl", "korvil-app/kloja", "korvil-app/klone", "korvil-app/kod", "korvil-app/komfome", "korvil-app/konversa", "korvil-app/kor", "korvil-app/korvil-app", "korvil-app/korvil-app1", "korvil-app/korvil-app2", "korvil-app/ktp", "korvil-app/kuantus", "korvil-app/omega", "korvil-app/Remix-", "korvil-app/sistemak", "korvil-app/sok", "sistemak/korvil-app", "sistemak/korvil-app1", "sistemak/korvil-app2", "sistemak/korvil-app2-main", "sistemak/korvil-app567", "sistemak/korvil-appp"], "setores": ["SISTEMA K", "K-TP", "K-AFORTUNADO", "K-ALMA"], "sintaxe": "Origem K-konector Destino1 Destino2 ... — o símbolo K- marca conectado (azul na interface) e os nomes seguintes entram na mesma conexão."};
+function gerar(origem,destinos,funcoes){var l=origem+" K-konector "+destinos.join(" ");if(funcoes.length)l+=" ["+funcoes.join("+")+"]";return l.trim();}
+function esc(s){return s.replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function caixas(el,nomes,classe){el.innerHTML=nomes.map(function(n){return '<label><input type="checkbox" class="'+classe+'" value="'+esc(n)+'"><span>'+esc(n)+'</span></label>';}).join("");}
+var origemEl=document.getElementById("origem");
+origemEl.innerHTML=REGISTRO.ias.map(function(i){return '<option>'+esc(i.nome)+'</option>';}).join("");
+caixas(document.getElementById("funcoes"),REGISTRO.funcoes,"f");
+caixas(document.getElementById("ias"),REGISTRO.ias.map(function(i){return i.nome;}).concat(REGISTRO.setores),"d");
+caixas(document.getElementById("apis"),REGISTRO.apis.map(function(a){return a.nome;}),"d");
+caixas(document.getElementById("repos"),REGISTRO.repositorios,"d");
+function marcados(classe){return Array.prototype.slice.call(document.querySelectorAll("."+classe+":checked")).map(function(c){return c.value;});}
+function atualizar(){
+ var destinos=marcados("d");var arq=document.getElementById("arquivo").value.trim();if(arq)destinos.push(arq);
+ var funcoes=marcados("f");var origem=origemEl.value;
+ var linha=gerar(origem,destinos.length?destinos:["Kai"],funcoes);
+ document.getElementById("linhaGerada").innerHTML=esc(origem)+' <span class="conectado">K-konector</span> '+(destinos.length?destinos:["Kai"]).map(function(n){return '<span class="conectado">'+esc(n)+'</span>';}).join(" ")+(funcoes.length?' <span class="conectado">['+esc(funcoes.join("+"))+']</span>':"");
+ document.getElementById("codigoGerado").textContent=linha+"\n// conectado: "+(destinos.length?destinos:["Kai"]).join(", ")+"\n// funções universais: "+(funcoes.length?funcoes.join(", "):"todas");
+ return linha;
+}
+document.addEventListener("change",atualizar);
+document.getElementById("arquivo").addEventListener("input",atualizar);
+function baixar(nome,texto){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([texto],{type:"text/plain;charset=utf-8"}));a.download=nome;a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);}
+function copiar(texto,btn){navigator.clipboard.writeText(texto).then(function(){var t=btn.textContent;btn.textContent="Copiado!";setTimeout(function(){btn.textContent=t;},1500);});}
+document.getElementById("baixarCompleto").onclick=function(){baixar("konector-index.html","<!DOCTYPE html>\n"+document.documentElement.outerHTML);};
+document.getElementById("copiarCompleto").onclick=function(e){copiar("<!DOCTYPE html>\n"+document.documentElement.outerHTML,e.target);};
+document.getElementById("copiarGerado").onclick=function(e){copiar(atualizar(),e.target);};
+document.getElementById("baixarGerado").onclick=function(){baixar("konector.kod",atualizar()+"\n");};
+// exemplo inicial: Gênesis K-konector Kai K-B.D Kor
+origemEl.value="Gênesis";
+["Kai","K-B.D","Kor"].forEach(function(n){var c=document.querySelector('.d[value="'+n+'"]');if(c)c.checked=true;});
+atualizar();
+</script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+// konector — código na linguagem KOD (a língua do Corpo Universal).
+// Uma coisa só que conecta para tudo: ponte, âncora, conexão e combinações
+// entre todas as IAs, todas as APIs, todos os repositórios e todos os
+// arquivos de cada um, o funcionamento da IA interna de todos eles e o
+// funcionamento de todas as IAs reais criadas nos outros sites para cada um.
+// Conecta várias coisas ao mesmo tempo e também individualmente.
+// Todas as funções são universais: servem para qualquer IA, API,
+// repositório ou arquivo.
+//
+// Sintaxe KOD:
+//   Origem K-konector Destino1 Destino2 ...
+// O símbolo K- marca conectado (azul na interface) e os nomes seguintes
+// entram na mesma conexão. Exemplo:
+//   Gênesis K-konector Kai K-B.D Kor
+// Funções podem vir entre colchetes no fim da linha:
+//   Gênesis K-konector Kai Kor [ponte+conexao]
+//
+// Nenhuma chave, token ou senha mora aqui: só os nomes das APIs.
+// As chaves ficam no cofre do Cloudflare.
+
+(function (global) {
+  "use strict";
+
+  var FUNCOES = ["ponte", "ancora", "conexao", "combinacoes", "biblioteca"];
+
+  function normalizar(nome) {
+    return String(nome || "").trim();
+  }
+
+  // Interpreta uma linha KOD e devolve a conexão resolvida.
+  // registro (opcional): objeto do registro.json, para marcar o tipo
+  // de cada nome (ia, setor, api, repositorio ou arquivo).
+  function interpretar(linha, registro) {
+    var texto = normalizar(linha);
+    var funcoes = [];
+    var mFuncoes = texto.match(/\[([^\]]+)\]\s*$/);
+    if (mFuncoes) {
+      funcoes = mFuncoes[1].split("+").map(normalizar).filter(Boolean);
+      texto = texto.slice(0, mFuncoes.index).trim();
+    }
+    var marcador = "K-konector";
+    var pos = texto.indexOf(marcador);
+    if (pos === -1) {
+      return { ok: false, erro: "Falta o símbolo K-konector na linha KOD.", linha: linha };
+    }
+    var origem = normalizar(texto.slice(0, pos));
+    var resto = normalizar(texto.slice(pos + marcador.length));
+    var destinos = resto ? resto.split(/\s+/).map(normalizar).filter(Boolean) : [];
+    if (!origem) {
+      return { ok: false, erro: "Falta o nome de origem antes do K-konector.", linha: linha };
+    }
+    if (!destinos.length) {
+      return { ok: false, erro: "Falta pelo menos um nome depois do K-konector.", linha: linha };
+    }
+    function tipoDe(nome) {
+      if (!registro) return "nome";
+      var ias = (registro.ias || []).map(function (i) { return i.nome; });
+      if (ias.indexOf(nome) !== -1) return "ia";
+      if ((registro.setores || []).indexOf(nome) !== -1) return "setor";
+      var apis = (registro.apis || []).map(function (a) { return a.nome; });
+      if (apis.indexOf(nome) !== -1) return "api";
+      if ((registro.repositorios || []).indexOf(nome) !== -1) return "repositorio";
+      if (/\.[a-z0-9]+$/i.test(nome) || nome.indexOf("/") !== -1) return "arquivo";
+      return "nome";
+    }
+    var conexoes = destinos.map(function (nome) {
+      return { de: origem, para: nome, tipo: tipoDe(nome), conectado: true, cor: "azul" };
+    });
+    return {
+      ok: true,
+      origem: origem,
+      tipoOrigem: tipoDe(origem),
+      destinos: destinos,
+      funcoes: funcoes.length ? funcoes : FUNCOES.slice(),
+      conexoes: conexoes,
+      linha: gerar(origem, destinos, funcoes)
+    };
+  }
+
+  // Gera a linha KOD pronta a partir das escolhas da interface,
+  // sem KORVIL precisar criar código manualmente.
+  function gerar(origem, destinos, funcoes) {
+    var linha = normalizar(origem) + " K-konector " +
+      (destinos || []).map(normalizar).filter(Boolean).join(" ");
+    var f = (funcoes || []).map(normalizar).filter(Boolean);
+    if (f.length) linha += " [" + f.join("+") + "]";
+    return linha.trim();
+  }
+
+  var api = { FUNCOES: FUNCOES, interpretar: interpretar, gerar: gerar };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  global.Konector = api;
+})(typeof window !== "undefined" ? window : globalThis);
