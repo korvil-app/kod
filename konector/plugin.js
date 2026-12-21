@@ -10,8 +10,11 @@
 //   <script src="https://korvil-app.github.io/kod/konector/plugin.js"></script>
 //
 // A partir daí, em qualquer caixa de digitar/chat da página:
-//   K-                    -> no lugar do K- aparece o ícone do corvo do Kai
-//                            brilhando, piscando, mágico: modo KOD ativado
+//   K-                    -> no lugar do K- aparece a logo própria do KOD
+//                            (icon.svg da raiz do repo kod, K branco com
+//                            raio roxo) brilhando, piscando, mágica: modo
+//                            KOD ativado; e também no K- final, fechando
+//                            a chave, a mesma logo própria do KOD no final
 //   K- Gênesis konector Kai K-B.D K-
 //                         -> fica azul é só o konector (konector azul =
 //                            conectado), não tudo
@@ -24,7 +27,8 @@
 // fazem a junção (API externa de verdade só com chave ativada, online).
 // A forma antiga (Origem K-konector Destinos) é aceita só na leitura.
 // Regra: para ativar a linguagem KOD, sempre K maiúsculo + traço: K-.
-// Ao digitar K-, mostra o ícone do KORVIL. Tudo que escrever/digitar depois
+// Ao digitar K-, mostra a logo própria do KOD; ao fechar com K- no
+// final, mostra a mesma logo própria do KOD também no final. Tudo que escrever/digitar depois
 // do K- se transforma em prompt de comando KOD: a transformação aparece ao
 // vivo, azul só no konector, linha pronta para copiar/executar no
 // konector. Sem K- maiúsculo, não ativa. Offline depois de abrir uma vez
@@ -67,17 +71,17 @@
   var CONHECIDOS = IAS.concat(SETORES, APIS, REPOS, FUNCOES)
     .sort(function (a, b) { return b.length - a.length; });
 
-  // Ícone da logo do corvo original do KORVIL — a linguagem KOD já tem logo,
-  // é a logo que já existe dela (CENTRAL KORVIL/logo-korvil.svg no repo
-  // korvil-app), no lugar do K-:
-  // brilhando, piscando, mágico. Azul é só o konector.
-  var ESTILO_CORVO = '<style>@keyframes corvoMagicoKod{' +
+  // Logo própria da linguagem KOD: o icon.svg da raiz do repositório
+  // korvil-app/kod (K branco com raio roxo), no lugar do K- de abertura
+  // e também no K- de fechamento, no final da chave:
+  // brilhando, piscando, mágica. Azul é só o konector.
+  var ESTILO_LOGO_KOD = '<style>@keyframes logoKodMagica{' +
     '0%,100%{filter:drop-shadow(0 0 6px #35b6ff) brightness(1);opacity:1}' +
     '50%{filter:drop-shadow(0 0 18px #35b6ff) brightness(1.5);opacity:.75}}' +
-    '.corvo-kai-kod{animation:corvoMagicoKod 1s ease-in-out infinite;' +
+    '.logo-kod-magica{animation:logoKodMagica 1s ease-in-out infinite;' +
     'vertical-align:middle}</style>';
-  var ICONE = '<img class="corvo-kai-kod" src="https://korvil-app.github.io/korvil-app/CENTRAL%20KORVIL/logo-korvil.svg" ' +
-    'alt="Ícone da logo do corvo original do KORVIL — logo da linguagem KOD — KOD ativado" width="44" height="44" ' +
+  var ICONE = '<img class="logo-kod-magica" src="https://korvil-app.github.io/kod/icon.svg" ' +
+    'alt="Logo própria da linguagem KOD — KOD ativado" width="44" height="44" ' +
     'style="width:44px;height:44px;object-fit:cover;object-position:top;' +
     'border-radius:50%">';
 
@@ -101,7 +105,7 @@
     "background:#04102a;color:#eaf2ff;border:2px solid #1e90ff;" +
     "border-radius:14px;padding:10px 12px;font-family:system-ui,Arial,sans-serif;" +
     "box-shadow:0 0 18px rgba(53,182,255,.65);max-width:min(92vw,520px)";
-  caixa.innerHTML = ESTILO_CORVO +
+  caixa.innerHTML = ESTILO_LOGO_KOD +
     '<div style="display:flex;gap:10px;align-items:center">' +
     '<span id="konector-plugin-icone" style="filter:drop-shadow(0 0 10px #35b6ff);line-height:0">' +
     ICONE + "</span>" +
