@@ -67,16 +67,17 @@
   var CONHECIDOS = IAS.concat(SETORES, APIS, REPOS, FUNCOES)
     .sort(function (a, b) { return b.length - a.length; });
 
-  // Ícone do corvo do Kai, o que ele já criou há muito tempo (arquivo
-  // 1000130317.png na raiz do repositório kai), no lugar do K-:
+  // Ícone da logo do corvo original do KORVIL — a linguagem KOD já tem logo,
+  // é a logo que já existe dela (CENTRAL KORVIL/logo-korvil.svg no repo
+  // korvil-app), no lugar do K-:
   // brilhando, piscando, mágico. Azul é só o konector.
   var ESTILO_CORVO = '<style>@keyframes corvoMagicoKod{' +
     '0%,100%{filter:drop-shadow(0 0 6px #35b6ff) brightness(1);opacity:1}' +
     '50%{filter:drop-shadow(0 0 18px #35b6ff) brightness(1.5);opacity:.75}}' +
     '.corvo-kai-kod{animation:corvoMagicoKod 1s ease-in-out infinite;' +
     'vertical-align:middle}</style>';
-  var ICONE = '<img class="corvo-kai-kod" src="https://korvil-app.github.io/kai/1000130317.png" ' +
-    'alt="Ícone do corvo do Kai — KOD ativado" width="44" height="44" ' +
+  var ICONE = '<img class="corvo-kai-kod" src="https://korvil-app.github.io/korvil-app/CENTRAL%20KORVIL/logo-korvil.svg" ' +
+    'alt="Ícone da logo do corvo original do KORVIL — logo da linguagem KOD — KOD ativado" width="44" height="44" ' +
     'style="width:44px;height:44px;object-fit:cover;object-position:top;' +
     'border-radius:50%">';
 
