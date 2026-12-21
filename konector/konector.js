@@ -8,12 +8,12 @@
 // repositório ou arquivo.
 //
 // Sintaxe KOD (modo principal):
-//   K- Nome1 + konector + Nome2 + konector + Nome3
+//   K- Nome1 + konector + Nome2 + Nome3 + Nome4 + ...
 // O KOD é o K-: ele abre o modo. Depois o nome de uma IA, depois +, depois
-// o nome konector, depois +, depois o nome da outra IA. O konector no meio
-// representa que está conectando a IA de antes com a IA da frente; com mais
-// IAs, konector entre cada uma. Exemplo:
-//   K- Gênesis + konector + Kai + konector + K-B.D
+// o nome konector (uma vez só), depois +, depois o nome da outra IA, e
+// pode conectar quantas quiser: depois é só + nome de outra IA, + nome de
+// outra IA, assim vai, sem repetir o konector. Exemplo:
+//   K- Gênesis + konector + Kai + K-B.D + Kor
 // Funções podem vir entre colchetes no fim da linha:
 //   K- Gênesis + konector + Kai [ponte+conexao]
 // A forma antiga (Origem K-konector Destinos) continua aceita só na leitura.
@@ -47,9 +47,9 @@
       var partes = texto.slice(2).split("+").map(normalizar).filter(Boolean);
       nomes = partes.filter(function (p) { return p.toLowerCase() !== "konector"; });
       var conectores = partes.length - nomes.length;
-      if (nomes.length < 2 || conectores < nomes.length - 1) {
+      if (nomes.length < 2 || conectores < 1) {
         return { ok: false, linha: linha,
-          erro: "Escreva: K- Nome1 + konector + Nome2 (konector no meio, conectando a IA de antes com a da frente)." };
+          erro: "Escreva: K- Nome1 + konector + Nome2 + Nome3 (konector uma vez só; depois só + nome de outra IA, quantas quiser)." };
       }
     } else if (texto.indexOf("K-konector") !== -1) {
       // Forma antiga, aceita só na leitura.
@@ -102,7 +102,7 @@
   function gerar(origem, destinos, funcoes) {
     var nomes = [normalizar(origem)].concat(
       (destinos || []).map(normalizar).filter(Boolean));
-    var linha = "K- " + nomes.join(" + konector + ");
+    var linha = "K- " + nomes[0] + " + konector + " + nomes.slice(1).join(" + ");
     var f = (funcoes || []).map(normalizar).filter(Boolean);
     if (f.length) linha += " [" + f.join("+") + "]";
     return linha.trim();
@@ -167,13 +167,11 @@
   }
 
 
-  // A linguagem KOD é exatamente a combinação de todas as linguagens
-  // possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo
-  // combinado do que for precisar e for útil para usar na linguagem KOD.
+  // A linguagem KOD é universal e híbrida: usa qualquer tipo de linguagem — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD. Por isso fica mais fácil ainda: qualquer linguagem de arquivo ou comando é aceita e combinada na KOD, sem travar em uma linguagem só.
   // O konector reconhece a linguagem de cada arquivo pelo nome/caminho/
   // extensão e combina a linguagem certa de cada um na conexão, sem
   // precisar copiar o código: só nome + caminho + repo dono.
-  var LINGUAGEM_KOD = "A linguagem KOD é exatamente a combinação de todas as linguagens possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD.";
+  var LINGUAGEM_KOD = "A linguagem KOD é universal e híbrida: usa qualquer tipo de linguagem — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD. Por isso fica mais fácil ainda: qualquer linguagem de arquivo ou comando é aceita e combinada na KOD, sem travar em uma linguagem só.";
   var LINGUAGENS_POR_EXTENSAO = {
     js: "JavaScript", mjs: "JavaScript", cjs: "JavaScript", jsx: "JavaScript",
     ts: "TypeScript", tsx: "TypeScript", py: "Python", cpp: "C++", cc: "C++",
@@ -192,7 +190,7 @@
     if (nome === "dockerfile") return "Docker";
     if (nome === "package.json") return "Node";
     var ext = nome.indexOf(".") >= 0 ? nome.split(".").pop() : "";
-    return LINGUAGENS_POR_EXTENSAO[ext] || "KOD (combina todas)";
+    return LINGUAGENS_POR_EXTENSAO[ext] || "KOD universal híbrida (aceita e combina qualquer linguagem)";
   }
 
   var api = { FUNCOES: FUNCOES, LINGUAGEM_KOD: LINGUAGEM_KOD,

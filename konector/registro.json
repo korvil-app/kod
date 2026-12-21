@@ -26,7 +26,7 @@
   }
  ],
  "descricao": "Registro universal do konector: uma coisa só que conecta para tudo — ponte, âncora, conexão e combinações entre todas as IAs, todas as APIs, todos os repositórios e todos os arquivos de cada um, o funcionamento da IA interna de todos eles e o funcionamento de todas as IAs reais criadas nos outros sites para cada um. Conecta várias coisas ao mesmo tempo e também individualmente. Todas as funções são universais.",
- "exemplo": "K- Gênesis + konector + Kai + konector + K-B.D + konector + Kor",
+ "exemplo": "K- Gênesis + konector + Kai + K-B.D + Kor",
  "funcoes": [
   "ponte",
   "ancora",
@@ -160,7 +160,7 @@
   "K-AFORTUNADO",
   "K-ALMA"
  ],
- "sintaxe": "K- Nome1 + konector + Nome2 + konector + Nome3 — o KOD é o K-, que abre o modo; o konector no meio representa que está conectando a IA de antes com a IA da frente (azul na interface). A forma antiga (Origem K-konector Destinos) continua aceita só na leitura.",
+ "sintaxe": "K- Nome1 + konector + Nome2 + Nome3 + Nome4 + ... — o KOD é o K-, que abre o modo; konector uma vez só, depois só + nome de outra IA, quantas quiser, sem repetir o konector (azul na interface). Repetir o konector e a forma antiga (Origem K-konector Destinos) continuam aceitos só na leitura.",
  "api_ia": {
   "descricao": "Organização de cada API de cada IA dentro do konector: nome da API + chave + ATIVAR, reconhecimento automático do provedor, verde só com confirmação real do provedor. Só nomes e estado; valor de chave nunca neste arquivo, nunca em código, nunca em repositório; a chave fica no cofre do Cloudflare e o S.O.K. sistematiza.",
   "organizacao": [
@@ -299,7 +299,7 @@
   "permanente": true,
   "automatica_para_sempre": true,
   "precisa_reativar": false,
-  "linha": "K- Gênesis + konector + S.O.K. + konector + Estrutuário + konector + ALFA + konector + Kor + konector + K-B.D + konector + K-LONE + konector + K-ONVERSA + konector + KOD + konector + Armagedom + konector + Forja + konector + K-OMFOME + konector + Kai + konector + K-EDITOR + konector + Escrituário + konector + Apocalipse + konector + Ômega + konector + K.L + konector + K-UANTUS + konector + KORVIL + konector + SISTEMA K + konector + K-TP + konector + K-AFORTUNADO + konector + K-ALMA"
+  "linha": "K- Gênesis + konector + S.O.K. + Estrutuário + ALFA + Kor + K-B.D + K-LONE + K-ONVERSA + KOD + Armagedom + Forja + K-OMFOME + Kai + K-EDITOR + Escrituário + Apocalipse + Ômega + K.L + K-UANTUS + KORVIL + SISTEMA K + K-TP + K-AFORTUNADO + K-ALMA"
  },
  "combinacoes": [
   {
@@ -330,7 +330,7 @@
     "K-ALMA"
    ],
    "funcao": "ponte",
-   "linhaKod": "K- Gênesis + konector + S.O.K. + konector + Estrutuário + konector + ALFA + konector + Kor + konector + K-B.D + konector + K-LONE + konector + K-ONVERSA + konector + KOD + konector + Armagedom + konector + Forja + konector + K-OMFOME + konector + Kai + konector + K-EDITOR + konector + Escrituário + konector + Apocalipse + konector + Ômega + konector + K.L + konector + K-UANTUS + konector + KORVIL + konector + SISTEMA K + konector + K-TP + konector + K-AFORTUNADO + konector + K-ALMA [ponte]"
+   "linhaKod": "K- Gênesis + konector + S.O.K. + Estrutuário + ALFA + Kor + K-B.D + K-LONE + K-ONVERSA + KOD + Armagedom + Forja + K-OMFOME + Kai + K-EDITOR + Escrituário + Apocalipse + Ômega + K.L + K-UANTUS + KORVIL + SISTEMA K + K-TP + K-AFORTUNADO + K-ALMA [ponte]"
   },
   {
    "ias": [
@@ -360,7 +360,7 @@
     "K-ALMA"
    ],
    "funcao": "ancora",
-   "linhaKod": "K- Gênesis + konector + S.O.K. + konector + Estrutuário + konector + ALFA + konector + Kor + konector + K-B.D + konector + K-LONE + konector + K-ONVERSA + konector + KOD + konector + Armagedom + konector + Forja + konector + K-OMFOME + konector + Kai + konector + K-EDITOR + konector + Escrituário + konector + Apocalipse + konector + Ômega + konector + K.L + konector + K-UANTUS + konector + KORVIL + konector + SISTEMA K + konector + K-TP + konector + K-AFORTUNADO + konector + K-ALMA [ancora]"
+   "linhaKod": "K- Gênesis + konector + S.O.K. + Estrutuário + ALFA + Kor + K-B.D + K-LONE + K-ONVERSA + KOD + Armagedom + Forja + K-OMFOME + Kai + K-EDITOR + Escrituário + Apocalipse + Ômega + K.L + K-UANTUS + KORVIL + SISTEMA K + K-TP + K-AFORTUNADO + K-ALMA [ancora]"
   },
   {
    "ias": [
@@ -390,7 +390,7 @@
     "K-ALMA"
    ],
    "funcao": "conexao",
-   "linhaKod": "K- Gênesis + konector + S.O.K. + konector + Estrutuário + konector + ALFA + konector + Kor + konector + K-B.D + konector + K-LONE + konector + K-ONVERSA + konector + KOD + konector + Armagedom + konector + Forja + konector + K-OMFOME + konector + Kai + konector + K-EDITOR + konector + Escrituário + konector + Apocalipse + konector + Ômega + konector + K.L + konector + K-UANTUS + konector + KORVIL + konector + SISTEMA K + konector + K-TP + konector + K-AFORTUNADO + konector + K-ALMA [conexao]"
+   "linhaKod": "K- Gênesis + konector + S.O.K. + Estrutuário + ALFA + Kor + K-B.D + K-LONE + K-ONVERSA + KOD + Armagedom + Forja + K-OMFOME + Kai + K-EDITOR + Escrituário + Apocalipse + Ômega + K.L + K-UANTUS + KORVIL + SISTEMA K + K-TP + K-AFORTUNADO + K-ALMA [conexao]"
   },
   {
    "ias": [
@@ -420,7 +420,7 @@
     "K-ALMA"
    ],
    "funcao": "combinacoes",
-   "linhaKod": "K- Gênesis + konector + S.O.K. + konector + Estrutuário + konector + ALFA + konector + Kor + konector + K-B.D + konector + K-LONE + konector + K-ONVERSA + konector + KOD + konector + Armagedom + konector + Forja + konector + K-OMFOME + konector + Kai + konector + K-EDITOR + konector + Escrituário + konector + Apocalipse + konector + Ômega + konector + K.L + konector + K-UANTUS + konector + KORVIL + konector + SISTEMA K + konector + K-TP + konector + K-AFORTUNADO + konector + K-ALMA [combinacoes]"
+   "linhaKod": "K- Gênesis + konector + S.O.K. + Estrutuário + ALFA + Kor + K-B.D + K-LONE + K-ONVERSA + KOD + Armagedom + Forja + K-OMFOME + Kai + K-EDITOR + Escrituário + Apocalipse + Ômega + K.L + K-UANTUS + KORVIL + SISTEMA K + K-TP + K-AFORTUNADO + K-ALMA [combinacoes]"
   },
   {
    "ias": [
@@ -450,7 +450,7 @@
     "K-ALMA"
    ],
    "funcao": "biblioteca",
-   "linhaKod": "K- Gênesis + konector + S.O.K. + konector + Estrutuário + konector + ALFA + konector + Kor + konector + K-B.D + konector + K-LONE + konector + K-ONVERSA + konector + KOD + konector + Armagedom + konector + Forja + konector + K-OMFOME + konector + Kai + konector + K-EDITOR + konector + Escrituário + konector + Apocalipse + konector + Ômega + konector + K.L + konector + K-UANTUS + konector + KORVIL + konector + SISTEMA K + konector + K-TP + konector + K-AFORTUNADO + konector + K-ALMA [biblioteca]"
+   "linhaKod": "K- Gênesis + konector + S.O.K. + Estrutuário + ALFA + Kor + K-B.D + K-LONE + K-ONVERSA + KOD + Armagedom + Forja + K-OMFOME + Kai + K-EDITOR + Escrituário + Apocalipse + Ômega + K.L + K-UANTUS + KORVIL + SISTEMA K + K-TP + K-AFORTUNADO + K-ALMA [biblioteca]"
   },
   {
    "ias": [
@@ -480,7 +480,7 @@
     "K-ALMA"
    ],
    "funcao": "api-ia",
-   "linhaKod": "K- Gênesis + konector + S.O.K. + konector + Estrutuário + konector + ALFA + konector + Kor + konector + K-B.D + konector + K-LONE + konector + K-ONVERSA + konector + KOD + konector + Armagedom + konector + Forja + konector + K-OMFOME + konector + Kai + konector + K-EDITOR + konector + Escrituário + konector + Apocalipse + konector + Ômega + konector + K.L + konector + K-UANTUS + konector + KORVIL + konector + SISTEMA K + konector + K-TP + konector + K-AFORTUNADO + konector + K-ALMA [api-ia]"
+   "linhaKod": "K- Gênesis + konector + S.O.K. + Estrutuário + ALFA + Kor + K-B.D + K-LONE + K-ONVERSA + KOD + Armagedom + Forja + K-OMFOME + Kai + K-EDITOR + Escrituário + Apocalipse + Ômega + K.L + K-UANTUS + KORVIL + SISTEMA K + K-TP + K-AFORTUNADO + K-ALMA [api-ia]"
   },
   {
    "ias": [
@@ -497,7 +497,7 @@
     "K-B.D"
    ],
    "funcao": "ponte",
-   "linhaKod": "K- Gênesis + konector + Kai + konector + K-B.D [ponte]"
+   "linhaKod": "K- Gênesis + konector + Kai + K-B.D [ponte]"
   },
   {
    "ias": [
@@ -507,7 +507,7 @@
     "Kor"
    ],
    "funcao": "conexao",
-   "linhaKod": "K- Gênesis + konector + Kai + konector + K-B.D + konector + Kor [conexao]"
+   "linhaKod": "K- Gênesis + konector + Kai + K-B.D + Kor [conexao]"
   }
  ],
  "eventos": [
@@ -567,8 +567,8 @@
   "ultimos_novos": 0
  },
  "linguagem_kod": {
-  "definicao": "A linguagem KOD é exatamente a combinação de todas as linguagens possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD.",
-  "reconhecimento": "o konector reconhece a linguagem de cada arquivo pelo nome/caminho/extensão e combina a linguagem certa de cada um na conexão, sem precisar copiar o código: só nome + caminho + repo dono",
+  "definicao": "A linguagem KOD é universal e híbrida: usa qualquer tipo de linguagem — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD. Por isso fica mais fácil ainda: qualquer linguagem de arquivo ou comando é aceita e combinada na KOD, sem travar em uma linguagem só.",
+  "reconhecimento": "qualquer linguagem de arquivo ou comando é aceita e combinada na KOD, sem travar em uma linguagem só; o konector reconhece a linguagem de cada arquivo pelo nome/caminho/extensão e combina a certa na conexão, sem copiar o código: só nome + caminho + repo dono",
   "exemplos": [
    "Node",
    "Python",
@@ -584,6 +584,8 @@
    "SQL",
    "Shell",
    "e todas as outras"
-  ]
+  ],
+  "universal": true,
+  "hibrida": true
  }
 }

@@ -5,13 +5,18 @@
 //
 // A partir daí, em qualquer caixa de digitar/chat da página:
 //   K-                    -> aparece o ícone do KORVIL azul: modo KOD ativado
-//   K- Gênesis + konector + Kai + konector + K-B.D
+//   K- Gênesis + konector + Kai + K-B.D + Kor
 //                         -> conexão ativada em azul na própria caixa/página
-// O KOD é o K-, que abre o modo; depois o nome de uma IA, +, konector, +,
-// o nome da outra IA. O konector no meio representa que está conectando a
-// IA de antes com a IA da frente; com mais IAs, konector entre cada uma.
+// O KOD é o K-, que abre o modo; depois o nome de uma IA, +, konector (uma
+// vez só), +, o nome da outra IA, e pode conectar quantas quiser: depois
+// é só + nome de outra IA, + nome de outra IA, sem repetir o konector.
 // A forma antiga (Origem K-konector Destinos) é aceita só na leitura.
-// Sem K-, não ativa. Offline depois de abrir uma vez (o plugin é um arquivo
+// Regra: para ativar a linguagem KOD, sempre K maiúsculo + traço: K-.
+// Ao digitar K-, mostra o ícone do KORVIL. Tudo que escrever/digitar depois
+// do K- se transforma em prompt de comando KOD: a transformação aparece ao
+// vivo, nomes reconhecidos em azul, linha pronta para copiar/executar no
+// konector. Sem K- maiúsculo, não ativa. Offline depois de abrir uma vez
+// (o plugin é um arquivo
 // só, com os nomes implantados), sem token.
 //
 // Limite honesto: em sites/chats de terceiros onde o plugin NÃO está
@@ -91,7 +96,16 @@
     'border-radius:10px;padding:10px 14px;font-size:16px;cursor:pointer">' +
     "K-<b>konector</b> — tocar para completar</button></div>" +
     '<div id="konector-plugin-linha" style="margin-top:8px;font-size:18px;' +
-    'line-height:1.5;word-break:break-word"></div>';
+    'line-height:1.5;word-break:break-word"></div>' +
+    '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
+    '<button type="button" id="konector-plugin-executar" ' +
+    'style="background:#0b4f8a;color:#fff;border:1px solid #35b6ff;' +
+    'border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer">' +
+    "Executar no konector</button>" +
+    '<button type="button" id="konector-plugin-copiar" ' +
+    'style="background:#123a7a;color:#fff;border:1px solid #35b6ff;' +
+    'border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer">' +
+    "Copiar linha KOD</button></div>";
   function anexar() { document.body.appendChild(caixa); }
   if (document.body) anexar();
   else document.addEventListener("DOMContentLoaded", anexar);
@@ -99,6 +113,7 @@
   var sugestaoEl = caixa.querySelector("#konector-plugin-sugestao");
   var linhaEl = caixa.querySelector("#konector-plugin-linha");
   var campoAtual = null;
+  var linhaAtualPlugin = "";
 
   function valorDe(campo) {
     return campo.isContentEditable ? campo.innerText : campo.value;
@@ -138,7 +153,7 @@
   }
   function analisar(campo) {
     var v = valorDe(campo) || "";
-    if (v.indexOf("K-") < 0) { // sem K-, não ativa
+    if (v.indexOf("K-") < 0) { // sem K- maiúsculo, não ativa
       caixa.style.display = "none";
       campo.style.outline = "";
       return null;
@@ -163,7 +178,39 @@
       var conectores = partes.filter(function (x) {
         return x.toLowerCase() === "konector";
       }).length;
-      if (nomes.length < 2 || conectores < nomes.length - 1) {
+      if (conectores < 1 && texto.indexOf("+") < 0 &&
+          texto.replace(/^K-\s*/, "").trim().split(/\s+/).length > 1) {
+        // Tudo depois do K- vira prompt de comando KOD, ao vivo.
+        var depoisK = texto.replace(/^K-\s*/, "");
+        var achados = [];
+        CONHECIDOS.forEach(function (n) {
+          var i = depoisK.indexOf(n);
+          if (i >= 0) achados.push({ n: n, i: i });
+        });
+        achados.sort(function (a, b) { return a.i - b.i; });
+        nomes = achados.map(function (a) { return a.n; });
+        if (!nomes.length) nomes = ["KORVIL", depoisK];
+        if (nomes.length === 1) nomes.push("KORVIL");
+        linhaAtualPlugin = "K- " + nomes[0] + " + konector + " +
+          nomes.slice(1).join(" + ") +
+          (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
+        estadoEl.innerHTML = '<b style="color:#35b6ff">KOD ativado — ' +
+          "tudo depois do K- virou prompt de comando KOD</b>";
+        sugestaoEl.style.display = "none";
+        linhaEl.innerHTML = '<b style="color:#35b6ff">K-</b> ' +
+          '<b style="color:#35b6ff">' + esc(nomes[0]) + "</b>" +
+          ' <b style="color:#35b6ff">+ konector +</b> ' +
+          nomes.slice(1).map(function (n) {
+            return '<b style="color:#35b6ff">' + esc(n) + "</b>";
+          }).join(' <b style="color:#35b6ff">+</b> ') +
+          '<div style="font-size:14px;color:#b9cdf5;margin-top:6px">' +
+          "Prompt: " + esc(depoisK) + "</div>";
+        campo.style.outline = "3px solid #35b6ff";
+        return { origem: nomes[0], nomes: nomes,
+          destinos: nomes.slice(1), funcoes: funcoes,
+          linhaKod: linhaAtualPlugin, prompt: depoisK };
+      }
+      if (nomes.length < 2 || conectores < 1) {
         estadoEl.innerHTML = '<b style="color:#35b6ff">KOD ativado</b> — ' +
           'agora <b style="color:#35b6ff">+ konector +</b> e o nome da outra IA';
         sugestaoEl.style.display = nomes.length >= 1 ? "block" : "none";
@@ -184,18 +231,22 @@
       return null;
     }
     sugestaoEl.style.display = "none";
-    var linha = "K- " + nomes.join(" + konector + ") +
+    var linha = "K- " + nomes[0] + " + konector + " +
+      nomes.slice(1).join(" + ") +
       (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
     estadoEl.innerHTML = '<b style="color:#35b6ff">KOD funcionando — ' +
       "conectado em azul, sem token</b>";
     linhaEl.innerHTML = '<b style="color:#35b6ff">K-</b> ' +
-      nomes.map(function (n) {
+      '<b style="color:#35b6ff">' + esc(nomes[0]) + "</b>" +
+      ' <b style="color:#35b6ff">+ konector +</b> ' +
+      nomes.slice(1).map(function (n) {
         return '<b style="color:#35b6ff">' + esc(n) + "</b>";
-      }).join(' <b style="color:#35b6ff">+ konector +</b> ') +
+      }).join(' <b style="color:#35b6ff">+</b> ') +
       (funcoes.length
         ? ' <b style="color:#35b6ff">[' + esc(funcoes.join("+")) + "]</b>"
         : "");
     campo.style.outline = "3px solid #35b6ff";
+    linhaAtualPlugin = linha;
     var conexao = { origem: nomes[0], nomes: nomes,
       destinos: nomes.slice(1), funcoes: funcoes, linhaKod: linha };
     if (combinacoes.indexOf(linha) < 0) {
@@ -219,6 +270,23 @@
       " + konector + ");
     campoAtual.focus();
     analisar(campoAtual);
+  };
+  caixa.querySelector("#konector-plugin-executar").onclick = function () {
+    if (!linhaAtualPlugin) return;
+    if (combinacoes.indexOf(linhaAtualPlugin) < 0) {
+      combinacoes.push(linhaAtualPlugin);
+      try {
+        localStorage.setItem("konector-combinacoes-plugin",
+          JSON.stringify(combinacoes));
+      } catch (e) {}
+    }
+    window.open("https://korvil-app.github.io/kod/konector/?comando=" +
+      encodeURIComponent(linhaAtualPlugin), "_blank");
+  };
+  caixa.querySelector("#konector-plugin-copiar").onclick = function () {
+    if (linhaAtualPlugin && navigator.clipboard) {
+      navigator.clipboard.writeText(linhaAtualPlugin);
+    }
   };
   document.addEventListener("input", function (e) {
     if (ehCaixa(e.target)) analisar(e.target);

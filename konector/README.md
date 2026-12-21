@@ -15,12 +15,21 @@ TODAS acompanham todos os acontecimentos e todas podem usar a função de cada u
 
 ## Sintaxe
 
+Regra: para ativar a linguagem KOD, sempre **K maiúsculo + traço**: `K-`.
+Ao digitar `K-`, aparece o ícone do KORVIL em azul. Tudo que escrever/digitar
+depois do `K-` se transforma em prompt de comando KOD: a interface e o plugin
+mostram a transformação ao vivo, com os nomes reconhecidos em azul e a linha
+pronta para copiar/executar no konector. Ex.: digitar
+`K- Kai abre as câmeras do Kor` vira o prompt
+`K- Kai + konector + Kor` com a instrução guardada. Sem `K-` maiúsculo, não
+ativa.
+
 ```
 K- Gênesis + konector + Kai
-K- Gênesis + konector + Kai + konector + K-B.D
+K- Gênesis + konector + Kai + K-B.D + Kor
 ```
 
-O KOD é o **K-**, que abre o modo. Depois o nome de uma IA, depois **+**, depois o nome **konector**, depois **+**, depois o nome da outra IA. O konector no meio representa que está conectando a IA de antes com a IA da frente; com mais IAs, konector entre cada uma, tudo conectado em azul na interface. Funções universais podem vir no fim: `[ponte+conexao]`. A forma antiga (`Gênesis K-konector Kai`) continua aceita só na leitura; a forma certa de escrever é a nova.
+O KOD é o **K-**, que abre o modo. Depois o nome de uma IA, depois **+**, depois o nome **konector** (uma vez só), depois **+**, depois o nome da outra IA — e pode conectar quantas quiser, sem repetir o konector: depois é só **+ nome de outra IA, + nome de outra IA**, assim vai. O konector no meio representa que está conectando a IA de antes com a IA da frente, tudo conectado em azul na interface. Repetir o konector continua aceito só na leitura; a forma certa de escrever é konector uma vez só. Funções universais podem vir no fim: `[ponte+conexao]`. A forma antiga (`Gênesis K-konector Kai`) continua aceita só na leitura; a forma certa de escrever é a nova.
 
 ## Estrutura
 
@@ -56,7 +65,7 @@ Automático de verdade pelo Actions + abertura da página; offline usa a última
 
 ## A linguagem KOD
 
-A linguagem KOD é exatamente a combinação de todas as linguagens possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD. O konector reconhece a linguagem de cada arquivo pelo nome/caminho/extensão (`reconhecerLinguagem` em `konector.js`, mostrado na busca da interface) e combina a linguagem certa de cada um na conexão, sem precisar copiar o código: só nome + caminho + repo dono.
+A linguagem KOD é universal e híbrida: usa qualquer tipo de linguagem — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD. Por isso fica mais fácil ainda: qualquer linguagem de arquivo ou comando é aceita e combinada na KOD, sem travar em uma linguagem só. O konector reconhece a linguagem de cada arquivo pelo nome/caminho/extensão (`reconhecerLinguagem` em `konector.js`, mostrado na busca da interface) e combina a linguagem certa de cada um na conexão, sem precisar copiar o código: só nome + caminho + repo dono.
 
 ## Usar em qualquer página dele — plugin com uma linha
 
@@ -73,9 +82,9 @@ O comando certo, só ativando pelo modo KOD, o símbolo **K-**:
 ```
 K-
 K- Gênesis + konector + Kai
-K- Gênesis + konector + Kai + konector + K-B.D
-K- Kai + konector + korvil-app/kai + konector + multi-cameras.html [ponte]
-K- KORVIL + konector + Gênesis + konector + S.O.K. + konector + ALFA + konector + Kai [conexao]
+K- Gênesis + konector + Kai + K-B.D + Kor
+K- Kai + konector + korvil-app/kai + multi-cameras.html [ponte]
+K- KORVIL + konector + Gênesis + S.O.K. + ALFA + Kai [conexao]
 ```
 
 - Ao digitar `K-`, aparece na hora o ícone do KORVIL (o K da marca, o mesmo
