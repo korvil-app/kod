@@ -30,8 +30,13 @@
 //   do cofre (guardamos só um verificador com sal, nunca o código). Se o
 //   secret KORVIL_CODE existir no Worker, ele manda.
 // - POST /conversar: a IA chamada usa a API dela; se falhar ou limitar, as
-//   outras entram em conjunto como reserva. Os 4 setores usam o Workers AI
-//   (binding AI), sem chave externa.
+//   outras entram em conjunto como reserva. REGRA DO KORVIL (2026-12-21):
+//   NÃO é uma API para cada setor. É UMA API do Cloudflare (Workers AI,
+//   binding AI) para os 4 setores JUNTOS (sistemak, ktp, kafortunado,
+//   kalma), OUTRA API do Cloudflare de reserva para o Core View (korvil),
+//   se precisar, e a UNIÃO de todas as APIs funcionando em conjunto como
+//   reserva uma da outra. Nenhuma chave externa dos setores/Core View:
+//   é a API do próprio Cloudflare, criada/ativada dentro dele.
 // - POST /github: lê e escreve nos repositórios korvil-app usando o GitHub
 //   App sok (App ID + chave privada .pem entram só pela tela segura e
 //   ficam cifrados no cofre). Só adicionar e organizar, nunca apagar.
@@ -466,6 +471,84 @@ async function testarGemini(valor) {
     (erros[0] || "Gemini não respondeu em nenhum modelo Flash") };
 }
 
+// ---------- APIs do Cloudflare (Workers AI): setores + Core View ----------
+// Confirmado na documentação oficial do Cloudflare (2026-12-21):
+// @cf/meta/llama-3.1-8b-instruct foi DEPRECADO em 2026-05-30 e não
+// responde mais; a variante -fast continua ativa. Reservas atuais:
+// llama-3.3-70b-instruct-fp8-fast e llama-4-scout-17b-16e-instruct
+// (ativos), e gemma-4-26b-a4b-it (recomendado p/ modelos menores).
+const SETORES = ["sistemak", "ktp", "kafortunado", "kalma"];
+const WORKERS_AI_MODELOS = {
+  // UMA API para os 4 setores juntos.
+  setores: ["@cf/meta/llama-3.1-8b-instruct-fast",
+    "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/meta/llama-4-scout-17b-16e-instruct"],
+  // OUTRA API do Cloudflare, reserva do Core View (korvil), se precisar.
+  coreview: ["@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+    "@cf/google/gemma-4-26b-a4b-it",
+    "@cf/meta/llama-3.1-8b-instruct-fast"],
+};
+
+function textoWorkersAI(d) {
+  if (!d) return "";
+  if (typeof d === "string") return d.trim();
+  const direto = d.response || d.result || "";
+  if (String(direto).trim()) return String(direto).trim();
+  const escolha = (((d.choices || [])[0] || {}).message || {}).content || "";
+  return String(escolha).trim();
+}
+
+async function chamarWorkersAIUso(env, uso, instrucao, texto) {
+  if (!env.AI) throw new Error("binding AI (Workers AI) não ligado no Worker");
+  const modelos = [];
+  const doEnv = uso === "coreview" ? env.WORKERS_AI_MODELO_COREVIEW : env.WORKERS_AI_MODELO;
+  for (const m of [doEnv, ...(WORKERS_AI_MODELOS[uso] || WORKERS_AI_MODELOS.setores)]) {
+    if (m && !modelos.includes(m)) modelos.push(m);
+  }
+  const erros = [];
+  for (const modelo of modelos) {
+    try {
+      const d = await env.AI.run(modelo, { messages: [
+        { role: "system", content: instrucao }, { role: "user", content: texto }],
+        max_tokens: 512 });
+      const resposta = textoWorkersAI(d);
+      if (!resposta) throw new Error("sem resposta no modelo " + modelo);
+      return { resposta, modelo };
+    } catch (e) { erros.push(modelo + ": " + (e && e.message ? e.message : String(e))); }
+  }
+  throw new Error(erros[0] || "Workers AI não respondeu");
+}
+
+// Teste real e mínimo de cada API do Cloudflare (setores / Core View).
+async function testarWorkersAI(env, uso) {
+  try {
+    const r = await chamarWorkersAIUso(env, uso,
+      "Você é uma IA do KORVIL no Cloudflare.", "Responda só: ok");
+    return { ok: true, modelo: r.modelo,
+      motivo: (uso === "coreview"
+        ? "API do Cloudflare do Core View (reserva) respondeu com o modelo "
+        : "API do Cloudflare dos 4 setores respondeu com o modelo ") + r.modelo };
+  } catch (e) {
+    return { ok: false, motivo: (uso === "coreview"
+      ? "API do Cloudflare do Core View (reserva) não respondeu: "
+      : "API do Cloudflare dos 4 setores não respondeu: ") + e.message };
+  }
+}
+
+// Itens de estado: os 4 setores com o MESMO teste da API única deles +
+// o Core View (korvil) com o teste da API reserva dele.
+async function itensCloudflare(env) {
+  const [setores, coreview] = await Promise.all([
+    testarWorkersAI(env, "setores"), testarWorkersAI(env, "coreview")]);
+  const itens = SETORES.map((nome) => ({ nome, provedor: "workers-ai",
+    ok: setores.ok, estado: setores.ok ? "verde" : "vermelho",
+    motivo: setores.motivo, ...(setores.modelo ? { modelo: setores.modelo } : {}) }));
+  itens.push({ nome: "korvil", provedor: "workers-ai-coreview",
+    ok: coreview.ok, estado: coreview.ok ? "verde" : "vermelho",
+    motivo: coreview.motivo, ...(coreview.modelo ? { modelo: coreview.modelo } : {}) });
+  return itens;
+}
+
 async function testarChave(env, provedor, valor, extras) {
   try {
     if (provedor === "gemini") return await testarGemini(valor);
@@ -535,7 +618,8 @@ async function guardar(env, pedido) {
   if (conferencia === "errado") return json({ erro: "código de acesso errado" }, 401);
 
   const lidos = lerTudo(pedido.tudo);
-  if (!lidos.length) return json({ erro: "cole os nomes das IAs e as chaves novas, tudo de uma vez" }, 400);
+  // Sem chave colada também ativa: as APIs do Cloudflare (setores +
+  // Core View reserva) são testadas e entram verdes/vermelhas do mesmo jeito.
 
   const appIdItem = lidos.find((i) => /github.*app.*id|app_?id/i.test(i.nome));
   const conteudo = conferencia === "ok" ? await abrirCofre(env, codigo).catch(() => ({})) : {};
@@ -544,6 +628,9 @@ async function guardar(env, pedido) {
   for (const item of lidos) {
     if (item === appIdItem) continue;
     const nomeIA = acharIA(item.nome);
+    // Setores e Core View não têm chave externa: são as APIs do
+    // Cloudflare, testadas abaixo (itensCloudflare), sem colar nada.
+    if (nomeIA && (SETORES.includes(nomeIA) || nomeIA === "korvil")) continue;
     const ehGithub = /github/i.test(item.nome) || provedorDaChave(item.valor) === "github-app";
     const nome = ehGithub ? "GitHub App sok" : (nomeIA || item.nome || "sem nome");
     const provedor = provedorDaChave(item.valor);
@@ -567,6 +654,9 @@ async function guardar(env, pedido) {
       estado: "vermelho", motivo: "App ID guardado; falta a chave privada .pem para testar" });
   }
 
+  // APIs do Cloudflare: 1 para os 4 setores juntos + 1 reserva Core View.
+  itens.push(...await itensCloudflare(env));
+
   await fecharCofre(env, codigo, conteudo);
   const estado = itens.map((i) => ({ nome: i.nome, provedor: i.provedor, ok: i.ok,
     estado: i.estado, motivo: i.motivo, ...(i.modelo ? { modelo: i.modelo } : {}),
@@ -579,7 +669,13 @@ async function estado(env, codigo) {
   const conferencia = await conferirCodigo(env, codigo);
   if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
   const bruto = env.VAULT ? await env.VAULT.get(CHAVE_ESTADO) : null;
-  return json({ itens: bruto ? JSON.parse(bruto) : [] });
+  const guardados = bruto ? JSON.parse(bruto) : [];
+  // Setores + Core View são testados de verdade agora (Workers AI),
+  // sem chave colada; o resto vem do estado guardado na ativação.
+  const cloudflare = await itensCloudflare(env);
+  const nomesCF = new Set(cloudflare.map((i) => i.nome));
+  const itens = guardados.filter((i) => !nomesCF.has(i.nome)).concat(cloudflare);
+  return json({ itens });
 }
 
 // ---------- conversar: API da IA, outras em conjunto como reserva ----------
@@ -627,12 +723,8 @@ async function chamarProvedor(env, provedor, chave, instrucao, texto, modeloGuar
 }
 
 async function chamarWorkersAI(env, instrucao, texto) {
-  const modelo = env.WORKERS_AI_MODELO || "@cf/meta/llama-3.1-8b-instruct";
-  const d = await env.AI.run(modelo, { messages: [
-    { role: "system", content: instrucao }, { role: "user", content: texto }] });
-  const resposta = (d && (d.response || d.result)) || "";
-  if (!String(resposta).trim()) throw new Error("workers-ai sem resposta");
-  return String(resposta).trim();
+  const r = await chamarWorkersAIUso(env, "setores", instrucao, texto);
+  return r.resposta;
 }
 
 async function conversar(env, codigo, nomeIA, texto, contexto) {
@@ -643,14 +735,22 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
   const tentativas = [];
   const ordem = [nomeIA].concat(Object.keys(IAS).filter((n) => n !== nomeIA));
 
+  // 1) A API própria de quem foi chamado: setor usa a API única dos
+  //    4 setores; korvil (Core View) usa a API reserva do Core View.
+  const usoProprio = SETORES.includes(nomeIA) ? "setores"
+    : nomeIA === "korvil" ? "coreview" : "";
+  if (usoProprio) {
+    try {
+      const r = await chamarWorkersAIUso(env, usoProprio, instrucao, texto);
+      return json({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
+        apiUsada: nomeIA,
+        provedor: usoProprio === "coreview" ? "workers-ai-coreview" : "workers-ai",
+        tentativas });
+    } catch (e) { tentativas.push(nomeIA + " (workers-ai): " + e.message); }
+  }
+
+  // 2) União de todas as APIs: a chave de cada IA como reserva uma da outra.
   for (const nome of ordem) {
-    // Setores primeiro no Workers AI (sem chave externa).
-    if (IAS[nome].setor && env.AI && (nome === nomeIA || tentativas.length)) {
-      try {
-        const resposta = await chamarWorkersAI(env, instrucao, texto);
-        return json({ resposta, ia: nomeIA, apiUsada: nome, provedor: "workers-ai", tentativas });
-      } catch (e) { tentativas.push(nome + " (workers-ai): " + e.message); }
-    }
     const doCofre = cofre[nome];
     const doSecret = IAS[nome].segredos.map((s) => env[s]).find(Boolean);
     const chave = doCofre ? doCofre.chave : doSecret;
@@ -662,6 +762,19 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
       return json({ resposta: resultado.resposta, modeloUsado: resultado.modelo,
         ia: nomeIA, apiUsada: nome, provedor, tentativas });
     } catch (e) { tentativas.push(nome + " (" + provedor + "): " + e.message); }
+  }
+
+  // 3) União fecha com as APIs do Cloudflare como reserva final:
+  //    setores e Core View entram para qualquer IA que ainda não respondeu.
+  for (const uso of ["setores", "coreview"]) {
+    if (uso === usoProprio) continue;
+    try {
+      const r = await chamarWorkersAIUso(env, uso, instrucao, texto);
+      return json({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
+        apiUsada: uso === "coreview" ? "korvil" : "sistemak",
+        provedor: uso === "coreview" ? "workers-ai-coreview" : "workers-ai",
+        tentativas });
+    } catch (e) { tentativas.push(uso + " (workers-ai): " + e.message); }
   }
   return json({ erro: "nenhuma API respondeu; confira o estado no cofre", ia: nomeIA, tentativas }, 502);
 }

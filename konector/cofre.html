@@ -42,7 +42,7 @@
 </div>
 <header>
   <h1><span class="k">K-</span>konector · cofre</h1>
-  <p class="sub">Cole tudo de uma vez: nomes das IAs + chaves novas. Vai direto para o cofre no Cloudflare.</p>
+  <p class="sub">Cole tudo de uma vez: nomes das IAs + chaves novas. Os 4 setores (sistemak, ktp, kafortunado, kalma) usam UMA API do Cloudflare juntos e o Core View (korvil) tem outra API do Cloudflare de reserva — sem colar chave deles. Tudo em união, uma API de reserva da outra.</p>
 </header>
 <main>
   <div id="aviso" class="aviso" hidden></div>
@@ -59,7 +59,7 @@
 kai = chave-nova-do-kai
 konversa = chave-nova-da-konversa
 genesis = chave-nova-da-genesis"></textarea>
-    <p class="hint">Só chave <strong>nova</strong>. As antigas expostas precisam ser apagadas antes nos provedores. Nada fica salvo nesta página, no navegador ou no repositório: ao ativar, envia só para o cofre no Cloudflare e os campos só são limpos depois que der certo.</p>
+    <p class="hint">Setores e Core View não entram aqui: são APIs do próprio Cloudflare e aparecem verdes/vermelhos no estado ao ativar. Só chave <strong>nova</strong> das outras IAs. As antigas expostas precisam ser apagadas antes nos provedores. Nada fica salvo nesta página, no navegador ou no repositório: ao ativar, envia só para o cofre no Cloudflare e os campos só são limpos depois que der certo.</p>
   </section>
 
   <section class="card">
@@ -153,11 +153,12 @@ function desenharEstado(itens) {
     const nome = document.createElement("span");
     nome.textContent = item.nome || item.name || "IA";
     const ok = item.ok === true || item.estado === "verde" || item.status === "ok";
-    if (!ok) {
+    if (!ok || item.provedor === "workers-ai" || item.provedor === "workers-ai-coreview") {
       const motivo = document.createElement("span");
       motivo.className = "motivo";
-      motivo.textContent = "Motivo" + (item.provedor ? " (" + item.provedor + ")" : "") +
-        ": " + (item.motivo || "não conectou");
+      if (ok) motivo.style.color = "#9db8d6";
+      motivo.textContent = (ok ? "" : "Motivo") + (item.provedor ? " (" + item.provedor + ")" : "") +
+        (ok ? " " : ": ") + (item.motivo || "não conectou");
       nome.appendChild(motivo);
     }
     const estado = document.createElement("span");
@@ -173,7 +174,7 @@ botao.addEventListener("click", async () => {
   const codigo = campoCodigo.value.trim();
   const tudo = campoTudo.value.trim();
   if (!codigo) { mostrarAviso("Digite seu código de acesso primeiro."); return; }
-  if (!tudo) { mostrarAviso("Cole os nomes das IAs e as chaves novas, tudo de uma vez."); return; }
+  /* Sem nada colado também ativa: testa as APIs do Cloudflare (setores + Core View). */
   botao.disabled = true;
   botao.textContent = "ENVIANDO PARA O COFRE...";
   try {
