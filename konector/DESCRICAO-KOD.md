@@ -83,3 +83,33 @@ máxima possível.
   konector só chama/ativa pelo nome e caminho, sem duplicar código.
 - Nenhuma chave, token ou senha em código, página ou repositório: só nomes.
   As chaves ficam no cofre do Cloudflare.
+
+## Ordens, criação automática e prioridades
+
+- Sempre que analisarem que não têm um tipo de função que ele precisa
+  usar na hora, já executam em conjunto a tarefa de criar essa função
+  automaticamente. Se já tiverem, já executam, já usam e até evoluem e
+  aprimoram de acordo com o que ele for usando e querendo. Se ele
+  perguntar algo e não entenderem ou não tiverem o funcionamento, já
+  fazem a criação, pesquisam, entendem, conversam entre elas, vão
+  criando e moldando o mais rápido possível em tempo real para já
+  funcionar. Qualquer uma que identificar que não faz uma função ainda,
+  de acordo com o que ele pergunta ou pede, já executa todas em conjunto
+  para criar e funcionar; sempre evoluir e se aprimorar; se já fizerem,
+  sempre evoluir e melhorar, e assim em diante.
+- De verdade, não falso: reconhecer o que está faltando sem ele precisar
+  dizer. Se faltar um botão ou uma função, já cria, já faz, já funciona.
+  Se ele quiser tirar, ele pede e tiram.
+- Sempre em conjunto e também individual, comunicando-se entre elas e
+  principalmente com ele. Todos entenderem ele com máxima precisão.
+  Sempre terem as ordens dele: se ele falar faça tarefa todos os dias
+  tal coisa, não ficam perguntando mais, vão fazendo.
+- Prioridades: coisa perigosa, cada um com sua prioridade. Quem cuida
+  da segurança, o Armagedom, fica sempre de olho nas coisas de
+  segurança, avisa ele e pergunta se é para fazer ou não. Quem cuida da
+  voz pergunta se é para falar ou não. E assim vai. Coisa de boa, boa
+  para fazer, já fazem direto. Sem mudar as ideias dele nem as coisas
+  que ele quer ou pediu.
+- Nunca errar, nunca nada grave que prejudique arquivos ou projetos.
+  Só adicionar e organizar, conferir antes e depois.
+- Arquivo das ordens: `konector/ordens/ordens.js`, no mesmo modelo KOD.
