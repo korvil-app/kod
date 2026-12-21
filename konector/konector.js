@@ -101,7 +101,39 @@
     return "nome";
   }
 
-  var api = { FUNCOES: FUNCOES, interpretar: interpretar, gerar: gerar, reconhecerTipo: reconhecerTipo };
+  // Ativação permanente: o konector já fica ativado automático para sempre,
+  // não precisa reativar. Cada função/arquivo fica no seu próprio
+  // repositório; o konector só chama/ativa a função de conexão.
+  var ativacaoPermanente = true;
+  var eventos = [];       // todas acompanham todos os acontecimentos
+  var combinacoesGuardadas = []; // acumula, nunca substitui nem apaga
+
+  function registrarEvento(evento, todas) {
+    var r = { evento: evento, para_todas: (todas || []).slice() };
+    eventos.push(r);
+    return r;
+  }
+
+  // Uma com outra vira uma combinação; com mais outra, outra combinação.
+  function combinar(nomes, funcao, todas) {
+    var conjunto = (nomes || []).slice();
+    var c = { ias: conjunto, funcao: funcao, ativacaoPermanente: true,
+              linhaKod: gerar(conjunto[0], conjunto.slice(1), [funcao]) };
+    var chave = conjunto.slice().sort().join("+") + "|" + funcao;
+    if (!combinacoesGuardadas.some(function (x) {
+          return x.ias.slice().sort().join("+") + "|" + x.funcao === chave; })) {
+      combinacoesGuardadas.push(c);
+    }
+    registrarEvento("combinação gerada: " + c.linhaKod, todas || conjunto);
+    return c;
+  }
+
+  var api = { FUNCOES: FUNCOES, interpretar: interpretar, gerar: gerar,
+              reconhecerTipo: reconhecerTipo,
+              ativacaoPermanente: ativacaoPermanente,
+              registrarEvento: registrarEvento, combinar: combinar,
+              eventos: function () { return eventos.slice(); },
+              combinacoes: function () { return combinacoesGuardadas.slice(); } };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   global.Konector = api;
 })(typeof window !== "undefined" ? window : globalThis);

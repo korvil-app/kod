@@ -6,6 +6,8 @@ O konector fica direto na raiz do repositório **kod**: `kod/konector/`. Não te
 
 UNIVERSAL: este arquivo serve para TODAS automaticamente — qualquer IA, qualquer API, qualquer repositório, qualquer arquivo e qualquer função, com reconhecimento automático de IA, API, repositório, arquivo e função. Não é feito para uma função, uma coisa ou uma API só. Nenhuma chave, token ou senha aqui: só nomes. As chaves ficam no cofre do Cloudflare.
 
+TODAS acompanham todos os acontecimentos e todas podem usar a função de cada uma. Se uma usar uma função com outra, vira uma combinação; com outra e mais outra, vira outra combinação — sem excluir as outras, só adicionando mais combinações diferentes: combinações acumulam, nunca substituem nem apagam. Cada função e cada arquivo fica dentro do seu próprio repositório; o konector só chama/ativa essa função de conexão, já automático para sempre: ativação permanente, não precisa reativar.
+
 ## Sintaxe
 
 ```

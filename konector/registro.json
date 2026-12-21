@@ -286,5 +286,259 @@
       }
     ]
   },
-  "regra_universal": "UNIVERSAL: este arquivo serve para TODAS automaticamente — qualquer IA, qualquer API, qualquer repositório, qualquer arquivo e qualquer função, com reconhecimento automático de IA, API, repositório, arquivo e função. Não é feito para uma função, uma coisa ou uma API só. Nenhuma chave, token ou senha aqui: só nomes. As chaves ficam no cofre do Cloudflare."
+  "regra_universal": "UNIVERSAL: este arquivo serve para TODAS automaticamente — qualquer IA, qualquer API, qualquer repositório, qualquer arquivo e qualquer função, com reconhecimento automático de IA, API, repositório, arquivo e função. Não é feito para uma função, uma coisa ou uma API só. Nenhuma chave, token ou senha aqui: só nomes. As chaves ficam no cofre do Cloudflare.",
+  "regras": {
+    "todas_acompanham": "todas acompanham todos os acontecimentos; todo evento é registrado para todas",
+    "todas_usam_funcao_de_cada_uma": true,
+    "combinacoes_acumulam": "combinação gerada por conjunto de IAs+função entra na lista sem apagar nem substituir as anteriores",
+    "funcao_no_proprio_repositorio": "cada função e cada arquivo fica dentro do seu próprio repositório; o konector só chama/ativa a função de conexão, sem duplicar",
+    "ativacao_permanente": "ativação automática para sempre; não precisa reativar",
+    "texto": "TODAS acompanham todos os acontecimentos e todas podem usar a função de cada uma. Se uma usar uma função com outra, vira uma combinação; com outra e mais outra, vira outra combinação — sem excluir as outras, só adicionando mais combinações diferentes: combinações acumulam, nunca substituem nem apagam. Cada função e cada arquivo fica dentro do seu próprio repositório; o konector só chama/ativa essa função de conexão, já automático para sempre: ativação permanente, não precisa reativar."
+  },
+  "ativacao": {
+    "permanente": true,
+    "automatica_para_sempre": true,
+    "precisa_reativar": false,
+    "linha": "KORVIL K-konector Gênesis S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL SISTEMA K K-TP K-AFORTUNADO K-ALMA"
+  },
+  "combinacoes": [
+    {
+      "ias": [
+        "Gênesis",
+        "S.O.K.",
+        "Estrutuário",
+        "ALFA",
+        "Kor",
+        "K-B.D",
+        "K-LONE",
+        "K-ONVERSA",
+        "KOD",
+        "Armagedom",
+        "Forja",
+        "K-OMFOME",
+        "Kai",
+        "K-EDITOR",
+        "Escrituário",
+        "Apocalipse",
+        "Ômega",
+        "K.L",
+        "K-UANTUS",
+        "KORVIL",
+        "SISTEMA K",
+        "K-TP",
+        "K-AFORTUNADO",
+        "K-ALMA"
+      ],
+      "funcao": "ponte",
+      "linhaKod": "KORVIL K-konector Gênesis S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL SISTEMA K K-TP K-AFORTUNADO K-ALMA [ponte]"
+    },
+    {
+      "ias": [
+        "Gênesis",
+        "S.O.K.",
+        "Estrutuário",
+        "ALFA",
+        "Kor",
+        "K-B.D",
+        "K-LONE",
+        "K-ONVERSA",
+        "KOD",
+        "Armagedom",
+        "Forja",
+        "K-OMFOME",
+        "Kai",
+        "K-EDITOR",
+        "Escrituário",
+        "Apocalipse",
+        "Ômega",
+        "K.L",
+        "K-UANTUS",
+        "KORVIL",
+        "SISTEMA K",
+        "K-TP",
+        "K-AFORTUNADO",
+        "K-ALMA"
+      ],
+      "funcao": "ancora",
+      "linhaKod": "KORVIL K-konector Gênesis S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL SISTEMA K K-TP K-AFORTUNADO K-ALMA [ancora]"
+    },
+    {
+      "ias": [
+        "Gênesis",
+        "S.O.K.",
+        "Estrutuário",
+        "ALFA",
+        "Kor",
+        "K-B.D",
+        "K-LONE",
+        "K-ONVERSA",
+        "KOD",
+        "Armagedom",
+        "Forja",
+        "K-OMFOME",
+        "Kai",
+        "K-EDITOR",
+        "Escrituário",
+        "Apocalipse",
+        "Ômega",
+        "K.L",
+        "K-UANTUS",
+        "KORVIL",
+        "SISTEMA K",
+        "K-TP",
+        "K-AFORTUNADO",
+        "K-ALMA"
+      ],
+      "funcao": "conexao",
+      "linhaKod": "KORVIL K-konector Gênesis S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL SISTEMA K K-TP K-AFORTUNADO K-ALMA [conexao]"
+    },
+    {
+      "ias": [
+        "Gênesis",
+        "S.O.K.",
+        "Estrutuário",
+        "ALFA",
+        "Kor",
+        "K-B.D",
+        "K-LONE",
+        "K-ONVERSA",
+        "KOD",
+        "Armagedom",
+        "Forja",
+        "K-OMFOME",
+        "Kai",
+        "K-EDITOR",
+        "Escrituário",
+        "Apocalipse",
+        "Ômega",
+        "K.L",
+        "K-UANTUS",
+        "KORVIL",
+        "SISTEMA K",
+        "K-TP",
+        "K-AFORTUNADO",
+        "K-ALMA"
+      ],
+      "funcao": "combinacoes",
+      "linhaKod": "KORVIL K-konector Gênesis S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL SISTEMA K K-TP K-AFORTUNADO K-ALMA [combinacoes]"
+    },
+    {
+      "ias": [
+        "Gênesis",
+        "S.O.K.",
+        "Estrutuário",
+        "ALFA",
+        "Kor",
+        "K-B.D",
+        "K-LONE",
+        "K-ONVERSA",
+        "KOD",
+        "Armagedom",
+        "Forja",
+        "K-OMFOME",
+        "Kai",
+        "K-EDITOR",
+        "Escrituário",
+        "Apocalipse",
+        "Ômega",
+        "K.L",
+        "K-UANTUS",
+        "KORVIL",
+        "SISTEMA K",
+        "K-TP",
+        "K-AFORTUNADO",
+        "K-ALMA"
+      ],
+      "funcao": "biblioteca",
+      "linhaKod": "KORVIL K-konector Gênesis S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL SISTEMA K K-TP K-AFORTUNADO K-ALMA [biblioteca]"
+    },
+    {
+      "ias": [
+        "Gênesis",
+        "S.O.K.",
+        "Estrutuário",
+        "ALFA",
+        "Kor",
+        "K-B.D",
+        "K-LONE",
+        "K-ONVERSA",
+        "KOD",
+        "Armagedom",
+        "Forja",
+        "K-OMFOME",
+        "Kai",
+        "K-EDITOR",
+        "Escrituário",
+        "Apocalipse",
+        "Ômega",
+        "K.L",
+        "K-UANTUS",
+        "KORVIL",
+        "SISTEMA K",
+        "K-TP",
+        "K-AFORTUNADO",
+        "K-ALMA"
+      ],
+      "funcao": "api-ia",
+      "linhaKod": "KORVIL K-konector Gênesis S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL SISTEMA K K-TP K-AFORTUNADO K-ALMA [api-ia]"
+    },
+    {
+      "ias": [
+        "Gênesis",
+        "Kai"
+      ],
+      "funcao": "ponte",
+      "linhaKod": "Gênesis K-konector Kai [ponte]"
+    },
+    {
+      "ias": [
+        "Gênesis",
+        "Kai",
+        "K-B.D"
+      ],
+      "funcao": "ponte",
+      "linhaKod": "Gênesis K-konector Kai K-B.D [ponte]"
+    },
+    {
+      "ias": [
+        "Gênesis",
+        "Kai",
+        "K-B.D",
+        "Kor"
+      ],
+      "funcao": "conexao",
+      "linhaKod": "Gênesis K-konector Kai K-B.D Kor [conexao]"
+    }
+  ],
+  "eventos": [
+    {
+      "evento": "konector ativado permanente: todas interligadas, todas acompanham",
+      "para_todas": [
+        "Gênesis",
+        "S.O.K.",
+        "Estrutuário",
+        "ALFA",
+        "Kor",
+        "K-B.D",
+        "K-LONE",
+        "K-ONVERSA",
+        "KOD",
+        "Armagedom",
+        "Forja",
+        "K-OMFOME",
+        "Kai",
+        "K-EDITOR",
+        "Escrituário",
+        "Apocalipse",
+        "Ômega",
+        "K.L",
+        "K-UANTUS",
+        "KORVIL",
+        "SISTEMA K",
+        "K-TP",
+        "K-AFORTUNADO",
+        "K-ALMA"
+      ]
+    }
+  ]
 }
