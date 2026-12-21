@@ -37,9 +37,28 @@
 //   se precisar, e a UNIÃO de todas as APIs funcionando em conjunto como
 //   reserva uma da outra. Nenhuma chave externa dos setores/korvil-app:
 //   é a API do próprio Cloudflare, criada/ativada dentro dele.
-// - POST /github: lê e escreve nos repositórios korvil-app usando o GitHub
-//   App sok (App ID + chave privada .pem entram só pela tela segura e
-//   ficam cifrados no cofre). Só adicionar e organizar, nunca apagar.
+// - POST /github: lê e escreve nos repositórios korvil-app usando UM
+//   GitHub App só, o mestre genesis (alma/fonte, armazenamento local),
+//   criado/instalado uma única vez pelo dono em todos os repos. App ID +
+//   chave privada .pem entram só pela tela segura e ficam cifrados no
+//   cofre. Da mesma chave, o Worker gera token de instalação LIMITADO a
+//   um repositório por vez, etiquetado com o nome exato do repo
+//   (genesis, sok, alfa, kor...), para diferenciar e dar mais segurança:
+//   se um token vazar, perde só aquele repo, nunca todos. Só adicionar
+//   e organizar, nunca apagar.
+// - POST /cadeia: prompt em cadeia automático do Corpo Universal, na
+//   linguagem kod + konector como única chamada/ativação, sem criar
+//   vários arquivos por IA: genesis gera o prompt do sok; sok (cria,
+//   monta e administra o corpo, sistematiza tudo, todos os repos que
+//   existem e automaticamente os novos) gera o do alfa (cabeça, cérebro,
+//   memória, mentalidade, dono único, master prompts); depois
+//   estrutuário e os demais membros na ordem do corpo, setores por
+//   último. IA/repo/função nova é reconhecida sozinha (registro de
+//   arquivos + listagem do GitHub App genesis) e entra na cadeia sem
+//   ele criar manualmente. Com o App configurado, grava UM arquivo
+//   prompt-cadeia.md por repositório dono, com token limitado daquele
+//   repo. Sem App, devolve a cadeia pronta e diz o que falta, sem
+//   fingir que gravou.
 // - POST /comando: entende o comando kod, por exemplo
 //   "K- genesis konector kai kbd kor K-" (nomes exatos dos repositórios).
 // - POST /nomes: confere um nome de repositório/arquivo contra o registro
@@ -93,6 +112,19 @@ const REPO_DA_IA = {
   "sistemak": "sistemak", "ktp": "ktp", "kafortunado": "kafortunado",
   "kalma": "kalma",
 };
+
+// Ordem final da cadeia do Corpo Universal (KORVIL, 2026-12-21):
+// genesis (mestre) -> sok (corpo) -> alfa (cabeça) -> estrutuário e
+// demais membros -> korvil completo -> kl/kuantus -> setores.
+const ORDEM_CADEIA = ["genesis", "sok", "alfa", "estrutuario", "kor",
+  "kbd", "klone", "konversa", "kod", "armageddon", "forja", "komfome",
+  "kai", "keditor", "escrituario", "apocalipse", "omega", "korvil",
+  "kl", "kuantus", "sistemak", "ktp", "kafortunado", "kalma"];
+// Repo dono onde o prompt de cada um mora (original só no repo dono;
+// estrutuário/escrutuário vivem no alfa, korvil completo no korvil-app).
+const REPO_CADEIA = Object.assign({}, REPO_DA_IA,
+  { estrutuario: "alfa", escrituario: "alfa", korvil: "korvil-app" });
+const APP_MESTRE = "genesis"; // um GitHub App só, nome exato do repo mestre
 
 // Nomes exatos de todos os repositórios (contas korvil-app e sistemak,
 // conferidos letra por letra no GitHub em 2026-12-21).
@@ -634,7 +666,7 @@ async function guardar(env, pedido) {
     // Cloudflare, testadas abaixo (itensCloudflare), sem colar nada.
     if (nomeIA && (SETORES.includes(nomeIA) || nomeIA === "korvil")) continue;
     const ehGithub = /github/i.test(item.nome) || provedorDaChave(item.valor) === "github-app";
-    const nome = ehGithub ? "GitHub App sok" : (nomeIA || item.nome || "sem nome");
+    const nome = ehGithub ? "GitHub App genesis" : (nomeIA || item.nome || "sem nome");
     const provedor = provedorDaChave(item.valor);
     const teste = await testarChave(env, provedor, item.valor,
       { appId: appIdItem ? appIdItem.valor : conteudo.__github_app_id });
@@ -652,7 +684,7 @@ async function guardar(env, pedido) {
   }
   if (appIdItem && !lidos.some((i) => provedorDaChave(i.valor) === "github-app")) {
     conteudo.__github_app_id = appIdItem.valor;
-    itens.push({ nome: "GitHub App sok", provedor: "github-app", ok: false,
+    itens.push({ nome: "GitHub App genesis", provedor: "github-app", ok: false,
       estado: "vermelho", motivo: "App ID guardado; falta a chave privada .pem para testar" });
   }
 
@@ -689,8 +721,8 @@ async function estado(env, codigo) {
       estado: "vermelho", papel: IAS[nome].papel, repo: REPO_DA_IA[nome] || nomeMenu,
       motivo: "ainda não ativada no cofre; na união, outra API responde por ela" };
   });
-  const githubApp = guardados.find((i) => i.nome === "GitHub App sok");
-  if (githubApp) itens.push({ ...githubApp, papel: "executar e editar nos repositórios pelo konector" });
+  const githubApp = guardados.find((i) => i.nome === "GitHub App genesis" || i.nome === "GitHub App sok");
+  if (githubApp) itens.push({ ...githubApp, nome: "GitHub App genesis", papel: "app mestre genesis: executar e editar nos repositórios pelo konector, token limitado por repo" });
   return json({ itens });
 }
 
@@ -869,7 +901,7 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
   return json({ erro: "nenhuma API respondeu; confira o estado no cofre", ia: nomeIA, tentativas }, 502);
 }
 
-// ---------- GitHub App sok: JWT RS256 + token de instalação ----------
+// ---------- GitHub App genesis (um só, mestre): JWT RS256 + token de instalação ----------
 function cabecalhosGithub(token) {
   return { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
     "User-Agent": "KORVIL-konector", "Content-Type": "application/json" };
@@ -913,34 +945,89 @@ async function jwtGithubApp(appId, pem) {
   return cabecalho + "." + carga + "." + b64url(assinatura);
 }
 
-async function tokenGithub(env, cofre) {
-  if (cofre.__github_app_id && cofre.__github_private_key) {
-    const jwt = await jwtGithubApp(cofre.__github_app_id, cofre.__github_private_key);
-    const r = await fetch("https://api.github.com/app/installations",
-      { headers: cabecalhosGithub(jwt) });
-    if (!r.ok) throw new Error("instalações do GitHub App: " + r.status);
-    const instalacoes = await r.json();
-    const inst = instalacoes.find((i) => i.account && i.account.login === "korvil-app") || instalacoes[0];
-    if (!inst) throw new Error("GitHub App sok ainda não instalado nos repositórios");
-    const r2 = await fetch("https://api.github.com/app/installations/" + inst.id + "/access_tokens",
-      { method: "POST", headers: cabecalhosGithub(jwt) });
-    if (!r2.ok) throw new Error("token de instalação: " + r2.status);
-    return (await r2.json()).token;
+function appGenesisConfigurado(cofre) {
+  return !!(cofre && cofre.__github_app_id && cofre.__github_private_key);
+}
+
+async function instalacaoGenesis(cofre) {
+  const jwt = await jwtGithubApp(cofre.__github_app_id, cofre.__github_private_key);
+  const r = await fetch("https://api.github.com/app/installations",
+    { headers: cabecalhosGithub(jwt) });
+  if (!r.ok) throw new Error("instalações do GitHub App genesis: " + r.status);
+  const instalacoes = await r.json();
+  const inst = instalacoes.find((i) => i.account && i.account.login === "korvil-app") || instalacoes[0];
+  if (!inst) throw new Error("GitHub App genesis ainda não instalado nos repositórios");
+  return { jwt, inst };
+}
+
+// Token da MESMA chave do App genesis. Com limite {dono, repo}, o token
+// nasce limitado só àquele repositório (repository_ids + permissões
+// mínimas), etiquetado pelo nome exato do repo. Sem limite, token da
+// instalação inteira (só para listar/reconhecer repos).
+async function tokenGithub(env, cofre, limite) {
+  if (appGenesisConfigurado(cofre)) {
+    const { jwt, inst } = await instalacaoGenesis(cofre);
+    const pedir = async (corpo) => {
+      const r = await fetch("https://api.github.com/app/installations/" + inst.id + "/access_tokens",
+        { method: "POST", headers: cabecalhosGithub(jwt),
+          body: corpo ? JSON.stringify(corpo) : undefined });
+      if (!r.ok) throw new Error("token de instalação: " + r.status);
+      return (await r.json()).token;
+    };
+    if (!limite || !limite.repo) return pedir(null);
+    const dono = limite.dono || "korvil-app";
+    // id do repo (público: sem token; se não der, token da instalação)
+    let repoId = null;
+    const rp = await fetch("https://api.github.com/repos/" + dono + "/" + limite.repo,
+      { headers: { "Accept": "application/vnd.github+json", "User-Agent": "KORVIL-konector" } })
+      .catch(() => null);
+    if (rp && rp.ok) repoId = (await rp.json()).id;
+    if (!repoId) {
+      const amplo = await pedir(null);
+      const r2 = await fetch("https://api.github.com/repos/" + dono + "/" + limite.repo,
+        { headers: cabecalhosGithub(amplo) });
+      if (!r2.ok) throw new Error("repositório " + dono + "/" + limite.repo + ": " + r2.status);
+      repoId = (await r2.json()).id;
+    }
+    return pedir({ repository_ids: [repoId],
+      permissions: { contents: "write", metadata: "read" } });
   }
   if (env.GITHUB_TOKEN || env.CHAVE_K_SOK) return env.GITHUB_TOKEN || env.CHAVE_K_SOK;
-  throw new Error("GitHub App sok ainda não entrou pela tela segura");
+  throw new Error("GitHub App genesis ainda não entrou pela tela segura");
+}
+
+// Grava um arquivo só no repo dono, com token limitado àquele repo.
+// Só adicionar/organizar, nunca apagar.
+async function gravarArquivoGithub(env, cofre, dono, repo, caminho, conteudo, mensagem) {
+  const token = await tokenGithub(env, cofre, { dono, repo });
+  const cabecalhos = cabecalhosGithub(token);
+  const base = "https://api.github.com/repos/" + dono + "/" + repo + "/contents/" +
+    caminho.split("/").map(encodeURIComponent).join("/");
+  let sha = null;
+  const atual = await fetch(base, { headers: cabecalhos });
+  if (atual.ok) sha = (await atual.json()).sha || null;
+  const corpo = { message: mensagem || "KORVIL: adicionar/organizar " + caminho,
+    content: b64(enc.encode(conteudo)) };
+  if (sha) corpo.sha = sha;
+  const r = await fetch(base, { method: "PUT", headers: cabecalhos, body: JSON.stringify(corpo) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error("github " + r.status + (d.message ? ": " + d.message : ""));
+  return { dono, repo, caminho, etiqueta: repo, tokenLimitadoAoRepo: repo,
+    commit: d.commit && d.commit.sha, link: d.content && d.content.html_url };
 }
 
 async function executarGithub(env, codigo, pedido) {
   const conferencia = await conferirCodigo(env, codigo);
   if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
   const cofre = await abrirCofre(env, codigo).catch(() => ({}));
-  let token;
-  try { token = await tokenGithub(env, cofre); }
-  catch (e) { return json({ erro: e.message }, 501); }
-  const cabecalhos = cabecalhosGithub(token);
   const dono = pedido.dono || "korvil-app";
   const acao = pedido.acao || "escrever";
+  let token;
+  try {
+    token = await tokenGithub(env, cofre,
+      acao === "listar-repos" ? null : { dono, repo: pedido.repo });
+  } catch (e) { return json({ erro: e.message }, 501); }
+  const cabecalhos = cabecalhosGithub(token);
 
   if (acao === "listar-repos") {
     const r = await fetch("https://api.github.com/installation/repositories?per_page=100",
@@ -981,6 +1068,135 @@ async function executarGithub(env, codigo, pedido) {
   if (!r.ok) return json({ erro: "github " + r.status, detalhe: d.message || "" }, 502);
   return json({ feito: true, dono, repo, caminho,
     commit: d.commit && d.commit.sha, link: d.content && d.content.html_url });
+}
+
+
+// ---------- cadeia do Corpo Universal: genesis -> sok -> alfa -> corpo ----------
+// Um GitHub App só (genesis, mestre), mesma chave para todos, etiqueta =
+// nome exato de cada repositório. O prompt de cada um gera o do próximo;
+// kod + konector é a única chamada/ativação (K- nome konector nome K-),
+// sem criar vários arquivos por IA: um prompt-cadeia.md por repo dono.
+function promptDaCadeia(nome, anterior, proximo, novos) {
+  const papel = (IAS[nome] && IAS[nome].papel) || "IA nova reconhecida automaticamente pelo konector";
+  const repo = REPO_CADEIA[nome] || nome;
+  return [
+    "# prompt-cadeia — " + nome,
+    "",
+    "K- " + nome + " konector " + (proximo || "korvil") + " K-",
+    "",
+    "Você é " + nome + " (" + papel + ") no Corpo Universal do KORVIL.",
+    "Nome exato no código/comando: " + nome + " (repositório dono: " + repo + "), sem acento, sem maiúscula diferente.",
+    anterior
+      ? "Você recebe a cadeia de " + anterior + " e gera o prompt de " + (proximo || "korvil") + ", mantendo todas as IAs interligadas pelo konector, todas ao mesmo tempo, cada uma na sua função, sem bagunça e sem misturar."
+      : "Você é o mestre genesis: alma, fonte e armazenamento local. Você cria o prompt e gera a cadeia inteira, um prompt gerando o próximo, sem o criador criar nada individualmente.",
+    nome === "sok"
+      ? "Sua função: criar, montar e administrar o corpo, sistematizar tudo — todos os repositórios que já existem e automaticamente todos os novos que forem adicionados — e gerar o prompt do alfa."
+      : "",
+    nome === "alfa"
+      ? "Sua função: cabeça, dono único de cérebro, memória, mentalidade e master prompts. Nenhuma outra IA separa cabeça/memória; todas consultam e aprendem com você pelo konector."
+      : "",
+    "Um GitHub App só para todos: o mestre genesis, mesma chave guardada só no cofre; seu token nasce limitado ao repositório " + repo + ", etiquetado " + nome + ". Nunca peça nem registre chave, token ou .pem em chat, arquivo ou repositório.",
+    "Chamada/ativação única: linguagem kod + konector — K- " + nome + " konector " + (proximo || "korvil") + " K-. Não crie vários arquivos por IA; o original mora só no repositório dono e os outros só chamam pelo konector.",
+    "Reconhecimento automático: IA, repositório ou função nova entra sozinha na cadeia e nas interligações, sem criação manual.",
+    novos && novos.length
+      ? "Reconhecidos automaticamente agora: " + novos.map((n) => n.nome).join(", ") + "."
+      : "",
+    "Regras que nunca quebram: só adicionar e organizar, nunca apagar; nunca mexer em index original; nomes exatos letra por letra; offline interno primeiro sem gastar token, online pelas APIs em união como reserva uma da outra; verde só com teste real; responda direto em pt-BR chamando o criador de chefe/criador.",
+  ].filter(Boolean).join("\n") + "\n";
+}
+
+// Reconhece IA/repo novo sozinho: registro de arquivos + listagem da
+// instalação do App genesis (quando configurado). Novo = fora da lista
+// exata conhecida e fora das IAs do corpo; entra no fim da cadeia.
+async function reconhecerNovos(env, cofre) {
+  const conhecidos = new Set(REPOS_EXATOS);
+  const achados = new Map();
+  const registro = await carregarRegistro(env).catch(() => null);
+  if (registro && registro.repositorios) {
+    for (const completo of Object.keys(registro.repositorios)) {
+      if (!conhecidos.has(completo)) achados.set(completo, "registro de arquivos");
+    }
+  }
+  if (appGenesisConfigurado(cofre)) {
+    try {
+      const token = await tokenGithub(env, cofre, null);
+      const r = await fetch("https://api.github.com/installation/repositories?per_page=100",
+        { headers: cabecalhosGithub(token) });
+      if (r.ok) {
+        const d = await r.json();
+        for (const repo of d.repositories || []) {
+          if (repo.full_name && !conhecidos.has(repo.full_name)) {
+            achados.set(repo.full_name, "github app genesis");
+          }
+        }
+      }
+    } catch (e) { /* sem listagem agora: segue com o registro */ }
+  }
+  return [...achados.entries()].map(([completo, fonte]) => {
+    const [dono, nome] = completo.split("/");
+    return { nome, dono, repo: nome, completo, fonte,
+      papel: "IA/repositório novo reconhecido automaticamente pelo konector" };
+  }).filter((n) => n.nome && !IAS[n.nome]);
+}
+
+async function cadeia(env, codigo, pedido) {
+  const conferencia = await conferirCodigo(env, codigo);
+  if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
+  const cofre = await abrirCofre(env, codigo).catch(() => ({}));
+  const novos = await reconhecerNovos(env, cofre);
+  const ordem = ORDEM_CADEIA.concat(novos.map((n) => n.nome));
+  const itens = ordem.map((nome, i) => {
+    const anterior = i > 0 ? ordem[i - 1] : null;
+    const proximo = i + 1 < ordem.length ? ordem[i + 1] : null;
+    const novo = novos.find((n) => n.nome === nome);
+    return { ordem: i + 1, nome, etiqueta: nome,
+      repo: novo ? novo.repo : (REPO_CADEIA[nome] || nome),
+      dono: novo ? novo.dono : "korvil-app",
+      papel: (IAS[nome] && IAS[nome].papel) || (novo && novo.papel),
+      de: anterior, para: proximo,
+      comando: "K- " + nome + " konector " + (proximo || "korvil") + " K-",
+      prompt: promptDaCadeia(nome, anterior, proximo, novos) };
+  });
+  const configurado = appGenesisConfigurado(cofre);
+  const querGravar = !pedido || pedido.gravar !== false;
+  const saida = { feito: true, appMestre: APP_MESTRE, ordem,
+    reconhecidosAutomaticamente: novos, itens,
+    gravado: false, gravacoes: [] };
+  if (!configurado) {
+    saida.falta = "criar o GitHub App genesis uma única vez, instalar em todos os " +
+      "repositórios e colar App ID + chave .pem só na tela do cofre " +
+      "(github-app-genesis-id = ... e github-app-genesis = -----BEGIN ... -----); " +
+      "a cadeia acima já está pronta, mas nada foi gravado nos repositórios";
+    return json(saida);
+  }
+  if (!querGravar) {
+    saida.falta = "gravar desligado no pedido (gravar:false); cadeia pronta, nada gravado";
+    return json(saida);
+  }
+  // Um arquivo por repositório dono, token limitado àquele repo.
+  const porRepo = new Map();
+  for (const item of itens) {
+    const chave = item.dono + "/" + item.repo;
+    if (!porRepo.has(chave)) porRepo.set(chave, []);
+    porRepo.get(chave).push(item);
+  }
+  for (const [chave, doRepo] of porRepo) {
+    const [dono, repo] = chave.split("/");
+    const conteudo = doRepo.map((i) => i.prompt).join("\n---\n\n");
+    try {
+      saida.gravacoes.push(await gravarArquivoGithub(env, cofre, dono, repo,
+        "prompt-cadeia.md", conteudo,
+        "KORVIL: prompt em cadeia genesis konector " + repo));
+    } catch (e) {
+      saida.gravacoes.push({ dono, repo, etiqueta: repo, erro: e.message });
+    }
+  }
+  saida.gravado = saida.gravacoes.every((g) => !g.erro);
+  if (!saida.gravado) {
+    saida.falta = "alguns repositórios não gravaram (motivo em gravacoes); " +
+      "confira se o App genesis está instalado neles";
+  }
+  return json(saida);
 }
 
 // ---------- comando kod: K- genesis konector kai kbd kor K- ----------
@@ -1117,7 +1333,8 @@ async function tratar(request, env) {
           "POST /prompt {codigo, prompt, salvar?{repo,caminho}}",
           "POST /nomes {codigo, nome} ou {codigo, repo, caminho}",
           "POST /github {codigo, acao, repo, caminho, conteudo}",
-          "POST /memoria {codigo, acao: ler|guardar|aprender, ia, texto} (cérebro do alfa)"],
+          "POST /memoria {codigo, acao: ler|guardar|aprender, ia, texto} (cérebro do alfa)",
+          "POST /cadeia {codigo, gravar?} (prompt em cadeia genesis -> sok -> alfa -> corpo, app mestre genesis)"],
       });
     }
 
@@ -1132,6 +1349,7 @@ async function tratar(request, env) {
     if (url.pathname === "/estado") return estado(env, codigo);
     if (url.pathname === "/memoria") return memoriaAlfa(env, codigo, pedido);
     if (url.pathname === "/github") return executarGithub(env, codigo, pedido);
+    if (url.pathname === "/cadeia") return cadeia(env, codigo, pedido);
     if (url.pathname === "/comando") {
       const comando = lerComandoK(pedido.comando || pedido.texto || "");
       if (!comando || !comando.repos.length) return json({ erro: "comando kod não reconhecido" }, 400);
@@ -1142,6 +1360,9 @@ async function tratar(request, env) {
       }
       const texto = String(pedido.texto || comando.descricao || "").trim() ||
         "Execute a conexão pedida no comando.";
+      if (/cadeia/i.test(texto) || /cadeia/i.test(String(pedido.comando || ""))) {
+        return cadeia(env, codigo, pedido);
+      }
       return conversar(env, codigo, comando.ias[0], texto,
         "Comando kod ligando os repositórios: " + comando.repos.join(", ") + ".");
     }

@@ -89,7 +89,8 @@
     "<button type=\"button\" id=\"km-criar\">Criar</button>" +
     "<button type=\"button\" id=\"km-executar\">Executar</button>" +
     "<button type=\"button\" id=\"km-ativar\">Ativar</button>" +
-    "<button type=\"button\" id=\"km-cerebro\">Cérebro ALFA</button></div>" +
+    "<button type=\"button\" id=\"km-cerebro\">Cérebro ALFA</button>" +
+    "<button type=\"button\" id=\"km-cadeia\">Cadeia genesis</button></div>" +
     "<label for=\"km-chaves\">Ativar chaves novas, tudo de uma vez (nome exato = chave, uma por linha)</label>" +
     "<textarea id=\"km-chaves\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"kai = chave-nova-do-kai\"></textarea>" +
     "<div id=\"km-saida\">Abra, digite seu código e toque em Ver verde/vermelho.</div>" +
@@ -423,6 +424,25 @@
       var vermelhas = (d.itens || []).filter(function (i) { return !(i.ok === true || i.estado === "verde"); });
       if (!vermelhas.length) $("km-chaves").value = "";
     } catch (e) { mostrar("Não consegui ativar: " + e.message); }
+  });
+
+  $("km-cadeia").addEventListener("click", async function () {
+    if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
+    if (!navigator.onLine) {
+      var totalK2 = enfileirar({ rota: "/cadeia", corpo: {}, descricao: "cadeia genesis konector corpo" });
+      mostrar("Offline: cadeia guardada na fila (" + totalK2 + "), gero e gravo sozinho quando voltar online.");
+      return;
+    }
+    mostrar("Gerando a cadeia: genesis gera sok, sok gera alfa, alfa e o corpo inteiro pelo konector...");
+    try {
+      var d = await chamar("/cadeia", { codigo: codigo() });
+      var linhas = (d.itens || []).map(function (i) { return i.ordem + ". " + i.comando; });
+      mostrar((d.gravado
+        ? "Cadeia gravada: um prompt-cadeia.md em cada repositório dono, token limitado por repo."
+        : "Cadeia pronta. Ainda não gravou: " + (d.falta || "confira o App genesis no cofre.")) +
+        "\n\n" + linhas.join("\n"));
+      falar(d.gravado ? "Cadeia gravada em todos os repositórios." : "Cadeia pronta, falta o App genesis no cofre para gravar.");
+    } catch (e) { mostrar("Não consegui gerar a cadeia: " + e.message); }
   });
 
   $("km-cerebro").addEventListener("click", async function () {
