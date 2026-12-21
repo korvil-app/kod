@@ -1,0 +1,13 @@
+# wrangler.toml — exemplo, só se for publicar pelo computador com o Wrangler.
+# Pelo site do Cloudflare não precisa deste arquivo: é colar o worker.js,
+# adicionar os secrets e publicar (ver LEIA-ME.md).
+# Nenhuma chave aqui: as chaves ficam como secrets no Cloudflare.
+
+name = "korvil-konector"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Secrets (adicionar pelo site ou por: npx wrangler secret put NOME)
+# Gemini/AI Studio: KLONE, KONVERSA, OMEGA, FORJA, ALFA, KOR, KBD, KAI, SOK
+# OpenRouter: GENESIS, ARMAGEDOM, APOCALIPSE
+# GitHub (executar nos repositórios): GITHUB_TOKEN
