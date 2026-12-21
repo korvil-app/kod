@@ -13,7 +13,7 @@ compatibility_date = "2025-01-01"
 # e colar o id que ele devolver no lugar do texto abaixo.
 [[kv_namespaces]]
 binding = "VAULT"
-id = "COLE_O_ID_DO_KV"
+id = "3e2703a3bdf84295ab6b25b48989548b"
 
 # API do próprio Cloudflare (Workers AI): setores e rota /prompt,
 # sem chave externa.
