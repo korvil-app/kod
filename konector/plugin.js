@@ -10,9 +10,11 @@
 //   <script src="https://korvil-app.github.io/kod/konector/plugin.js"></script>
 //
 // A partir daí, em qualquer caixa de digitar/chat da página:
-//   K-                    -> aparece o ícone do KORVIL azul: modo KOD ativado
+//   K-                    -> no lugar do K- aparece o ícone do corvo do Kai
+//                            brilhando, piscando, mágico: modo KOD ativado
 //   K- Gênesis konector Kai K-B.D K-
-//                         -> conexão ativada em azul na própria caixa/página
+//                         -> fica azul é só o konector (konector azul =
+//                            conectado), não tudo
 // Abre com K- e fecha com K- de novo, a mesma linguagem KOD no começo e no
 // final, como uma chave, ícone nos dois lados. Assim que colocar o K
 // maiúsculo e o traço final, ativa na hora, com contagem ao vivo na frente
@@ -24,7 +26,7 @@
 // Regra: para ativar a linguagem KOD, sempre K maiúsculo + traço: K-.
 // Ao digitar K-, mostra o ícone do KORVIL. Tudo que escrever/digitar depois
 // do K- se transforma em prompt de comando KOD: a transformação aparece ao
-// vivo, nomes reconhecidos em azul, linha pronta para copiar/executar no
+// vivo, azul só no konector, linha pronta para copiar/executar no
 // konector. Sem K- maiúsculo, não ativa. Offline depois de abrir uma vez
 // (o plugin é um arquivo
 // só, com os nomes implantados), sem token.
@@ -65,15 +67,18 @@
   var CONHECIDOS = IAS.concat(SETORES, APIS, REPOS, FUNCOES)
     .sort(function (a, b) { return b.length - a.length; });
 
-  // Ícone do KORVIL: o mesmo icon.svg que já existe na raiz do repo kod
-  // (o K da marca), embutido para funcionar offline e em qualquer página.
-  var ICONE = '<svg viewBox="0 0 512 512" width="44" height="44" role="img" ' +
-    'aria-label="Ícone do KORVIL — KOD ativado">' +
-    '<rect width="512" height="512" rx="110" fill="#050010"/>' +
-    '<circle cx="256" cy="256" r="190" fill="none" stroke="#22d3ee" stroke-width="18"/>' +
-    '<text x="256" y="330" font-family="Arial" font-size="230" font-weight="900" ' +
-    'fill="#ffffff" text-anchor="middle">K</text>' +
-    '<path d="M330 90 L270 240 h55 L240 430 L390 210 h-60 L380 90 Z" fill="#7b2ff7"/></svg>';
+  // Ícone do corvo do Kai, o que ele já criou há muito tempo (arquivo
+  // 1000130317.png na raiz do repositório kai), no lugar do K-:
+  // brilhando, piscando, mágico. Azul é só o konector.
+  var ESTILO_CORVO = '<style>@keyframes corvoMagicoKod{' +
+    '0%,100%{filter:drop-shadow(0 0 6px #35b6ff) brightness(1);opacity:1}' +
+    '50%{filter:drop-shadow(0 0 18px #35b6ff) brightness(1.5);opacity:.75}}' +
+    '.corvo-kai-kod{animation:corvoMagicoKod 1s ease-in-out infinite;' +
+    'vertical-align:middle}</style>';
+  var ICONE = '<img class="corvo-kai-kod" src="https://korvil-app.github.io/kai/1000130317.png" ' +
+    'alt="Ícone do corvo do Kai — KOD ativado" width="44" height="44" ' +
+    'style="width:44px;height:44px;object-fit:cover;object-position:top;' +
+    'border-radius:50%">';
 
   var logicas = {}; // estrutura pronta: as lógicas completas entram depois
   var combinacoes = [];
@@ -95,7 +100,7 @@
     "background:#04102a;color:#eaf2ff;border:2px solid #1e90ff;" +
     "border-radius:14px;padding:10px 12px;font-family:system-ui,Arial,sans-serif;" +
     "box-shadow:0 0 18px rgba(53,182,255,.65);max-width:min(92vw,520px)";
-  caixa.innerHTML =
+  caixa.innerHTML = ESTILO_CORVO +
     '<div style="display:flex;gap:10px;align-items:center">' +
     '<span id="konector-plugin-icone" style="filter:drop-shadow(0 0 10px #35b6ff);line-height:0">' +
     ICONE + "</span>" +
@@ -104,7 +109,7 @@
     '<button type="button" id="konector-plugin-completar" ' +
     'style="background:#0b4f8a;color:#fff;border:1px solid #35b6ff;' +
     'border-radius:10px;padding:10px 14px;font-size:16px;cursor:pointer">' +
-    "K-<b>konector</b> — tocar para completar</button></div>" +
+    ICONE + ' <b style="color:#35b6ff">konector</b> — tocar para completar</button></div>' +
     '<div id="konector-plugin-linha" style="margin-top:8px;font-size:18px;' +
     'line-height:1.5;word-break:break-word"></div>' +
     '<div id="konector-plugin-fecho" style="display:none;margin-top:8px;' +
@@ -142,10 +147,10 @@
       var t = seg.toFixed(1).replace(".", ",");
       var fim = seg >= 1.2;
       fecho.innerHTML = '<span style="filter:drop-shadow(0 0 10px #35b6ff);line-height:0">' +
-        ICONE + '</span><b style="color:#35b6ff;font-size:17px' +
+        ICONE + '</span><b style="font-size:17px' +
         (fim ? ";animation:konectorPiscar .6s ease-in-out 6" : "") + '">' +
-        (fim ? "K- Concluído · feito em " + t + "s"
-             : "K- ativado · " + t + "s gerando/ativando") + "</b>";
+        (fim ? "Concluído · feito em " + t + "s"
+             : "ativado · " + t + "s gerando/ativando") + "</b>";
       if (fim && timerPlugin) { clearInterval(timerPlugin); timerPlugin = null; }
     }
     tick();
@@ -154,10 +159,10 @@
       '<div style="margin-top:8px;font-size:13px;line-height:1.5">' +
       "<b>Junção: todas as IAs internas + APIs externas juntas</b><br>" +
       IAS.concat(SETORES).map(function (n) {
-        return '<b style="color:#35b6ff">' + esc(n) + "</b>";
+        return '<b>' + esc(n) + "</b>";
       }).join(" · ") + "<br>" +
       APIS.map(function (n) {
-        return '<b style="color:#35b6ff">' + esc(n) + "</b>";
+        return '<b>' + esc(n) + "</b>";
       }).join(" · ") + "</div>";
   }
 
@@ -247,26 +252,26 @@
           (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
         carregarRegistro();
         var entendido = interpretarTexto(depoisK);
-        estadoEl.innerHTML = '<b style="color:#35b6ff">KOD ativado — ' +
+        estadoEl.innerHTML = '<b>KOD ativado — ' +
           "tudo depois do K- virou prompt de comando KOD</b>";
         sugestaoEl.style.display = "none";
-        linhaEl.innerHTML = '<b style="color:#35b6ff">K-</b> ' +
-          '<b style="color:#35b6ff">' + esc(nomes[0]) + "</b>" +
+        linhaEl.innerHTML = ICONE + ' ' +
+          '<b>' + esc(nomes[0]) + "</b>" +
           ' <b style="color:#35b6ff">konector</b> ' +
           nomes.slice(1).map(function (n) {
-            return '<b style="color:#35b6ff">' + esc(n) + "</b>";
+            return '<b>' + esc(n) + "</b>";
           }).join(" ") +
-          ' <b style="color:#35b6ff">K-</b>' +
+          ' ' + ICONE +
           '<div style="font-size:14px;color:#b9cdf5;margin-top:6px">' +
           "Prompt: " + esc(depoisK) + "</div>" +
           '<div style="font-size:13px;color:#b9cdf5;margin-top:6px">' +
           "Entendido: IAs/nomes " +
           (entendido.nomes.map(function (n) {
-            return '<b style="color:#35b6ff">' + esc(n) + "</b>";
+            return '<b>' + esc(n) + "</b>";
           }).join(" · ") || "—") +
           (entendido.arquivos.length
             ? "<br>Arquivos: " + entendido.arquivos.map(function (a) {
-                return '<b style="color:#35b6ff">' + esc(a.repositorio) +
+                return '<b>' + esc(a.repositorio) +
                   "/" + esc(a.arquivo) + "</b>";
               }).join(" · ")
             : "") +
@@ -281,11 +286,11 @@
           linhaKod: linhaAtualPlugin, prompt: depoisK };
       }
       if (nomes.length < 2 || conectores < 1) {
-        estadoEl.innerHTML = '<b style="color:#35b6ff">KOD ativado</b> — ' +
-          'agora <b style="color:#35b6ff">+ konector +</b> e o nome da outra IA';
+        estadoEl.innerHTML = '<b>KOD ativado</b> — ' +
+          'agora <b>+ konector +</b> e o nome da outra IA';
         sugestaoEl.style.display = nomes.length >= 1 ? "block" : "none";
         linhaEl.innerHTML = nomes.length
-          ? '<b style="color:#35b6ff">K-</b> <b style="color:#35b6ff">' +
+          ? ICONE + ' <b>' +
             esc(nomes[0]) + "</b>" : "";
         campo.style.outline = "2px solid #35b6ff";
         return null;
@@ -304,16 +309,16 @@
     var linha = "K- " + nomes[0] + " konector " +
       nomes.slice(1).join(" ") + " K-" +
       (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
-    estadoEl.innerHTML = '<b style="color:#35b6ff">KOD funcionando — ' +
+    estadoEl.innerHTML = '<b>KOD funcionando — ' +
       "conectado em azul, sem token</b>";
-    linhaEl.innerHTML = '<b style="color:#35b6ff">K-</b> ' +
-      '<b style="color:#35b6ff">' + esc(nomes[0]) + "</b>" +
+    linhaEl.innerHTML = ICONE + ' ' +
+      '<b>' + esc(nomes[0]) + "</b>" +
       ' <b style="color:#35b6ff">konector</b> ' +
       nomes.slice(1).map(function (n) {
-        return '<b style="color:#35b6ff">' + esc(n) + "</b>";
-      }).join(' <b style="color:#35b6ff">+</b> ') +
+        return '<b>' + esc(n) + "</b>";
+      }).join(' <b>+</b> ') +
       (funcoes.length
-        ? ' <b style="color:#35b6ff">[' + esc(funcoes.join("+")) + "]</b>"
+        ? ' <b>[' + esc(funcoes.join("+")) + "]</b>"
         : "");
     campo.style.outline = "3px solid #35b6ff";
     contagemPlugin(fechado);
