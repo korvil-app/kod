@@ -5,12 +5,15 @@
 //
 // A partir daí, em qualquer caixa de digitar/chat da página:
 //   K-                    -> aparece o ícone do KORVIL azul: modo KOD ativado
-//   K- Gênesis konector Kai K-B.D Kor -K
+//   K- Gênesis + konector + Kai + K-B.D K-
 //                         -> conexão ativada em azul na própria caixa/página
-// O KOD é o K-, que abre o modo; depois é só escrever, sem sinais nem
-// código: nome de uma IA, konector (uma vez só), nomes das outras IAs,
-// quantas quiser, e fecha com o símbolo espelho -K. Enter/enviar também
-// fecha o comando. O + continua aceito, mas não é obrigatório.
+// Abre com K- e fecha com K- de novo, a mesma linguagem KOD no começo e no
+// final, como uma chave, ícone nos dois lados. Assim que colocar o K
+// maiúsculo e o traço final, ativa na hora, com contagem ao vivo na frente
+// do último ícone. Não precisa Enter: só escrever, não importa espaço,
+// acento, nada — transforma na hora em comandos de código/prompts. Na
+// ativação, todas as IAs internas e todas as IAs externas das APIs juntas
+// fazem a junção (API externa de verdade só com chave ativada, online).
 // A forma antiga (Origem K-konector Destinos) é aceita só na leitura.
 // Regra: para ativar a linguagem KOD, sempre K maiúsculo + traço: K-.
 // Ao digitar K-, mostra o ícone do KORVIL. Tudo que escrever/digitar depois
@@ -98,6 +101,9 @@
     "K-<b>konector</b> — tocar para completar</button></div>" +
     '<div id="konector-plugin-linha" style="margin-top:8px;font-size:18px;' +
     'line-height:1.5;word-break:break-word"></div>' +
+    '<div id="konector-plugin-fecho" style="display:none;margin-top:8px;' +
+    'align-items:center;gap:10px"></div>' +
+    '<div id="konector-plugin-juncao"></div>' +
     '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' +
     '<button type="button" id="konector-plugin-executar" ' +
     'style="background:#0b4f8a;color:#fff;border:1px solid #35b6ff;' +
@@ -115,6 +121,34 @@
   var linhaEl = caixa.querySelector("#konector-plugin-linha");
   var campoAtual = null;
   var linhaAtualPlugin = "";
+  var timerPlugin = null, inicioPlugin = 0;
+  function contagemPlugin(fechado) {
+    var fecho = caixa.querySelector("#konector-plugin-fecho");
+    if (!fechado) {
+      fecho.style.display = "none";
+      if (timerPlugin) { clearInterval(timerPlugin); timerPlugin = null; inicioPlugin = 0; }
+      return;
+    }
+    fecho.style.display = "flex";
+    if (!inicioPlugin) inicioPlugin = Date.now();
+    function tick() {
+      var t = ((Date.now() - inicioPlugin) / 1000).toFixed(1).replace(".", ",");
+      fecho.innerHTML = '<span style="filter:drop-shadow(0 0 10px #35b6ff);line-height:0">' +
+        ICONE + '</span><b style="color:#35b6ff;font-size:17px">K- ativado · ' +
+        t + "s gerando/ativando</b>";
+    }
+    tick();
+    if (!timerPlugin) timerPlugin = setInterval(tick, 100);
+    caixa.querySelector("#konector-plugin-juncao").innerHTML =
+      '<div style="margin-top:8px;font-size:13px;line-height:1.5">' +
+      "<b>Junção: todas as IAs internas + APIs externas juntas</b><br>" +
+      IAS.concat(SETORES).map(function (n) {
+        return '<b style="color:#35b6ff">' + esc(n) + "</b>";
+      }).join(" · ") + "<br>" +
+      APIS.map(function (n) {
+        return '<b style="color:#35b6ff">' + esc(n) + "</b>";
+      }).join(" · ") + "</div>";
+  }
 
   function valorDe(campo) {
     return campo.isContentEditable ? campo.innerText : campo.value;
@@ -162,7 +196,8 @@
     campoAtual = campo;
     caixa.style.display = "block";
     posicionar(campo);
-    var texto = v.trim().replace(/\s*-K\s*$/, ""), funcoes = [];
+    var fechado = /K-\s*$/.test(v.trim()) && v.trim().length > 2;
+    var texto = v.trim().replace(/\s*(?:-K|K-)\s*$/, ""), funcoes = [];
     var mf = texto.match(/\[([^\]]+)\]\s*$/);
     if (mf) {
       funcoes = mf[1].split("+").map(function (x) { return x.trim(); })
@@ -184,16 +219,20 @@
         // Tudo depois do K- vira prompt de comando KOD, ao vivo.
         var depoisK = texto.replace(/^K-\s*/, "");
         var achados = [];
+        var semAcento = function (x) {
+          return x.toLowerCase().normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "");
+        };
         CONHECIDOS.forEach(function (n) {
-          var i = depoisK.indexOf(n);
+          var i = semAcento(depoisK).indexOf(semAcento(n));
           if (i >= 0) achados.push({ n: n, i: i });
         });
         achados.sort(function (a, b) { return a.i - b.i; });
         nomes = achados.map(function (a) { return a.n; });
         if (!nomes.length) nomes = ["KORVIL", depoisK];
         if (nomes.length === 1) nomes.push("KORVIL");
-        linhaAtualPlugin = "K- " + nomes[0] + " konector " +
-          nomes.slice(1).join(" ") + " -K" +
+        linhaAtualPlugin = "K- " + nomes[0] + " + konector + " +
+          nomes.slice(1).join(" + ") + " K-" +
           (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
         estadoEl.innerHTML = '<b style="color:#35b6ff">KOD ativado — ' +
           "tudo depois do K- virou prompt de comando KOD</b>";
@@ -203,10 +242,12 @@
           ' <b style="color:#35b6ff">+ konector +</b> ' +
           nomes.slice(1).map(function (n) {
             return '<b style="color:#35b6ff">' + esc(n) + "</b>";
-          }).join(" ") + ' <b style="color:#35b6ff">-K</b>' +
+          }).join(' <b style="color:#35b6ff">+</b> ') +
+          ' <b style="color:#35b6ff">K-</b>' +
           '<div style="font-size:14px;color:#b9cdf5;margin-top:6px">' +
           "Prompt: " + esc(depoisK) + "</div>";
         campo.style.outline = "3px solid #35b6ff";
+        contagemPlugin(fechado);
         return { origem: nomes[0], nomes: nomes,
           destinos: nomes.slice(1), funcoes: funcoes,
           linhaKod: linhaAtualPlugin, prompt: depoisK };
@@ -232,8 +273,8 @@
       return null;
     }
     sugestaoEl.style.display = "none";
-    var linha = "K- " + nomes[0] + " konector " +
-      nomes.slice(1).join(" ") + " -K" +
+    var linha = "K- " + nomes[0] + " + konector + " +
+      nomes.slice(1).join(" + ") + " K-" +
       (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
     estadoEl.innerHTML = '<b style="color:#35b6ff">KOD funcionando — ' +
       "conectado em azul, sem token</b>";
@@ -247,6 +288,7 @@
         ? ' <b style="color:#35b6ff">[' + esc(funcoes.join("+")) + "]</b>"
         : "");
     campo.style.outline = "3px solid #35b6ff";
+    contagemPlugin(fechado);
     linhaAtualPlugin = linha;
     var conexao = { origem: nomes[0], nomes: nomes,
       destinos: nomes.slice(1), funcoes: funcoes, linhaKod: linha };
@@ -302,10 +344,10 @@
       caixa.querySelector("#konector-plugin-completar").click();
     }
     if (e.key === "Enter" && !e.shiftKey && ehCaixa(e.target)) {
-      // Enter/enviar fecha o comando com o símbolo espelho -K.
+      // Enter também fecha (aceito, não necessário): K- no final.
       var v = valorDe(e.target) || "";
-      if (v.indexOf("K-") >= 0 && !/-K\s*$/.test(v)) {
-        porValor(e.target, v.replace(/\s+$/, "") + " -K");
+      if (v.indexOf("K-") >= 0 && !/K-\s*$/.test(v)) {
+        porValor(e.target, v.replace(/\s+$/, "") + " K-");
       }
       analisar(e.target);
     }
