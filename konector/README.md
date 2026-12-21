@@ -16,10 +16,11 @@ TODAS acompanham todos os acontecimentos e todas podem usar a função de cada u
 ## Sintaxe
 
 ```
-Gênesis K-konector Kai K-B.D Kor
+K- Gênesis + konector + Kai
+K- Gênesis + konector + Kai + konector + K-B.D
 ```
 
-O símbolo **K-** marca conectado (azul na interface) e os nomes seguintes entram na mesma conexão. Funções universais podem vir no fim: `[ponte+conexao]`.
+O KOD é o **K-**, que abre o modo. Depois o nome de uma IA, depois **+**, depois o nome **konector**, depois **+**, depois o nome da outra IA. O konector no meio representa que está conectando a IA de antes com a IA da frente; com mais IAs, konector entre cada uma, tudo conectado em azul na interface. Funções universais podem vir no fim: `[ponte+conexao]`. A forma antiga (`Gênesis K-konector Kai`) continua aceita só na leitura; a forma certa de escrever é a nova.
 
 ## Estrutura
 
@@ -70,19 +71,20 @@ digitar/chat da página passa a reconhecer o comando certo:
 O comando certo, só ativando pelo modo KOD, o símbolo **K-**:
 
 ```
-Gênesis K-
-Gênesis K-konector Kai K-B.D Kor
-Kai K-konector korvil-app/kai multi-cameras.html [ponte]
-KORVIL K-konector Gênesis S.O.K. ALFA Kai [conexao]
+K-
+K- Gênesis + konector + Kai
+K- Gênesis + konector + Kai + konector + K-B.D
+K- Kai + konector + korvil-app/kai + konector + multi-cameras.html [ponte]
+K- KORVIL + konector + Gênesis + konector + S.O.K. + konector + ALFA + konector + Kai [conexao]
 ```
 
 - Ao digitar `K-`, aparece na hora o ícone do KORVIL (o K da marca, o mesmo
   `icon.svg` da raiz do repositório kod) em azul, representando que o KOD
-  está funcionando/ativado, e o plugin sugere/completa `konector`.
-- Ao completar `K-konector` e os nomes seguintes (IAs, APIs, repositórios,
-  arquivos, função em `[ ]`), a conexão ativa em azul na própria
-  caixa/página, com reconhecimento automático; a combinação acumula, sem
-  apagar as anteriores.
+  está funcionando/ativado. Depois do nome da IA, o plugin sugere/completa
+  `+ konector +`.
+- Com `K- Nome1 + konector + Nome2` (e konector entre cada uma, se forem
+  mais), a conexão ativa em azul na própria caixa/página, com
+  reconhecimento automático; a combinação acumula, sem apagar as anteriores.
 - Sem `K-`, não ativa. Sem token. Offline depois de abrir uma vez: o
   `plugin.js` é um arquivo só, com os nomes implantados.
 

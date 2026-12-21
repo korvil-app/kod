@@ -7,13 +7,16 @@
 // Todas as funções são universais: servem para qualquer IA, API,
 // repositório ou arquivo.
 //
-// Sintaxe KOD:
-//   Origem K-konector Destino1 Destino2 ...
-// O símbolo K- marca conectado (azul na interface) e os nomes seguintes
-// entram na mesma conexão. Exemplo:
-//   Gênesis K-konector Kai K-B.D Kor
+// Sintaxe KOD (modo principal):
+//   K- Nome1 + konector + Nome2 + konector + Nome3
+// O KOD é o K-: ele abre o modo. Depois o nome de uma IA, depois +, depois
+// o nome konector, depois +, depois o nome da outra IA. O konector no meio
+// representa que está conectando a IA de antes com a IA da frente; com mais
+// IAs, konector entre cada uma. Exemplo:
+//   K- Gênesis + konector + Kai + konector + K-B.D
 // Funções podem vir entre colchetes no fim da linha:
-//   Gênesis K-konector Kai Kor [ponte+conexao]
+//   K- Gênesis + konector + Kai [ponte+conexao]
+// A forma antiga (Origem K-konector Destinos) continua aceita só na leitura.
 //
 // Nenhuma chave, token ou senha mora aqui: só os nomes das APIs.
 // As chaves ficam no cofre do Cloudflare.
@@ -38,20 +41,32 @@
       funcoes = mFuncoes[1].split("+").map(normalizar).filter(Boolean);
       texto = texto.slice(0, mFuncoes.index).trim();
     }
-    var marcador = "K-konector";
-    var pos = texto.indexOf(marcador);
-    if (pos === -1) {
-      return { ok: false, erro: "Falta o símbolo K-konector na linha KOD.", linha: linha };
+    var nomes = null;
+    if (/^K-/.test(texto)) {
+      // Modo principal: K- Nome1 + konector + Nome2 + konector + Nome3
+      var partes = texto.slice(2).split("+").map(normalizar).filter(Boolean);
+      nomes = partes.filter(function (p) { return p.toLowerCase() !== "konector"; });
+      var conectores = partes.length - nomes.length;
+      if (nomes.length < 2 || conectores < nomes.length - 1) {
+        return { ok: false, linha: linha,
+          erro: "Escreva: K- Nome1 + konector + Nome2 (konector no meio, conectando a IA de antes com a da frente)." };
+      }
+    } else if (texto.indexOf("K-konector") !== -1) {
+      // Forma antiga, aceita só na leitura.
+      var pos = texto.indexOf("K-konector");
+      var origemAntiga = normalizar(texto.slice(0, pos));
+      var resto = normalizar(texto.slice(pos + "K-konector".length));
+      nomes = [origemAntiga].concat(resto ? resto.split(/\s+/) : [])
+        .map(normalizar).filter(Boolean);
+      if (nomes.length < 2) {
+        return { ok: false, linha: linha,
+          erro: "Falta pelo menos um nome depois do K-konector." };
+      }
+    } else {
+      return { ok: false, linha: linha,
+        erro: "Ative com K-: K- Nome1 + konector + Nome2" };
     }
-    var origem = normalizar(texto.slice(0, pos));
-    var resto = normalizar(texto.slice(pos + marcador.length));
-    var destinos = resto ? resto.split(/\s+/).map(normalizar).filter(Boolean) : [];
-    if (!origem) {
-      return { ok: false, erro: "Falta o nome de origem antes do K-konector.", linha: linha };
-    }
-    if (!destinos.length) {
-      return { ok: false, erro: "Falta pelo menos um nome depois do K-konector.", linha: linha };
-    }
+    var origem = nomes[0], destinos = nomes.slice(1);
     function tipoDe(nome) {
       if (!registro) return "nome";
       var ias = (registro.ias || []).map(function (i) { return i.nome; });
@@ -63,13 +78,18 @@
       if (/\.[a-z0-9]+$/i.test(nome) || nome.indexOf("/") !== -1) return "arquivo";
       return "nome";
     }
-    var conexoes = destinos.map(function (nome) {
-      return { de: origem, para: nome, tipo: tipoDe(nome), conectado: true, cor: "azul" };
-    });
+    // Cada konector no meio conecta a IA de antes com a IA da frente.
+    var conexoes = [];
+    for (var i = 0; i < nomes.length - 1; i++) {
+      conexoes.push({ de: nomes[i], para: nomes[i + 1],
+        tipo: tipoDe(nomes[i + 1]), via: "konector",
+        conectado: true, cor: "azul" });
+    }
     return {
       ok: true,
       origem: origem,
       tipoOrigem: tipoDe(origem),
+      nomes: nomes,
       destinos: destinos,
       funcoes: funcoes.length ? funcoes : FUNCOES.slice(),
       conexoes: conexoes,
@@ -80,8 +100,9 @@
   // Gera a linha KOD pronta a partir das escolhas da interface,
   // sem KORVIL precisar criar código manualmente.
   function gerar(origem, destinos, funcoes) {
-    var linha = normalizar(origem) + " K-konector " +
-      (destinos || []).map(normalizar).filter(Boolean).join(" ");
+    var nomes = [normalizar(origem)].concat(
+      (destinos || []).map(normalizar).filter(Boolean));
+    var linha = "K- " + nomes.join(" + konector + ");
     var f = (funcoes || []).map(normalizar).filter(Boolean);
     if (f.length) linha += " [" + f.join("+") + "]";
     return linha.trim();
