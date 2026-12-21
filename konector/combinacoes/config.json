@@ -1,0 +1,17 @@
+{
+ "funcao": "combinacoes",
+ "descricao": "combina qualquer nome com qualquer função; combinações acumulam, nunca apagam",
+ "organizacao": "configuração desta função fica só dentro desta pasta do konector; configuração da linguagem KOD fica só na biblioteca do KOD (konector/biblioteca/configuracoes-kod.json)",
+ "ativacao": "K- Nome1 konector Nome2 K- [combinacoes]",
+ "exemplo_pronto": "K- Gênesis konector Kai K- [combinacoes]",
+ "universal": "serve para qualquer IA, API, repositório, arquivo e função, reconhecimento automático",
+ "sem_token": true,
+ "offline": true,
+ "arquivos_desta_pasta": [
+  "combinacoes.kod",
+  "combinacoes.js",
+  "index.html",
+  "README.md",
+  "config.json"
+ ]
+}

@@ -21,15 +21,22 @@ depois do `K-` se transforma em prompt de comando KOD: a interface e o plugin
 mostram a transformação ao vivo, com os nomes reconhecidos em azul e a linha
 pronta para copiar/executar no konector. Ex.: digitar
 `K- Kai abre as câmeras do Kor` vira o prompt
-`K- Kai + konector + Kor` com a instrução guardada. Sem `K-` maiúsculo, não
+`K- Kai konector Kor K-` com a instrução guardada. Sem `K-` maiúsculo, não
 ativa.
 
 ```
-K- Gênesis + konector + Kai
-K- Gênesis + konector + Kai + K-B.D + Kor
+K- Gênesis konector Kai K-
+K- Gênesis konector Kai K-B.D Kor K-
 ```
 
-O KOD é o **K-**, que abre o modo. Depois o nome de uma IA, depois **+**, depois o nome **konector** (uma vez só), depois **+**, depois o nome da outra IA — e pode conectar quantas quiser, sem repetir o konector: depois é só **+ nome de outra IA, + nome de outra IA**, assim vai. O konector no meio representa que está conectando a IA de antes com a IA da frente, tudo conectado em azul na interface. Repetir o konector continua aceito só na leitura; a forma certa de escrever é konector uma vez só. Funções universais podem vir no fim: `[ponte+conexao]`. A forma antiga (`Gênesis K-konector Kai`) continua aceita só na leitura; a forma certa de escrever é a nova.
+Abre com **K-** e fecha com **K-** de novo, como uma chave, ícone nos dois
+lados. Não precisa dos sinais de **+**: ativa só o KOD com K-, digita texto
+descrito normal, pode ser até com sinais, qualquer coisa; no final coloca de
+novo K-, fecha a chave, e automaticamente mostra a contagem do tempo que a
+configuração está ativa/gerando; quando acaba, pisca e mostra **Concluído**.
+Konector uma vez só, quantas IAs quiser. O + é opcional e aceito na leitura,
+não é necessário. Funções universais podem vir no fim: `[ponte]`. Formas
+antigas continuam aceitas só na leitura.
 
 ## Estrutura
 
@@ -80,20 +87,20 @@ digitar/chat da página passa a reconhecer o comando certo:
 O comando certo, só ativando pelo modo KOD, o símbolo **K-**:
 
 ```
-K-
-K- Gênesis + konector + Kai
-K- Gênesis + konector + Kai + K-B.D + Kor
-K- Kai + konector + korvil-app/kai + multi-cameras.html [ponte]
-K- KORVIL + konector + Gênesis + S.O.K. + ALFA + Kai [conexao]
+K- Gênesis konector Kai K-
+K- Gênesis konector Kai K-B.D Kor K-
+K- Kai konector korvil-app/kai multi-cameras.html K- [ponte]
+K- KORVIL konector Gênesis S.O.K. ALFA Kai K- [conexao]
 ```
 
 - Ao digitar `K-`, aparece na hora o ícone do KORVIL (o K da marca, o mesmo
   `icon.svg` da raiz do repositório kod) em azul, representando que o KOD
   está funcionando/ativado. Depois do nome da IA, o plugin sugere/completa
-  `+ konector +`.
-- Com `K- Nome1 + konector + Nome2` (e konector entre cada uma, se forem
-  mais), a conexão ativa em azul na própria caixa/página, com
-  reconhecimento automático; a combinação acumula, sem apagar as anteriores.
+  `konector`.
+- Com `K- Nome1 konector Nome2 Nome3 K-` (quantas quiser, sem sinais), a
+  conexão ativa em azul na própria caixa/página, contagem ao vivo depois
+  do fechamento e, quando acaba, pisca e mostra **Concluído**; a combinação
+  acumula, sem apagar as anteriores.
 - Sem `K-`, não ativa. Sem token. Offline depois de abrir uma vez: o
   `plugin.js` é um arquivo só, com os nomes implantados.
 
@@ -108,3 +115,23 @@ registra uma lógica chamada a cada ativação com
 `{origem, destinos, funcoes, linhaKod}`; a página também recebe o evento
 `konector:ativado`. Na interface (`index.html`) o mesmo comando funciona no
 campo "Usar já — comando KOD: ative com K-".
+
+A linguagem KOD funciona em todos os repositórios, dentro de qualquer
+arquivo, literalmente qualquer arquivo e qualquer lugar. Para ativar, só
+fazer o comando `K- ... K-` que já aparece o ícone do KOD. O
+`konector/plugin.js` é implantável em qualquer página/arquivo dele, com
+ativação só pelo comando.
+
+## Organização das configurações
+
+O que for da linguagem KOD fica só dentro da linguagem KOD; o que for das
+configurações do konector fica dentro de cada pasta/passo do konector.
+Nada de configuração solta misturada.
+
+- **Biblioteca do KOD** (`biblioteca/configuracoes-kod.json`): a biblioteca
+  gigante já com as configurações da linguagem criadas e prontas — sintaxe
+  `K- ... K-`, reconhecimento de nomes e de qualquer linguagem, comandos
+  prontos — para não ficar criando manualmente.
+- **Cada pasta do konector** (`ponte/`, `ancora/`, `conexao/`,
+  `combinacoes/`, `biblioteca/`, `api-ia/`) tem o seu `config.json` pronto
+  dentro dela, com a configuração só daquela função.

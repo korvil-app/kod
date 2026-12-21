@@ -1,0 +1,19 @@
+{
+ "funcao": "biblioteca",
+ "descricao": "Biblioteca do KOD: configurações prontas da linguagem, links e nomes, sem duplicar nos outros repositórios",
+ "organizacao": "configuração desta função fica só dentro desta pasta do konector; configuração da linguagem KOD fica só na biblioteca do KOD (konector/biblioteca/configuracoes-kod.json)",
+ "ativacao": "K- Nome1 konector Nome2 K- [biblioteca]",
+ "exemplo_pronto": "K- Gênesis konector Kai K- [biblioteca]",
+ "universal": "serve para qualquer IA, API, repositório, arquivo e função, reconhecimento automático",
+ "sem_token": true,
+ "offline": true,
+ "arquivos_desta_pasta": [
+  "biblioteca.kod",
+  "biblioteca.js",
+  "index.html",
+  "README.md",
+  "config.json",
+  "configuracoes-kod.json"
+ ],
+ "configuracoes_da_linguagem": "configuracoes-kod.json nesta pasta"
+}

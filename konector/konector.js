@@ -8,13 +8,13 @@
 // repositório ou arquivo.
 //
 // Sintaxe KOD (modo principal):
-//   K- Nome1 + konector + Nome2 + Nome3 K-
+//   K- Nome1 konector Nome2 Nome3 K-
 // Abre com K- e fecha com K- de novo, a mesma linguagem KOD no começo e no
 // final, como uma chave. Assim que colocar o K maiúsculo e o traço final,
 // ativa na hora (contagem ao vivo na interface/plugin), sem precisar Enter.
 // Só escrever: não importa espaço, acento, nada — transforma na hora em
 // comandos de código/prompts. Exemplo:
-//   K- Gênesis + konector + Kai + K-B.D K-
+//   K- Gênesis konector Kai K-B.D K-
 // Funções podem vir entre colchetes no fim da linha:
 //   K- Gênesis + konector + Kai [ponte+conexao]
 // A forma antiga (Origem K-konector Destinos) continua aceita só na leitura.
@@ -51,7 +51,7 @@
       var conectores = partes.length - nomes.length;
       if (nomes.length < 2 || conectores < 1) {
         return { ok: false, linha: linha,
-          erro: "Escreva: K- Nome1 + konector + Nome2 + Nome3 K- (abre e fecha com K-, só escrever, quantas IAs quiser)." };
+          erro: "Escreva: K- Nome1 konector Nome2 Nome3 K- (abre e fecha com K-, só escrever, sem sinais, quantas IAs quiser)." };
       }
     } else if (texto.indexOf("K-konector") !== -1) {
       // Forma antiga, aceita só na leitura.
@@ -66,7 +66,7 @@
       }
     } else {
       return { ok: false, linha: linha,
-        erro: "Ative com K- maiúsculo e feche com K-: K- Nome1 + konector + Nome2 K-" };
+        erro: "Ative com K- maiúsculo e feche com K-: K- Nome1 konector Nome2 K-" };
     }
     var origem = nomes[0], destinos = nomes.slice(1);
     function tipoDe(nome) {
@@ -104,7 +104,7 @@
   function gerar(origem, destinos, funcoes) {
     var nomes = [normalizar(origem)].concat(
       (destinos || []).map(normalizar).filter(Boolean));
-    var linha = "K- " + nomes[0] + " + konector + " + nomes.slice(1).join(" + ") + " K-";
+    var linha = "K- " + nomes[0] + " konector " + nomes.slice(1).join(" ") + " K-";
     var f = (funcoes || []).map(normalizar).filter(Boolean);
     if (f.length) linha += " [" + f.join("+") + "]";
     return linha.trim();

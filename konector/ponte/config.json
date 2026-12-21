@@ -1,0 +1,17 @@
+{
+ "funcao": "ponte",
+ "descricao": "liga um lado ao outro sem duplicar; cada repositório só aponta para o konector no repo kod",
+ "organizacao": "configuração desta função fica só dentro desta pasta do konector; configuração da linguagem KOD fica só na biblioteca do KOD (konector/biblioteca/configuracoes-kod.json)",
+ "ativacao": "K- Nome1 konector Nome2 K- [ponte]",
+ "exemplo_pronto": "K- Gênesis konector Kai K- [ponte]",
+ "universal": "serve para qualquer IA, API, repositório, arquivo e função, reconhecimento automático",
+ "sem_token": true,
+ "offline": true,
+ "arquivos_desta_pasta": [
+  "ponte.kod",
+  "ponte.js",
+  "index.html",
+  "README.md",
+  "config.json"
+ ]
+}

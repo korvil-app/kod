@@ -1,0 +1,26 @@
+{
+ "funcao": "api-ia",
+ "descricao": "organização de cada API de cada IA: nome + chave + ATIVAR, verde só com confirmação real; chave nunca salva",
+ "organizacao": "configuração desta função fica só dentro desta pasta do konector; configuração da linguagem KOD fica só na biblioteca do KOD (konector/biblioteca/configuracoes-kod.json)",
+ "ativacao": "K- Nome1 konector Nome2 K- [api-ia]",
+ "exemplo_pronto": "K- Gênesis konector Kai K- [api-ia]",
+ "universal": "serve para qualquer IA, API, repositório, arquivo e função, reconhecimento automático",
+ "sem_token": true,
+ "offline": true,
+ "arquivos_desta_pasta": [
+  "api-ia.kod",
+  "api-ia.js",
+  "index.html",
+  "README.md",
+  "config.json"
+ ],
+ "apis_so_nomes": [
+  "Gemini/AI Studio",
+  "OpenRouter",
+  "Groq",
+  "Pollinations",
+  "Cloudflare",
+  "GitHub API"
+ ],
+ "chave": "nunca nesta configuração, nunca em código/repo/página; cofre do Cloudflare; campo só na tela"
+}

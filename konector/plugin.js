@@ -1,11 +1,14 @@
-// plugin.js — konector implantável em qualquer página do KORVIL.
+// plugin.js — konector implantável em qualquer página/arquivo do KORVIL.
+// A linguagem KOD funciona em todos os repositórios, dentro de qualquer
+// arquivo, literalmente qualquer arquivo e qualquer lugar: para ativar,
+// só fazer o comando K- ... K- que já aparece o ícone do KOD.
 //
 // Implantar com UMA linha na página dele:
 //   <script src="https://korvil-app.github.io/kod/konector/plugin.js"></script>
 //
 // A partir daí, em qualquer caixa de digitar/chat da página:
 //   K-                    -> aparece o ícone do KORVIL azul: modo KOD ativado
-//   K- Gênesis + konector + Kai + K-B.D K-
+//   K- Gênesis konector Kai K-B.D K-
 //                         -> conexão ativada em azul na própria caixa/página
 // Abre com K- e fecha com K- de novo, a mesma linguagem KOD no começo e no
 // final, como uma chave, ícone nos dois lados. Assim que colocar o K
@@ -132,10 +135,15 @@
     fecho.style.display = "flex";
     if (!inicioPlugin) inicioPlugin = Date.now();
     function tick() {
-      var t = ((Date.now() - inicioPlugin) / 1000).toFixed(1).replace(".", ",");
+      var seg = (Date.now() - inicioPlugin) / 1000;
+      var t = seg.toFixed(1).replace(".", ",");
+      var fim = seg >= 1.2;
       fecho.innerHTML = '<span style="filter:drop-shadow(0 0 10px #35b6ff);line-height:0">' +
-        ICONE + '</span><b style="color:#35b6ff;font-size:17px">K- ativado · ' +
-        t + "s gerando/ativando</b>";
+        ICONE + '</span><b style="color:#35b6ff;font-size:17px' +
+        (fim ? ";animation:konectorPiscar .6s ease-in-out 6" : "") + '">' +
+        (fim ? "K- Concluído · feito em " + t + "s"
+             : "K- ativado · " + t + "s gerando/ativando") + "</b>";
+      if (fim && timerPlugin) { clearInterval(timerPlugin); timerPlugin = null; }
     }
     tick();
     if (!timerPlugin) timerPlugin = setInterval(tick, 100);
@@ -231,18 +239,18 @@
         nomes = achados.map(function (a) { return a.n; });
         if (!nomes.length) nomes = ["KORVIL", depoisK];
         if (nomes.length === 1) nomes.push("KORVIL");
-        linhaAtualPlugin = "K- " + nomes[0] + " + konector + " +
-          nomes.slice(1).join(" + ") + " K-" +
+        linhaAtualPlugin = "K- " + nomes[0] + " konector " +
+          nomes.slice(1).join(" ") + " K-" +
           (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
         estadoEl.innerHTML = '<b style="color:#35b6ff">KOD ativado — ' +
           "tudo depois do K- virou prompt de comando KOD</b>";
         sugestaoEl.style.display = "none";
         linhaEl.innerHTML = '<b style="color:#35b6ff">K-</b> ' +
           '<b style="color:#35b6ff">' + esc(nomes[0]) + "</b>" +
-          ' <b style="color:#35b6ff">+ konector +</b> ' +
+          ' <b style="color:#35b6ff">konector</b> ' +
           nomes.slice(1).map(function (n) {
             return '<b style="color:#35b6ff">' + esc(n) + "</b>";
-          }).join(' <b style="color:#35b6ff">+</b> ') +
+          }).join(" ") +
           ' <b style="color:#35b6ff">K-</b>' +
           '<div style="font-size:14px;color:#b9cdf5;margin-top:6px">' +
           "Prompt: " + esc(depoisK) + "</div>";
@@ -273,14 +281,14 @@
       return null;
     }
     sugestaoEl.style.display = "none";
-    var linha = "K- " + nomes[0] + " + konector + " +
-      nomes.slice(1).join(" + ") + " K-" +
+    var linha = "K- " + nomes[0] + " konector " +
+      nomes.slice(1).join(" ") + " K-" +
       (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
     estadoEl.innerHTML = '<b style="color:#35b6ff">KOD funcionando — ' +
       "conectado em azul, sem token</b>";
     linhaEl.innerHTML = '<b style="color:#35b6ff">K-</b> ' +
       '<b style="color:#35b6ff">' + esc(nomes[0]) + "</b>" +
-      ' <b style="color:#35b6ff">+ konector +</b> ' +
+      ' <b style="color:#35b6ff">konector</b> ' +
       nomes.slice(1).map(function (n) {
         return '<b style="color:#35b6ff">' + esc(n) + "</b>";
       }).join(' <b style="color:#35b6ff">+</b> ') +
@@ -310,7 +318,7 @@
     if (!campoAtual) return;
     porValor(campoAtual, valorDe(campoAtual)
       .replace(/\+\s*[A-Za-zÀ-ÿ]*\s*$/, "").replace(/\s+$/, "") +
-      " + konector + ");
+      " konector ");
     campoAtual.focus();
     analisar(campoAtual);
   };

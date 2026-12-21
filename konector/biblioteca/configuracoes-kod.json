@@ -1,0 +1,104 @@
+{
+ "nome": "Biblioteca do KOD — configurações prontas da linguagem",
+ "organizacao": "o que for da linguagem KOD fica só dentro da linguagem KOD (esta biblioteca); o que for das configurações do konector fica dentro de cada pasta/passo do konector. Nada de configuração solta misturada.",
+ "linguagem_kod": {
+  "definicao": "A linguagem KOD é universal e híbrida: usa qualquer tipo de linguagem — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil. Qualquer linguagem de arquivo ou comando é aceita e combinada na KOD, sem travar em uma linguagem só.",
+  "universal": true,
+  "hibrida": true
+ },
+ "sintaxe": {
+  "abre": "K- (K maiúsculo + traço, sempre)",
+  "fecha": "K- de novo no final, como uma chave; ao fechar ativa na hora, contagem ao vivo do tempo ativa/gerando e, quando acaba, pisca e mostra Concluído",
+  "forma": "K- Nome1 konector Nome2 Nome3 K-",
+  "exemplos": [
+   "K- Gênesis konector Kai K-",
+   "K- Gênesis konector Kai K-B.D Kor K-",
+   "K- Kai abre as câmeras do Kor K-",
+   "K- KORVIL konector Gênesis S.O.K. ALFA Kai K-"
+  ],
+  "sinais": "não precisa sinais de + nem código; só escrever texto normal, pode ser até com sinais, qualquer coisa; + é opcional e aceito na leitura",
+  "enter": "não precisa apertar Enter; Enter é aceito, mas não é o principal",
+  "texto_livre": "não importa espaço, acento, nada; tudo depois do K- se transforma em prompt de comando KOD, nomes reconhecidos automaticamente (com ou sem acento)"
+ },
+ "reconhecimento": {
+  "nomes": {
+   "ias": [
+    "Gênesis",
+    "S.O.K.",
+    "Estrutuário",
+    "ALFA",
+    "Kor",
+    "K-B.D",
+    "K-LONE",
+    "K-ONVERSA",
+    "KOD",
+    "Armagedom",
+    "Forja",
+    "K-OMFOME",
+    "Kai",
+    "K-EDITOR",
+    "Escrituário",
+    "Apocalipse",
+    "Ômega",
+    "K.L",
+    "K-UANTUS",
+    "KORVIL"
+   ],
+   "setores": [
+    "SISTEMA K",
+    "K-TP",
+    "K-AFORTUNADO",
+    "K-ALMA"
+   ],
+   "apis_so_nomes": [
+    "Gemini/AI Studio",
+    "OpenRouter",
+    "Groq",
+    "Pollinations",
+    "Cloudflare",
+    "GitHub API"
+   ],
+   "funcoes": [
+    "ponte",
+    "ancora",
+    "conexao",
+    "combinacoes",
+    "biblioteca",
+    "api-ia"
+   ],
+   "repositorios": "registro-arquivos.json do konector (nomes e caminhos, 33 repositórios)",
+   "arquivos": "pelo nome/caminho, com a linguagem reconhecida pela extensão"
+  },
+  "linguagens": "qualquer linguagem é aceita e combinada na KOD: JavaScript, TypeScript, Node, Python, C++, C, C#, Java, Kotlin, Swift, Go, Rust, Ruby, PHP, HTML, CSS, JSON, Markdown, Shell, SQL, YAML, TOML, XML, SVG, Lua, Dart, Vue, Svelte e todas as outras; extensão desconhecida cai na KOD universal híbrida, sem travar"
+ },
+ "comandos_prontos": [
+  {
+   "comando": "K- Gênesis konector Kai K-",
+   "faz": "conecta Gênesis com Kai"
+  },
+  {
+   "comando": "K- Gênesis konector Kai K-B.D Kor K-",
+   "faz": "conecta quantas IAs quiser, konector uma vez só"
+  },
+  {
+   "comando": "K- KORVIL konector S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL K-",
+   "faz": "todas as IAs internas juntas"
+  },
+  {
+   "comando": "K- Kai abre as câmeras do Kor K-",
+   "faz": "texto livre vira prompt de comando, nomes reconhecidos"
+  },
+  {
+   "comando": "K- Kai konector korvil-app/kai multi-cameras.html K- [ponte]",
+   "faz": "chama arquivo pelo nome e caminho, sem copiar código"
+  },
+  {
+   "comando": "K- ALFA konector Kai K- [conexao]",
+   "faz": "função do konector no fim, entre colchetes"
+  }
+ ],
+ "juncao_na_ativacao": "todas as IAs internas e todas as IAs externas das APIs juntas fazem a junção e entendem as ideias, sem erros e com máxima precisão; API externa de verdade só com chave ativada na api-ia, online; sem chave, junção interna offline",
+ "sem_token": "principal, offline; com token é opcional, só na tela, nunca salvo",
+ "onde_funciona": "a linguagem KOD funciona em todos os repositórios, dentro de qualquer arquivo, literalmente qualquer arquivo e qualquer lugar; para ativar, só fazer o comando K- ... K- que já aparece o ícone do KOD",
+ "plugin": "konector/plugin.js implantável em qualquer página/arquivo dele com uma linha de script; ativação só pelo comando K- ... K-"
+}
