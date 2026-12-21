@@ -258,7 +258,16 @@ document.getElementById("baixarGerado").onclick=function(){baixar("konector.kod"
   }).catch(function(){
     document.getElementById("resumoArquivos").innerHTML="<p>Ainda não carregou os nomes dos arquivos: abra uma vez com internet para guardar no aparelho; depois a busca funciona offline.</p>";
   });
-  window.__konectorBuscaArquivos={buscar:buscar,linhaDe:linhaDe,pronto:function(){return !!dados;}};
+  window.__konectorBuscaArquivos={buscar:buscar,linhaDe:linhaDe,pronto:function(){return !!dados;},
+    buscarTexto:function(texto){
+      if(!dados)return[];
+      var palavras=norm(texto).split(/[^a-z0-9._-]+/).filter(function(w){return w.length>=4;});
+      var achados=[];
+      for(var i=0;i<indice.length&&achados.length<8;i++){
+        if(palavras.some(function(w){return indice[i].busca.indexOf(w)>=0;}))achados.push(indice[i]);
+      }
+      return achados;
+    }};
 })();
 
 // Comando KOD: ativação só pelo símbolo K-. Ao digitar K-, o ícone do
@@ -375,8 +384,14 @@ document.getElementById("baixarGerado").onclick=function(){baixar("konector.kod"
       linhaAtual=gerar(ns[0],ns.slice(1),funcoes);
       estado.innerHTML='<span class="conectado">KOD ativado — tudo depois do K- virou prompt de comando KOD</span>';
       sugestao.style.display="none";
+      var busca=(window.__konectorBuscaArquivos&&window.__konectorBuscaArquivos.buscarTexto)
+        ?window.__konectorBuscaArquivos.buscarTexto(depoisK):[];
       saida.innerHTML=linhaAzul(ns[0],ns.slice(1),funcoes)+
-        '<div style="font-size:15px;color:#b9cdf5;margin-top:8px">Prompt: '+esc(depoisK)+'</div>';
+        '<div style="font-size:15px;color:#b9cdf5;margin-top:8px">Prompt: '+esc(depoisK)+'</div>'+
+        '<div style="font-size:14px;color:#b9cdf5;margin-top:6px">Entendido: IAs/nomes '+
+        ns.map(function(n){return '<span class="conectado">'+esc(n)+'</span>';}).join(" · ")+
+        (busca.length?'<br>Arquivos: '+busca.map(function(a){return '<span class="conectado">'+esc(a.repo)+"/"+esc(a.arquivo)+'</span>';}).join(" · "):"")+
+        '<br>Configuração gerada: '+esc(JSON.stringify({comando:depoisK,nomes:ns,arquivos:busca,linhaKod:linhaAtual}))+'</div>';
       contagem(fechado);if(fechado)mostrarJuncao();
       return;
     }

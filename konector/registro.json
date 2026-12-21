@@ -589,5 +589,6 @@
   ],
   "universal": true,
   "hibrida": true
- }
+ },
+ "descricao_kod": "DESCRICAO-KOD.md (e biblioteca/DESCRICAO-KOD.md): prompt mestre curto que qualquer IA lê e já sabe reconhecer e usar o comando K- ... K-, a linguagem KOD, o konector e suas regras, interpretando ao vivo o conteúdo de todos os repositórios/arquivos/ideias/lógicas/estruturas pelo registro de nomes e caminhos"
 }

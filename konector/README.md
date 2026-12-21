@@ -13,6 +13,11 @@ TODAS acompanham todos os acontecimentos e todas podem usar a função de cada u
 - **Sem token (principal, offline):** NÃO precisa token nem nada: só os códigos, as configurações e os nomes das coisas/das IAs implantados dentro do arquivo do konector (registro embutido) — é esse arquivo que conecta, lendo os nomes e conectando offline.
 - **Com token (opcional):** Se um caso precisar de token, ativa de qualquer jeito pela opção com token: campo só na tela, nunca salvo em página, código ou repositório. A conexão nunca fica bloqueada esperando token.
 
+**Para qualquer IA:** leia [DESCRICAO-KOD.md](DESCRICAO-KOD.md) (também em
+[biblioteca/DESCRICAO-KOD.md](biblioteca/DESCRICAO-KOD.md)) — prompt mestre
+curto com a linguagem KOD, o comando `K- ... K-`, o konector e suas regras,
+para a IA já saber reconhecer, interpretar ao vivo e usar.
+
 ## Sintaxe
 
 Regra: para ativar a linguagem KOD, sempre **K maiúsculo + traço**: `K-`.

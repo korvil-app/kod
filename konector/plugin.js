@@ -1,4 +1,7 @@
 // plugin.js — konector implantável em qualquer página/arquivo do KORVIL.
+// Descrição/prompt mestre para qualquer IA: konector/DESCRICAO-KOD.md
+// (https://korvil-app.github.io/kod/konector/DESCRICAO-KOD.md) — leia e já
+// sabe reconhecer e usar o comando K- ... K-.
 // A linguagem KOD funciona em todos os repositórios, dentro de qualquer
 // arquivo, literalmente qualquer arquivo e qualquer lugar: para ativar,
 // só fazer o comando K- ... K- que já aparece o ícone do KOD.
@@ -242,6 +245,8 @@
         linhaAtualPlugin = "K- " + nomes[0] + " konector " +
           nomes.slice(1).join(" ") + " K-" +
           (funcoes.length ? " [" + funcoes.join("+") + "]" : "");
+        carregarRegistro();
+        var entendido = interpretarTexto(depoisK);
         estadoEl.innerHTML = '<b style="color:#35b6ff">KOD ativado — ' +
           "tudo depois do K- virou prompt de comando KOD</b>";
         sugestaoEl.style.display = "none";
@@ -253,7 +258,22 @@
           }).join(" ") +
           ' <b style="color:#35b6ff">K-</b>' +
           '<div style="font-size:14px;color:#b9cdf5;margin-top:6px">' +
-          "Prompt: " + esc(depoisK) + "</div>";
+          "Prompt: " + esc(depoisK) + "</div>" +
+          '<div style="font-size:13px;color:#b9cdf5;margin-top:6px">' +
+          "Entendido: IAs/nomes " +
+          (entendido.nomes.map(function (n) {
+            return '<b style="color:#35b6ff">' + esc(n) + "</b>";
+          }).join(" · ") || "—") +
+          (entendido.arquivos.length
+            ? "<br>Arquivos: " + entendido.arquivos.map(function (a) {
+                return '<b style="color:#35b6ff">' + esc(a.repositorio) +
+                  "/" + esc(a.arquivo) + "</b>";
+              }).join(" · ")
+            : "") +
+          "<br>Configuração gerada: " + esc(JSON.stringify({
+            comando: depoisK, nomes: entendido.nomes,
+            arquivos: entendido.arquivos, linhaKod: linhaAtualPlugin })) +
+          "</div>";
         campo.style.outline = "3px solid #35b6ff";
         contagemPlugin(fechado);
         return { origem: nomes[0], nomes: nomes,
@@ -361,7 +381,49 @@
     }
   }, true);
 
+  // Interpretação ao vivo usando o registro de nomes/caminhos
+  // (33 repositórios, 12.898 arquivos) + IAs/setores/APIs/funções.
+  // Nomes/caminhos/estruturas sim; conteúdo só onde houver acesso.
+  var registroArquivos = null;
+  function carregarRegistro() {
+    if (registroArquivos !== null) return;
+    registroArquivos = false;
+    fetch("https://korvil-app.github.io/kod/konector/registro-arquivos.json")
+      .then(function (r) { return r.json(); })
+      .then(function (d) { registroArquivos = d; })
+      .catch(function () { registroArquivos = false; });
+  }
+  function semAcento(x) {
+    return String(x).toLowerCase().normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+  }
+  function interpretarTexto(texto) {
+    var achados = [];
+    CONHECIDOS.forEach(function (n) {
+      var i = semAcento(texto).indexOf(semAcento(n));
+      if (i >= 0) achados.push({ nome: n, i: i });
+    });
+    achados.sort(function (a, b) { return a.i - b.i; });
+    var arquivos = [];
+    if (registroArquivos && registroArquivos.repositorios) {
+      var palavras = semAcento(texto).split(/[^a-z0-9._-]+/)
+        .filter(function (w) { return w.length >= 4; });
+      Object.keys(registroArquivos.repositorios).forEach(function (repo) {
+        registroArquivos.repositorios[repo].arquivos.forEach(function (arq) {
+          var alvo = semAcento(repo + " " + arq);
+          if (palavras.some(function (w) { return alvo.indexOf(w) >= 0; }) &&
+              arquivos.length < 8) {
+            arquivos.push({ repositorio: repo, arquivo: arq });
+          }
+        });
+      });
+    }
+    return { nomes: achados.map(function (a) { return a.nome; }),
+             arquivos: arquivos };
+  }
   window.KonectorPlugin = {
+    interpretarTexto: interpretarTexto,
+    carregarRegistro: carregarRegistro,
     analisar: analisar,
     combinacoes: function () { return combinacoes.slice(); },
     logicas: logicas,
