@@ -1,9 +1,21 @@
 // worker.js — korvil-konector: o konector do KORVIL publicado no Cloudflare.
 //
-// K- KORVIL konector Gênesis S.O.K. ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja Kai K-EDITOR Ômega K-
+// K- genesis konector sok alfa kor kbd klone konversa kod armageddon forja kai keditor omega K-
+//
+// REGRA DOS NOMES EXATOS (KORVIL, 2026-12-21): no comando e no código, os
+// nomes são exatamente os nomes dos repositórios, exatamente como são no
+// GitHub — sem acento, sem mudar letra, sem ponto, sem maiúscula
+// diferente da original. Exemplo certo: "K- genesis konector kai kbd kor K-".
+// Nome bonito/com acento é só para falar e mostrar na tela. Nome com
+// acento ou diferente do repo é erro reconhecido, com a sugestão do nome
+// exato. O registro com os nomes exatos de cada arquivo/pasta de cada
+// repositório mora em konector/registro-arquivos.json (repo korvil-app/kod,
+// publicado em https://korvil-app.github.io/kod/konector/registro-arquivos.json)
+// e este Worker consulta esse registro para reconhecer qualquer erro de
+// nome antes de criar/ativar qualquer coisa.
 //
 // O que ele faz, em texto normal:
-// - A tela segura (konector/cofre.html, no repo do KOD) manda tudo de uma
+// - A tela segura (konector/cofre.html, no repo do kod) manda tudo de uma
 //   vez para POST /guardar: o código de acesso do KORVIL (KORVIL_CODE) e,
 //   num campo só, os nomes das IAs + as chaves novas. Nada de cadastrar
 //   secret um por um no painel.
@@ -21,10 +33,12 @@
 //   outras entram em conjunto como reserva. Os 4 setores usam o Workers AI
 //   (binding AI), sem chave externa.
 // - POST /github: lê e escreve nos repositórios korvil-app usando o GitHub
-//   App S.O.K. (App ID + chave privada .pem entram só pela tela segura e
+//   App sok (App ID + chave privada .pem entram só pela tela segura e
 //   ficam cifrados no cofre). Só adicionar e organizar, nunca apagar.
-// - POST /comando: entende o comando KOD, por exemplo
-//   "K- Gênesis konector Kai K-B.D Kor K-".
+// - POST /comando: entende o comando kod, por exemplo
+//   "K- genesis konector kai kbd kor K-" (nomes exatos dos repositórios).
+// - POST /nomes: confere um nome de repositório/arquivo contra o registro
+//   de nomes exatos; nome errado volta com a sugestão do nome exato.
 // - POST /prompt: a tela publicada manda o prompt para cá (protegido pelo
 //   KORVIL_CODE) e este Worker — usando o Workers AI, a API do próprio
 //   Cloudflare, sem chave externa — interpreta, gera o código/plano,
@@ -36,31 +50,65 @@
 // Bindings necessários (ver README.md): VAULT (KV) e AI (Workers AI).
 
 const IAS = {
-  "Gênesis":     { segredos: ["GENESIS"], papel: "espírito, fonte e criação de tudo" },
-  "S.O.K.":      { segredos: ["SOK"], papel: "corpo completo, sistematiza todas as IAs" },
-  "Estrutuário": { segredos: ["ESTRUTUARIO"], papel: "esqueleto, a estrutura" },
-  "ALFA":        { segredos: ["ALFA"], papel: "cabeça, cérebro, memória e mentalidade" },
-  "Kor":         { segredos: ["KOR"], papel: "olhos, visão, câmeras e scanner" },
-  "K-B.D":       { segredos: ["KBD"], papel: "nariz, fareja lógica, algoritmos e informações" },
-  "K-LONE":      { segredos: ["KLONE"], papel: "ouvidos, audição e entendimento" },
-  "K-ONVERSA":   { segredos: ["KONVERSA"], papel: "boca e voz, conversa e comunicação" },
-  "KOD":         { segredos: ["KOD"], papel: "língua, a linguagem de código KOD" },
-  "Armagedom":   { segredos: ["ARMAGEDOM"], papel: "coração, vigilante e segurança" },
-  "Forja":       { segredos: ["FORJA"], papel: "core, geração, mestre de obras" },
-  "K-OMFOME":    { segredos: ["KOMFOME"], papel: "estômago, fome" },
-  "Kai":         { segredos: ["KAI"], papel: "braços, arquiteto, pega a ideia e direciona" },
-  "K-EDITOR":    { segredos: ["KEDITOR"], papel: "mãos, edição" },
-  "Escrituário": { segredos: ["ESCRITUARIO"], papel: "dedos, conexões" },
-  "Apocalipse":  { segredos: ["APOCALIPSE"], papel: "pernas" },
-  "Ômega":       { segredos: ["OMEGA"], papel: "pés, base final, tarefas e entrega" },
-  "K.L":         { segredos: ["KL"], papel: "armadura, loja" },
-  "K-UANTUS":    { segredos: ["KUANTUS"], papel: "sangue, circula por todo o corpo" },
-  "KORVIL":      { segredos: ["KORVIL"], papel: "todas juntas, o completo" },
-  "SISTEMA K":   { segredos: ["SISTEMAK"], papel: "serviços e tecnologias", setor: true },
-  "K-TP":        { segredos: ["KTP"], papel: "treinamento personalizado", setor: true },
-  "K-AFORTUNADO":{ segredos: ["KAFORTUNADO"], papel: "empreendedorismo e finanças", setor: true },
-  "K-ALMA":      { segredos: ["KALMA"], papel: "saúde e beleza", setor: true },
+  "genesis":     { segredos: ["genesis"], papel: "espírito, fonte e criação de tudo" },
+  "sok":      { segredos: ["sok"], papel: "corpo completo, sistematiza todas as IAs" },
+  "estrutuario": { segredos: ["estrutuario"], papel: "esqueleto, a estrutura" },
+  "alfa":        { segredos: ["alfa"], papel: "cabeça, cérebro, memória e mentalidade" },
+  "kor":         { segredos: ["kor"], papel: "olhos, visão, câmeras e scanner" },
+  "kbd":       { segredos: ["kbd"], papel: "nariz, fareja lógica, algoritmos e informações" },
+  "klone":      { segredos: ["klone"], papel: "ouvidos, audição e entendimento" },
+  "konversa":   { segredos: ["konversa"], papel: "boca e voz, conversa e comunicação" },
+  "kod":         { segredos: ["kod"], papel: "língua, a linguagem de código kod" },
+  "armageddon":   { segredos: ["armageddon"], papel: "coração, vigilante e segurança" },
+  "forja":       { segredos: ["forja"], papel: "core, geração, mestre de obras" },
+  "komfome":    { segredos: ["komfome"], papel: "estômago, fome" },
+  "kai":         { segredos: ["kai"], papel: "braços, arquiteto, pega a ideia e direciona" },
+  "keditor":    { segredos: ["keditor"], papel: "mãos, edição" },
+  "escrituario": { segredos: ["escrituario"], papel: "dedos, conexões" },
+  "apocalipse":  { segredos: ["apocalipse"], papel: "pernas" },
+  "omega":       { segredos: ["omega"], papel: "pés, base final, tarefas e entrega" },
+  "kl":         { segredos: ["kl"], papel: "armadura, loja" },
+  "kuantus":    { segredos: ["kuantus"], papel: "sangue, circula por todo o corpo" },
+  "korvil":      { segredos: ["korvil"], papel: "todas juntas, o completo" },
+  "sistemak":   { segredos: ["sistemak"], papel: "serviços e tecnologias", setor: true },
+  "ktp":        { segredos: ["ktp"], papel: "treinamento personalizado", setor: true },
+  "kafortunado":{ segredos: ["kafortunado"], papel: "empreendedorismo e finanças", setor: true },
+  "kalma":      { segredos: ["kalma"], papel: "saúde e beleza", setor: true },
 };
+
+// IA -> nome exato do repositório no GitHub. No comando e no código vale
+// só o nome exato. estrutuario/escrituario/korvil não têm repositório próprio
+// (ficam dentro do alfa / são todas juntas).
+const REPO_DA_IA = {
+  "genesis": "genesis", "sok": "sok", "alfa": "alfa", "kor": "kor",
+  "kbd": "kbd", "klone": "klone", "konversa": "konversa", "kod": "kod",
+  "armageddon": "armageddon", "forja": "forja", "komfome": "komfome",
+  "kai": "kai", "keditor": "keditor", "apocalipse": "apocalipse",
+  "omega": "omega", "kl": "kl", "kuantus": "kuantus",
+  "sistemak": "sistemak", "ktp": "ktp", "kafortunado": "kafortunado",
+  "kalma": "kalma",
+};
+
+// Nomes exatos de todos os repositórios (contas korvil-app e sistemak,
+// conferidos letra por letra no GitHub em 2026-12-21).
+const REPOS_EXATOS = [
+  "korvil-app/Remix-", "korvil-app/alfa", "korvil-app/apocalipse",
+  "korvil-app/armageddon", "korvil-app/forja", "korvil-app/genesis",
+  "korvil-app/kafortunado", "korvil-app/kai", "korvil-app/kai_gemini",
+  "korvil-app/kalma", "korvil-app/kbd", "korvil-app/keditor",
+  "korvil-app/kl", "korvil-app/kloja", "korvil-app/klone",
+  "korvil-app/kod", "korvil-app/komfome", "korvil-app/konversa",
+  "korvil-app/kor", "korvil-app/korvil-app", "korvil-app/korvil-app1",
+  "korvil-app/korvil-app2", "korvil-app/ktp", "korvil-app/kuantus",
+  "korvil-app/omega", "korvil-app/sistemak", "korvil-app/sok",
+  "sistemak/korvil-app", "sistemak/korvil-app1", "sistemak/korvil-app2",
+  "sistemak/korvil-app2-main", "sistemak/korvil-app567",
+  "sistemak/korvil-appp", "sistemak/korvil-central-home",
+  "sistemak/korvil-central-home-439077f0",
+];
+const NOMES_REPOS = REPOS_EXATOS.map((r) => r.split("/")[1]);
+const REGISTRO_URL_PADRAO =
+  "https://korvil-app.github.io/kod/konector/registro-arquivos.json";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -80,7 +128,7 @@ function semAcento(x) {
     .replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 }
 
-// Aceita o nome falado ou escrito: "sok", "S.O.K.", "conversa", "KONVERSA".
+// Aceita o nome falado ou escrito e devolve o nome exato: "conversa" -> "konversa".
 function acharIA(nome) {
   const alvo = semAcento(nome);
   for (const nomeIA of Object.keys(IAS)) {
@@ -90,6 +138,130 @@ function acharIA(nome) {
         IAS[nomeIA].segredos.some((s) => semAcento(s) === alvo)) return nomeIA;
   }
   return null;
+}
+
+// ---------- nomes exatos: registro + reconhecimento de erro ----------
+function nomeLimpo(x) {
+  return String(x || "").toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "");
+}
+
+function distancia(a, b) {
+  const m = a.length, n = b.length, d = [];
+  for (let i = 0; i <= m; i++) d.push([i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) {
+    d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1,
+      d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  }
+  return d[m][n];
+}
+
+// Nome bonito/sem acento -> nome exato do repositório (só para sugerir).
+const BONITO_PARA_REPO = {};
+for (const [bonito, repo] of Object.entries(REPO_DA_IA)) {
+  BONITO_PARA_REPO[nomeLimpo(bonito)] = repo;
+  BONITO_PARA_REPO[nomeLimpo(repo)] = repo;
+}
+BONITO_PARA_REPO["armagedom"] = "armageddon";
+BONITO_PARA_REPO["conversa"] = "konversa";
+
+// Confere um nome contra os repositórios exatos.
+// -> { ok:true, repo } ou { ok:false, escrito, sugestao, erro }
+function validarNomeRepo(nome) {
+  const escrito = String(nome || "").trim();
+  if (NOMES_REPOS.includes(escrito)) return { ok: true, repo: escrito };
+  const limpo = nomeLimpo(escrito);
+  if (BONITO_PARA_REPO[limpo]) {
+    const sugestao = BONITO_PARA_REPO[limpo];
+    return { ok: false, escrito, sugestao,
+      erro: '"' + escrito + '" não é nome de repositório; o nome exato é "' + sugestao + '"' };
+  }
+  let melhor = null, menor = 99;
+  for (const r of NOMES_REPOS) {
+    const dist = distancia(limpo, nomeLimpo(r));
+    if (dist < menor) { menor = dist; melhor = r; }
+  }
+  if (melhor && menor <= 2) {
+    return { ok: false, escrito, sugestao: melhor,
+      erro: '"' + escrito + '" não existe; o nome exato mais próximo é "' + melhor + '"' };
+  }
+  return { ok: false, escrito, sugestao: null,
+    erro: '"' + escrito + '" não é nenhum repositório do KORVIL' };
+}
+
+// Registro de nomes exatos (konector/registro-arquivos.json no repo kod).
+// Grande demais para embutir aqui: busca o arquivo publicado e guarda em
+// memória por 10 minutos. Se não der para buscar, valida só os nomes dos
+// repositórios (lista embutida acima) e avisa.
+let registroCache = { em: 0, dados: null };
+async function carregarRegistro(env) {
+  const agora = Date.now();
+  if (registroCache.dados && agora - registroCache.em < 10 * 60 * 1000) {
+    return registroCache.dados;
+  }
+  try {
+    const r = await fetch(env.REGISTRO_URL || REGISTRO_URL_PADRAO,
+      { headers: { "Accept": "application/json" } });
+    if (!r.ok) throw new Error("registro " + r.status);
+    const dados = await r.json();
+    registroCache = { em: agora, dados };
+    return dados;
+  } catch (e) {
+    return registroCache.dados; // pode ser null: segue só com os repos
+  }
+}
+
+// Confere repo + caminho de arquivo/pasta contra o registro.
+// Caminho novo (para criar) não é erro; erro é caminho que só difere de um
+// existente por acento/maiúscula/pontuação, ou repo com nome errado.
+async function validarCaminho(env, dono, repo, caminho) {
+  const vRepo = validarNomeRepo(repo);
+  if (!vRepo.ok) return vRepo;
+  const registro = await carregarRegistro(env);
+  if (!registro || !registro.repositorios) {
+    return { ok: true, repo, caminho, aviso: "registro de arquivos indisponível agora; conferido só o nome do repositório" };
+  }
+  const entrada = registro.repositorios[(dono || "korvil-app") + "/" + repo];
+  if (!entrada) {
+    return { ok: false, escrito: repo, sugestao: null,
+      erro: '"' + (dono || "korvil-app") + "/" + repo + '" não está no registro de nomes exatos' };
+  }
+  if (!caminho) return { ok: true, repo, totalArquivos: entrada.total };
+  const arquivos = entrada.arquivos || [];
+  const pastas = entrada.pastas || [];
+  if (arquivos.includes(caminho) || pastas.includes(caminho)) {
+    return { ok: true, repo, caminho, existe: true };
+  }
+  const limpo = nomeLimpo(caminho);
+  const parecido = arquivos.concat(pastas).find((p) => nomeLimpo(p) === limpo);
+  if (parecido) {
+    return { ok: false, escrito: caminho, sugestao: parecido,
+      erro: '"' + caminho + '" não é o nome exato; no repositório ' + repo +
+        ' o nome exato é "' + parecido + '"' };
+  }
+  let melhor = null, menor = 99;
+  for (const p of arquivos) {
+    const dist = distancia(caminho.toLowerCase(), p.toLowerCase());
+    if (dist < menor) { menor = dist; melhor = p; }
+  }
+  return { ok: true, repo, caminho, existe: false,
+    sugestao: menor <= 3 ? melhor : null,
+    aviso: menor <= 3
+      ? 'arquivo novo; o nome exato mais próximo que já existe é "' + melhor + '"'
+      : "arquivo novo neste repositório" };
+}
+
+// POST /nomes { codigo, nome } ou { codigo, dono?, repo, caminho? }
+async function nomes(env, codigo, pedido) {
+  const conferencia = await conferirCodigo(env, codigo);
+  if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
+  if (pedido.repo || pedido.caminho) {
+    const v = await validarCaminho(env, pedido.dono, pedido.repo, pedido.caminho);
+    return json(v, v.ok ? 200 : 400);
+  }
+  const v = validarNomeRepo(pedido.nome || "");
+  return json(v, v.ok ? 200 : 400);
 }
 
 // ---------- utilidades de bytes / base64 ----------
@@ -265,7 +437,7 @@ async function guardar(env, pedido) {
     if (item === appIdItem) continue;
     const nomeIA = acharIA(item.nome);
     const ehGithub = /github/i.test(item.nome) || provedorDaChave(item.valor) === "github-app";
-    const nome = ehGithub ? "GitHub App S.O.K." : (nomeIA || item.nome || "sem nome");
+    const nome = ehGithub ? "GitHub App sok" : (nomeIA || item.nome || "sem nome");
     const provedor = provedorDaChave(item.valor);
     const teste = await testarChave(env, provedor, item.valor,
       { appId: appIdItem ? appIdItem.valor : conteudo.__github_app_id });
@@ -281,7 +453,7 @@ async function guardar(env, pedido) {
   }
   if (appIdItem && !lidos.some((i) => provedorDaChave(i.valor) === "github-app")) {
     conteudo.__github_app_id = appIdItem.valor;
-    itens.push({ nome: "GitHub App S.O.K.", provedor: "github-app", ok: false,
+    itens.push({ nome: "GitHub App sok", provedor: "github-app", ok: false,
       estado: "vermelho", motivo: "App ID guardado; falta a chave privada .pem para testar" });
   }
 
@@ -380,7 +552,7 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
   return json({ erro: "nenhuma API respondeu; confira o estado no cofre", ia: nomeIA, tentativas }, 502);
 }
 
-// ---------- GitHub App S.O.K.: JWT RS256 + token de instalação ----------
+// ---------- GitHub App sok: JWT RS256 + token de instalação ----------
 function cabecalhosGithub(token) {
   return { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
     "User-Agent": "KORVIL-konector", "Content-Type": "application/json" };
@@ -432,14 +604,14 @@ async function tokenGithub(env, cofre) {
     if (!r.ok) throw new Error("instalações do GitHub App: " + r.status);
     const instalacoes = await r.json();
     const inst = instalacoes.find((i) => i.account && i.account.login === "korvil-app") || instalacoes[0];
-    if (!inst) throw new Error("GitHub App S.O.K. ainda não instalado nos repositórios");
+    if (!inst) throw new Error("GitHub App sok ainda não instalado nos repositórios");
     const r2 = await fetch("https://api.github.com/app/installations/" + inst.id + "/access_tokens",
       { method: "POST", headers: cabecalhosGithub(jwt) });
     if (!r2.ok) throw new Error("token de instalação: " + r2.status);
     return (await r2.json()).token;
   }
   if (env.GITHUB_TOKEN || env.CHAVE_K_SOK) return env.GITHUB_TOKEN || env.CHAVE_K_SOK;
-  throw new Error("GitHub App S.O.K. ainda não entrou pela tela segura");
+  throw new Error("GitHub App sok ainda não entrou pela tela segura");
 }
 
 async function executarGithub(env, codigo, pedido) {
@@ -463,6 +635,11 @@ async function executarGithub(env, codigo, pedido) {
 
   const repo = pedido.repo, caminho = pedido.caminho;
   if (!repo || !caminho) return json({ erro: "mande repo e caminho" }, 400);
+  const vNome = await validarCaminho(env, dono, repo, caminho);
+  if (!vNome.ok) {
+    return json({ erro: "nome errado, nada foi feito", detalhe: vNome.erro,
+      sugestao: vNome.sugestao }, 400);
+  }
   const base = "https://api.github.com/repos/" + dono + "/" + repo + "/contents/" +
     caminho.split("/").map(encodeURIComponent).join("/");
 
@@ -489,29 +666,42 @@ async function executarGithub(env, codigo, pedido) {
     commit: d.commit && d.commit.sha, link: d.content && d.content.html_url });
 }
 
-// ---------- comando KOD: K- Gênesis konector Kai K-B.D Kor K- ----------
+// ---------- comando kod: K- genesis konector kai kbd kor K- ----------
+// No comando valem só os nomes exatos dos repositórios. Nome bonito/com
+// acento (genesis, kbd, konversa) é erro reconhecido, com sugestão do
+// nome exato e o comando corrigido pronto.
 function lerComandoK(texto) {
   const bruto = String(texto || "").trim();
-  const m = bruto.match(/^K-\s*(.*?)\s*K-$/s) || bruto.match(/^K-\s*(.*)$/s);
+  const m = bruto.match(/^K-\s*([\s\S]*?)\s*K-$/) || bruto.match(/^K-\s*([\s\S]*)$/);
   if (!m) return null;
-  const partes = m[1].split(/\bkonector\b/i).map((p) => p.trim()).filter(Boolean);
-  const nomes = [];
-  const resto = [];
-  const conhecidos = Object.keys(IAS).sort((a, b) => b.length - a.length);
-  for (const parte of partes) {
-    let sobra = " " + parte.replace(/\+/g, " ") + " ";
-    const achados = [];
-    for (const nome of conhecidos) {
-      const padrao = new RegExp("\\b" + nome.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b", "i");
-      const m2 = sobra.match(padrao);
-      if (m2) { achados.push({ nome, pos: m2.index }); sobra = sobra.replace(padrao, " "); }
+  const partes = m[1].split(/\bkonector\b/i).map((x) => x.trim()).filter(Boolean);
+  const repos = [], erros = [], resto = [], corrigido = [];
+  partes.forEach((parte, indiceParte) => {
+    if (indiceParte > 0) corrigido.push("konector");
+    for (const palavra of parte.replace(/\+/g, " ").split(/\s+/).filter(Boolean)) {
+      const v = validarNomeRepo(palavra);
+      if (v.ok) {
+        if (!repos.includes(v.repo)) repos.push(v.repo);
+        corrigido.push(v.repo);
+      } else if (v.sugestao && (nomeLimpo(palavra) === nomeLimpo(v.sugestao) ||
+          BONITO_PARA_REPO[nomeLimpo(palavra)])) {
+        erros.push(v);
+        if (!repos.includes(v.sugestao)) repos.push(v.sugestao);
+        corrigido.push(v.sugestao);
+      } else {
+        resto.push(palavra);
+        corrigido.push(palavra);
+      }
     }
-    achados.sort((a, b) => a.pos - b.pos);
-    for (const a of achados) if (!nomes.includes(a.nome)) nomes.push(a.nome);
-    const limpo = sobra.replace(/\s+/g, " ").trim();
-    if (limpo) resto.push(limpo);
-  }
-  return { ias: nomes, descricao: resto.join(" ").trim(), conecta: partes.length > 1 };
+  });
+  // Nome bonito da IA de cada repo, só para mostrar/falar.
+  const ias = repos.map((repo) => {
+    const bonito = Object.keys(REPO_DA_IA).find((b) => REPO_DA_IA[b] === repo);
+    return bonito || repo;
+  });
+  return { repos, ias, descricao: resto.join(" ").trim(),
+    conecta: partes.length > 1, erros,
+    comandoCorrigido: "K- " + corrigido.join(" ") + " K-" };
 }
 
 // ---------- prompt da tela publicada -> Workers AI -> código de volta ----------
@@ -522,8 +712,34 @@ async function promptCloudflare(env, codigo, pedido) {
   if (!prompt) return json({ erro: "cole o prompt" }, 400);
   if (!env.AI) return json({ erro: "binding AI (Workers AI) não ligado no Worker" }, 501);
 
+  // Nomes exatos antes de criar/ativar: nome bonito/com acento citado no
+  // prompt e destino de salvamento errado são reconhecidos e apontados.
+  const errosNomes = [];
+  for (const palavra of prompt.split(/[^\p{L}\p{N}._-]+/u).filter(Boolean)) {
+    const v = validarNomeRepo(palavra);
+    if (!v.ok && v.sugestao && BONITO_PARA_REPO[nomeLimpo(palavra)] &&
+        !errosNomes.some((e) => e.escrito === palavra)) errosNomes.push(v);
+  }
+  if (pedido.salvar && pedido.salvar.repo) {
+    const vSalvar = await validarCaminho(env, pedido.salvar.dono,
+      pedido.salvar.repo, pedido.salvar.caminho);
+    if (!vSalvar.ok) {
+      return json({ feito: false, erro: "nome errado, nada foi criado nem ativado",
+        errosNomes: errosNomes.concat([vSalvar]) }, 400);
+    }
+  }
+
   const instrucao =
     "Você é o konector do KORVIL rodando dentro do Cloudflare (Workers AI). " +
+    "REGRA DOS NOMES EXATOS: no código e nos comandos use só os nomes " +
+    "exatos dos repositórios, como são no GitHub, sem acento (genesis, " +
+    "sok, alfa, kor, kbd, klone, konversa, kod, armageddon, forja, " +
+    "komfome, kai, keditor, apocalipse, omega, kl, kuantus, sistemak, " +
+    "ktp, kafortunado, kalma). Nome bonito/com acento (genesis, kbd, " +
+    "konversa) é só para falar/mostrar. Os nomes exatos de cada arquivo " +
+    "de cada repositório estão no registro konector/registro-arquivos.json " +
+    "do repo kod; se um nome citado não existir exatamente assim, aponte " +
+    "o erro e sugira o nome exato antes de criar qualquer coisa. " +
     "O criador colou um prompt na tela publicada. Interprete, gere o código " +
     "completo e o plano de ativação em português do Brasil, direto e prático. " +
     "Regras que nunca quebram: nenhuma chave ou token em código, página ou " +
@@ -535,8 +751,11 @@ async function promptCloudflare(env, codigo, pedido) {
   try { resposta = await chamarWorkersAI(env, instrucao, prompt); }
   catch (e) { return json({ erro: "Workers AI não respondeu: " + e.message }, 502); }
 
-  const saida = { feito: true, resposta, codigo: resposta,
-    estado: "gerado pelo Workers AI dentro do korvil-konector" };
+  const saida = { feito: true, resposta, codigo: resposta, errosNomes,
+    estado: "gerado pelo Workers AI dentro do korvil-konector" +
+      (errosNomes.length
+        ? "; atenção: " + errosNomes.map((e) => e.erro).join("; ")
+        : "") };
 
   // Se o prompt pedir para salvar num repositório, cria/ativa via GitHub App.
   if (pedido.salvar && pedido.salvar.repo && pedido.salvar.caminho) {
@@ -563,9 +782,12 @@ export default {
         vault: !!env.VAULT,
         workersai: env.AI ? "ligado" : "desligado",
         ias: Object.keys(IAS),
+        reposExatos: REPOS_EXATOS,
+        registroNomesExatos: env.REGISTRO_URL || REGISTRO_URL_PADRAO,
         rotas: ["GET /health", "POST /guardar {codigo, tudo}", "POST /estado {codigo}",
           "POST /conversar {codigo, ia, texto}", "POST /comando {codigo, comando, texto}",
           "POST /prompt {codigo, prompt, salvar?{repo,caminho}}",
+          "POST /nomes {codigo, nome} ou {codigo, repo, caminho}",
           "POST /github {codigo, acao, repo, caminho, conteudo}"],
       });
     }
@@ -576,19 +798,25 @@ export default {
     const codigo = String(pedido.codigo || request.headers.get("X-Korvil-Code") || "");
 
     if (url.pathname === "/guardar") return guardar(env, pedido);
+    if (url.pathname === "/nomes") return nomes(env, codigo, pedido);
     if (url.pathname === "/prompt") return promptCloudflare(env, codigo, pedido);
     if (url.pathname === "/estado") return estado(env, codigo);
     if (url.pathname === "/github") return executarGithub(env, codigo, pedido);
     if (url.pathname === "/comando") {
       const comando = lerComandoK(pedido.comando || pedido.texto || "");
-      if (!comando || !comando.ias.length) return json({ erro: "comando KOD não reconhecido" }, 400);
+      if (!comando || !comando.repos.length) return json({ erro: "comando kod não reconhecido" }, 400);
+      if (comando.erros.length) {
+        return json({ feito: false,
+          erro: "nome errado no comando: no kod valem só os nomes exatos dos repositórios",
+          erros: comando.erros, comandoCorrigido: comando.comandoCorrigido }, 400);
+      }
       const texto = String(pedido.texto || comando.descricao || "").trim() ||
         "Execute a conexão pedida no comando.";
       return conversar(env, codigo, comando.ias[0], texto,
-        "Comando KOD ligando: " + comando.ias.join(", ") + ".");
+        "Comando kod ligando os repositórios: " + comando.repos.join(", ") + ".");
     }
     if (url.pathname === "/conversar") {
-      const nomeIA = acharIA(pedido.ia || "K-ONVERSA") || "K-ONVERSA";
+      const nomeIA = acharIA(pedido.ia || "konversa") || "konversa";
       const texto = String(pedido.texto || "").trim();
       if (!texto) return json({ erro: "mande o texto" }, 400);
       return conversar(env, codigo, nomeIA, texto, pedido.contexto || "");
