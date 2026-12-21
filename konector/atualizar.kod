@@ -1,0 +1,22 @@
+KOD K-konector atualizar
+
+// Atualização automática permanente do konector, na linguagem KOD.
+// O konector sempre ativa e adiciona automaticamente todas as coisas
+// novas que forem adicionadas nos repositórios, sempre atualizando.
+// Sem token do usuário, só nomes: nenhum conteúdo, nenhuma chave.
+
+contas korvil-app sistemak
+intervalo de hora em hora
+ativacao automatica permanente
+
+KORVIL K-konector Gênesis S.O.K. Estrutuário ALFA Kor K-B.D K-LONE K-ONVERSA KOD Armagedom Forja K-OMFOME Kai K-EDITOR Escrituário Apocalipse Ômega K.L K-UANTUS KORVIL SISTEMA K K-TP K-AFORTUNADO K-ALMA [atualizar]
+
+regra adicionar o novo sem apagar nada
+regra o que sumir fica marcado em sumidos, nao excluido do registro
+regra todas acompanham todos os acontecimentos
+regra offline usa a ultima versao guardada no aparelho
+
+// Quem executa: atualizar.js, pelo GitHub Actions do repositório kod
+// (.github/workflows/konector-atualizar.yml) de hora em hora e manual,
+// e a página do konector ao abrir online busca a versão nova do
+// registro e guarda em cache para offline.

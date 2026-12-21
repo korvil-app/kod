@@ -38,3 +38,15 @@ O símbolo **K-** marca conectado (azul na interface) e os nomes seguintes entra
 Dentro de cada pasta de função: `<função>.kod` com a ativação do konector no formato KOD, `<função>.js` com o código funcionando, `index.html` com a parte visual e `README.md` explicando. Todos universais, para qualquer IA, API, repositório, arquivo e função.
 
 Nenhuma chave, token ou senha em código ou repositório: só nomes das APIs. As chaves ficam no cofre do Cloudflare.
+
+## Nomes dos arquivos e atualização automática
+
+Não precisa colocar os códigos em si dentro do konector, nem o nome do konector em cada arquivo em cada repositório. Só os **NOMES** dos códigos/arquivos e os **CAMINHOS** (repositório + caminho), que fica bem mais fácil e leve: `registro-arquivos.json` guarda só nome + caminho + repo dono de todos os arquivos dos 33 repositórios (27 de korvil-app + 6 de sistemak), nenhum conteúdo de código dos outros repositórios, nenhuma chave, sem token no funcionamento. A interface busca por nome de arquivo, repositório ou IA com reconhecimento automático e gera a linha KOD de conexão.
+
+O konector **sempre ativa e adiciona automaticamente todas as coisas novas** que forem adicionadas nos repositórios, sempre atualizando:
+
+- `atualizar.kod` + `atualizar.js` — as configurações e o código da atualização, na linguagem KOD: relista os repositórios públicos das duas contas e os nomes dos arquivos, regenera `registro-arquivos.json` e `registro.json` só adicionando o que é novo (nunca apaga nomes, combinações nem eventos; o que sumir fica marcado em `sumidos`, não excluído do registro).
+- `.github/workflows/konector-atualizar.yml` no repositório kod — GitHub Actions agendado de hora em hora e manual: roda o `atualizar.js` e commita de volta se mudou. Sem token do usuário: só o token automático do próprio Actions.
+- Ao abrir a página online, ela busca a versão nova do registro, mostra "atualizado em" e o que entrou de novo em azul, e guarda em cache (`sw.js`).
+
+Automático de verdade pelo Actions + abertura da página; offline usa a última versão guardada no aparelho.

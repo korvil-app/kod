@@ -60,6 +60,12 @@ select,input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px so
 <div id="grafoResumo"></div>
 <div id="grafoPainel"></div>
 </section>
+<section class="largo"><h2>Arquivos de todos os repositórios — só os nomes, dentro do konector</h2>
+<p>Os nomes dos repositórios e dos arquivos de cada coisa ficam implantados aqui dentro, no <code>registro-arquivos.json</code> do konector: só nomes e caminhos, nenhum conteúdo, nenhuma chave, sem token. Não precisa colocar o nome do konector em cada arquivo em cada repositório — é este arquivo de nomes que conecta. Busque por nome de arquivo, repositório ou IA, com reconhecimento automático; depois de abrir uma vez, a busca funciona offline pelo cache.</p>
+<label>Buscar arquivo, repositório ou IA<input type="text" id="buscaArquivos" placeholder="ex.: multi-cameras, konector/index.html, Kai, sok"></label>
+<div id="resumoArquivos"><p>Carregando os nomes dos arquivos…</p></div>
+<div id="resultadoArquivos"></div>
+</section>
 <section class="largo"><h2>Combinações — acumulam, nunca apagam</h2>
 <p>TODAS acompanham todos os acontecimentos e todas podem usar a função de cada uma. Se uma usar uma função com outra, vira uma combinação; com outra e mais outra, vira outra combinação — sem excluir as outras, só adicionando mais combinações diferentes: combinações acumulam, nunca substituem nem apagam. Cada função e cada arquivo fica dentro do seu próprio repositório; o konector só chama/ativa essa função de conexão, já automático para sempre: ativação permanente, não precisa reativar.</p>
 <p><span class="conectado">Ativação permanente:</span> o konector já está ativado automático para sempre, não precisa reativar. Cada função fica no seu próprio repositório; o konector só chama/ativa.</p>
@@ -167,6 +173,62 @@ document.getElementById("baixarGerado").onclick=function(){baixar("konector.kod"
     mostrar();
   };
   mostrar();
+})();
+// Busca nos nomes dos arquivos de todos os repositórios, implantados no
+// registro-arquivos.json dentro do konector: só nomes, sem token, offline
+// pelo cache do sw.js depois de abrir uma vez. Reconhecimento automático:
+// casa nome de arquivo, caminho, repositório e IA dona do repositório.
+(function(){
+  var dados=null, indice=[];
+  var donoPorRepo={};
+  Object.keys(REGISTRO.repo_dono||{}).forEach(function(ia){donoPorRepo["korvil-app/"+REGISTRO.repo_dono[ia]]=ia;});
+  function norm(s){return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+  function linhaDe(repo,arq){
+    var ia=donoPorRepo[repo]||"KOD";
+    return ia+" K-konector "+repo+" "+arq+" [ponte]";
+  }
+  function mostrarResumo(){
+    var repos=Object.keys(dados.repositorios).sort();
+    var novos=dados.ultimos_novos||[];
+    document.getElementById("resumoArquivos").innerHTML=
+      "<p><span class=\"conectado\">"+dados.total_repositorios+" repositórios</span> · "+
+      "<span class=\"conectado\">"+dados.total_arquivos+" nomes de arquivos</span> implantados no konector, só nome + caminho + repo dono, nenhum conteúdo de código. Atualização automática permanente: tudo que for adicionado nos repositórios entra sozinho, sempre atualizando. Atualizado em "+esc(dados.gerado_em||"")+".</p>"+
+      (novos.length?"<p>Entrou de novo: "+novos.slice(0,50).map(function(n){return '<span class="conectado">'+esc(n)+'</span>';}).join(" · ")+"</p>":"")+
+      repos.map(function(r){return '<div class="card"><b>'+esc(r)+'</b><span>'+
+        dados.repositorios[r].total+' arquivos · '+(donoPorRepo[r]?"IA: "+esc(donoPorRepo[r]):"")+
+        '</span><span>'+esc(donoPorRepo[r]||"KOD")+' <span class="conectado">K-konector</span> '+esc(r)+'</span></div>';}).join("");
+  }
+  function buscar(){
+    var q=norm(document.getElementById("buscaArquivos").value.trim());
+    var caixa=document.getElementById("resultadoArquivos");
+    if(!dados){caixa.innerHTML="<p>Carregando os nomes…</p>";return;}
+    if(!q){caixa.innerHTML="";return;}
+    var achados=[];
+    for(var i=0;i<indice.length&&achados.length<50;i++){
+      if(indice[i].busca.indexOf(q)>=0)achados.push(indice[i]);
+    }
+    caixa.innerHTML="<p>"+achados.length+(achados.length===50?"+":"")+" resultado(s) para “"+esc(q)+"”:</p>"+
+      achados.map(function(a){
+        return '<div class="card"><b>'+esc(a.arquivo)+'</b><span>Repositório: '+esc(a.repo)+
+          ' ('+dados.repositorios[a.repo].total+' arquivos)'+(donoPorRepo[a.repo]?" · IA: "+esc(donoPorRepo[a.repo]):"")+
+          '</span><span>'+esc(donoPorRepo[a.repo]||"KOD")+' <span class="conectado">K-konector</span> '+
+          esc(a.repo)+' <span class="conectado">'+esc(a.arquivo)+'</span> [ponte]</span></div>';
+      }).join("");
+    return achados;
+  }
+  document.getElementById("buscaArquivos").addEventListener("input",buscar);
+  fetch("registro-arquivos.json").then(function(r){return r.json();}).then(function(d){
+    dados=d;
+    Object.keys(d.repositorios).forEach(function(repo){
+      d.repositorios[repo].arquivos.forEach(function(arq){
+        indice.push({repo:repo,arquivo:arq,busca:norm(repo+" "+arq+" "+(donoPorRepo[repo]||""))});
+      });
+    });
+    mostrarResumo();buscar();
+  }).catch(function(){
+    document.getElementById("resumoArquivos").innerHTML="<p>Ainda não carregou os nomes dos arquivos: abra uma vez com internet para guardar no aparelho; depois a busca funciona offline.</p>";
+  });
+  window.__konectorBuscaArquivos={buscar:buscar,linhaDe:linhaDe,pronto:function(){return !!dados;}};
 })();
 // exemplo inicial: Gênesis K-konector Kai K-B.D Kor
 origemEl.value="Gênesis";
