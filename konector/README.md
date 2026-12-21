@@ -56,3 +56,44 @@ Automático de verdade pelo Actions + abertura da página; offline usa a última
 ## A linguagem KOD
 
 A linguagem KOD é exatamente a combinação de todas as linguagens possíveis — Node, Python, JavaScript, C++ e todas as outras — tudo combinado do que for precisar e for útil para usar na linguagem KOD. O konector reconhece a linguagem de cada arquivo pelo nome/caminho/extensão (`reconhecerLinguagem` em `konector.js`, mostrado na busca da interface) e combina a linguagem certa de cada um na conexão, sem precisar copiar o código: só nome + caminho + repo dono.
+
+## Usar em qualquer página dele — plugin com uma linha
+
+O konector também é um **plugin implantável**: com uma linha de script em
+qualquer página dos sites publicados do KORVIL, qualquer caixa de
+digitar/chat da página passa a reconhecer o comando certo:
+
+```html
+<script src="https://korvil-app.github.io/kod/konector/plugin.js"></script>
+```
+
+O comando certo, só ativando pelo modo KOD, o símbolo **K-**:
+
+```
+Gênesis K-
+Gênesis K-konector Kai K-B.D Kor
+Kai K-konector korvil-app/kai multi-cameras.html [ponte]
+KORVIL K-konector Gênesis S.O.K. ALFA Kai [conexao]
+```
+
+- Ao digitar `K-`, aparece na hora o ícone do KORVIL (o K da marca, o mesmo
+  `icon.svg` da raiz do repositório kod) em azul, representando que o KOD
+  está funcionando/ativado, e o plugin sugere/completa `konector`.
+- Ao completar `K-konector` e os nomes seguintes (IAs, APIs, repositórios,
+  arquivos, função em `[ ]`), a conexão ativa em azul na própria
+  caixa/página, com reconhecimento automático; a combinação acumula, sem
+  apagar as anteriores.
+- Sem `K-`, não ativa. Sem token. Offline depois de abrir uma vez: o
+  `plugin.js` é um arquivo só, com os nomes implantados.
+
+**Limite honesto:** em sites/chats de terceiros onde ele não implanta o
+plugin, o comando sozinho não ativa — é só texto. Nas páginas dele com o
+plugin implantado, e nos chats com o Muse/K-A.I, o comando certo ativa.
+
+As lógicas completas ainda serão montadas depois; a estrutura já está
+pronta para recebê-las, sem inventar lógica nova agora:
+`window.KonectorPlugin.registrarLogica("nome", function (conexao) { ... })`
+registra uma lógica chamada a cada ativação com
+`{origem, destinos, funcoes, linhaKod}`; a página também recebe o evento
+`konector:ativado`. Na interface (`index.html`) o mesmo comando funciona no
+campo "Usar já — comando KOD: ative com K-".

@@ -24,6 +24,17 @@ select,input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px so
 .card b{display:block;font-size:16px}.card span{color:#a9c8e8;font-size:13px;display:block;margin:3px 0 8px;line-height:1.45}
 .card a.btn{padding:8px 10px;font-size:13px;margin:0 6px 6px 0}
 .largo{grid-column:1/-1}
+
+#comandoKod{border:2px solid #1e90ff;background:#04102a}
+#comandoLinha{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#iconeKorvil{width:64px;height:64px;flex:0 0 auto;border-radius:16px;opacity:.25;filter:grayscale(1);transition:all .2s}
+#iconeKorvil.ativo{opacity:1;filter:drop-shadow(0 0 14px #35b6ff)}
+#comandoKodInput{flex:1 1 260px;font-size:20px;padding:16px;margin:0}
+#estadoKod{font-size:16px;margin:10px 0 0}
+#sugestaoKonector{display:none;margin-top:10px}
+#sugestaoKonector button{background:#0b4f8a;font-size:18px}
+#comandoSaida{margin-top:12px;font-size:21px;line-height:1.5;word-break:break-word;background:#020617;padding:16px;border-radius:12px;min-height:64px}
+#comandoCombinacoes .card span{font-size:15px}
 </style>
 </head>
 <body>
@@ -40,6 +51,17 @@ select,input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px so
 <a class="btn" href="api-ia/index.html">API-IA: APIs de cada IA</a>
 </div>
 <main>
+<section class="largo" id="comandoKod"><h2>Usar já — comando KOD: ative com K-</h2>
+<p>Digite o nome da IA e o símbolo <span class="conectado">K-</span> (ex.: <code>Gênesis K-</code>): o ícone do KORVIL acende em azul, mostrando que o KOD está funcionando/ativado. Depois do K- coloque na frente o nome <span class="conectado">konector</span> e siga com os nomes das outras IAs, APIs, repositórios ou arquivos. Sem K-, não ativa. Sem token, offline depois de abrir uma vez.</p>
+<div id="comandoLinha"><svg id="iconeKorvil" viewBox="0 0 512 512" role="img" aria-label="Ícone do KORVIL — KOD"><rect width="512" height="512" rx="110" fill="#050010"/><circle cx="256" cy="256" r="190" fill="none" stroke="#22d3ee" stroke-width="18"/><text x="256" y="330" font-family="Arial" font-size="230" font-weight="900" fill="#ffffff" text-anchor="middle">K</text><path d="M330 90 L270 240 h55 L240 430 L390 210 h-60 L380 90 Z" fill="#7b2ff7"/></svg><input type="text" id="comandoKodInput" placeholder="Gênesis K-konector Kai K-B.D Kor" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+<p id="estadoKod">ative com K-</p>
+<div id="sugestaoKonector"><button id="aceitarKonector" type="button">K-<b>konector</b> — tocar para completar</button></div>
+<div id="comandoSaida"></div>
+<div class="botoes"><button id="copiarComando" type="button">Copiar código gerado</button>
+<button id="baixarComando" type="button">Baixar código gerado</button></div>
+<h2>Combinações do comando — acumulam, nunca apagam</h2>
+<div id="comandoCombinacoes"></div>
+</section>
 <section class="largo"><h2>Dois modos — sem token é o principal</h2>
 <p><span class="conectado">Sem token (principal, offline):</span> NÃO precisa token nem nada: só os códigos, as configurações e os nomes das coisas/das IAs implantados dentro do arquivo do konector (registro embutido) — é esse arquivo que conecta, lendo os nomes e conectando offline.</p>
 <p><span class="conectado">Com token (opcional):</span> Se um caso precisar de token, ativa de qualquer jeito pela opção com token: campo só na tela, nunca salvo em página, código ou repositório. A conexão nunca fica bloqueada esperando token.</p>
@@ -234,6 +256,94 @@ document.getElementById("baixarGerado").onclick=function(){baixar("konector.kod"
   });
   window.__konectorBuscaArquivos={buscar:buscar,linhaDe:linhaDe,pronto:function(){return !!dados;}};
 })();
+
+// Comando KOD: ativação só pelo símbolo K-. Ao digitar K-, o ícone do
+// KORVIL acende em azul (KOD funcionando/ativado) e sugere "konector";
+// completando K-konector e os nomes seguintes, reconhece automático,
+// mostra tudo conectado em azul, gera a linha e acumula a combinação.
+(function(){
+  var input=document.getElementById("comandoKodInput");
+  var icone=document.getElementById("iconeKorvil");
+  var estado=document.getElementById("estadoKod");
+  var sugestao=document.getElementById("sugestaoKonector");
+  var saida=document.getElementById("comandoSaida");
+  var listaEl=document.getElementById("comandoCombinacoes");
+  var nomesConhecidos=REGISTRO.ias.map(function(i){return i.nome;}).concat(REGISTRO.setores)
+    .concat(REGISTRO.apis.map(function(a){return a.nome;})).concat(REGISTRO.repositorios)
+    .concat(REGISTRO.funcoes).sort(function(a,b){return b.length-a.length;});
+  var combinacoes=[];
+  try{combinacoes=JSON.parse(localStorage.getItem("konector-combinacoes-comando")||"[]");}catch(e){combinacoes=[];}
+  (REGISTRO.combinacoes||[]).forEach(function(c){if(combinacoes.indexOf(c.linhaKod)<0)combinacoes.push(c.linhaKod);});
+  var linhaAtual="";
+  function mostrarCombinacoes(){
+    listaEl.innerHTML=combinacoes.map(function(l){
+      return '<div class="card"><span>'+esc(l).replace(/K-konector/g,'<span class="conectado">K-konector</span>')+'</span></div>';
+    }).join("");
+  }
+  function guardar(){
+    try{localStorage.setItem("konector-combinacoes-comando",JSON.stringify(combinacoes));}catch(e){}
+  }
+  function reconhecer(resto){
+    // Reconhecimento automático: casa nomes conhecidos (maior primeiro),
+    // função entre [ ], caminho de arquivo e qualquer outro nome.
+    var achados=[], texto=" "+resto.trim()+" ";
+    var funcoes=[];
+    texto=texto.replace(/\[([^\]]+)\]/g,function(m,f){funcoes.push(f.trim());return " ";});
+    nomesConhecidos.forEach(function(n){
+      var alvo=" "+n+" ";
+      if(texto.indexOf(alvo)>=0){achados.push(n);texto=texto.split(alvo).join("  ");}
+    });
+    texto.trim().split(/\s+/).filter(Boolean).forEach(function(t){achados.push(t);});
+    // mantém a ordem em que foram digitados
+    achados.sort(function(a,b){return resto.indexOf(a)-resto.indexOf(b);});
+    return {destinos:achados,funcoes:funcoes};
+  }
+  function analisar(){
+    var v=input.value;
+    var temK=v.indexOf("K-")>=0;
+    icone.className=temK?"ativo":"";
+    icone.id="iconeKorvil";
+    if(!temK){
+      estado.innerHTML="ative com <b>K-</b> — ex.: <code>Gênesis K-</code>";
+      sugestao.style.display="none";saida.innerHTML="";linhaAtual="";return;
+    }
+    var m=v.match(/^(.*?)\s*K-([A-Za-zÀ-ÿ]*)\s*(.*)$/);
+    var origem=(m[1]||"").trim()||"KORVIL";
+    var parcial=m[2]||"", resto=m[3]||"";
+    if("konector".indexOf(parcial.toLowerCase())!==0||parcial.toLowerCase()!=="konector"){
+      estado.innerHTML='<span class="conectado">KOD ativado</span> — agora coloque na frente o nome <span class="conectado">konector</span>';
+      sugestao.style.display="block";saida.innerHTML="";linhaAtual="";return;
+    }
+    sugestao.style.display="none";
+    var r=reconhecer(resto);
+    if(!r.destinos.length){
+      estado.innerHTML='<span class="conectado">KOD ativado: '+esc(origem)+' K-konector</span> — agora os nomes das outras IAs, APIs, repositórios ou arquivos';
+      saida.innerHTML=esc(origem)+' <span class="conectado">K-konector</span>';
+      linhaAtual="";return;
+    }
+    linhaAtual=gerar(origem,r.destinos,r.funcoes);
+    estado.innerHTML='<span class="conectado">KOD funcionando — conectado em azul, sem token</span>';
+    saida.innerHTML=esc(origem)+' <span class="conectado">K-konector</span> '+
+      r.destinos.map(function(n){return '<span class="conectado">'+esc(n)+'</span>';}).join(" ")+
+      (r.funcoes.length?' <span class="conectado">['+esc(r.funcoes.join("+"))+']</span>':"");
+    if(combinacoes.indexOf(linhaAtual)<0){combinacoes.push(linhaAtual);guardar();mostrarCombinacoes();}
+  }
+  function completar(){
+    input.value=input.value.replace(/K-[A-Za-zÀ-ÿ]*\s*$/,"K-konector ");
+    input.focus();analisar();
+  }
+  document.getElementById("aceitarKonector").onclick=completar;
+  input.addEventListener("input",analisar);
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Tab"&&sugestao.style.display==="block"){e.preventDefault();completar();}
+  });
+  document.getElementById("copiarComando").onclick=function(e){if(linhaAtual)copiar(linhaAtual,e.target);};
+  document.getElementById("baixarComando").onclick=function(){if(linhaAtual)baixar("konector.kod",linhaAtual+"\n");};
+  mostrarCombinacoes();analisar();
+  window.__konectorComando={analisar:analisar,linha:function(){return linhaAtual;},
+    combinacoes:function(){return combinacoes.slice();}};
+})();
+
 // exemplo inicial: Gênesis K-konector Kai K-B.D Kor
 origemEl.value="Gênesis";
 ["Kai","K-B.D","Kor"].forEach(function(n){var c=document.querySelector('.d[value="'+n+'"]');if(c)c.checked=true;});

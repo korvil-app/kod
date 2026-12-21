@@ -4,9 +4,9 @@
 // funcionam offline. O GitHub em si não é offline: o arquivo baixado/aberto
 // é que funciona offline. Online (APIs/repos) é ponte opcional por cima.
 // UNIVERSAL: guarda qualquer arquivo do konector, de qualquer função.
-var CACHE = "konector-kod-v3";
+var CACHE = "konector-kod-v4";
 var ARQUIVOS = ["./", "index.html", "konector.js", "grafo.js", "registro.json", "registro-arquivos.json",
-  "api-ia/index.html", "api-ia/reconhecer.js", "api-ia/api-ia.js", "api-ia/apis.json",
+  "plugin.js", "api-ia/index.html", "api-ia/reconhecer.js", "api-ia/api-ia.js", "api-ia/apis.json",
   "ponte/index.html", "ancora/index.html", "conexao/index.html",
   "combinacoes/index.html", "biblioteca/index.html"];
 self.addEventListener("install", function (e) {
