@@ -51,6 +51,42 @@ const CORS = {
   "Access-Control-Allow-Headers": "Content-Type",
 };
 
+
+// VOZES DE CADA IA também aqui no Cloudflare: personalização, tipo de
+// voz e modelo de voz de cada uma, a mesma configuração salva no
+// repositório konversa em vozes/vozes-personalizadas.json, para o
+// Worker já ter noção ao responder e ao gerar voz depois. O Kai leva a
+// voz personalizada do KORVIL. Limite honesto: a configuração é a mesma
+// em todo aparelho; a voz soar idêntica em qualquer aparelho só gerando
+// o áudio aqui no servidor (API/modelo de voz externo), porque cada
+// aparelho tem vozes próprias diferentes.
+const VOZES = {
+  "Gênesis": { genero: "feminina", pitch: 1.15, rate: 0.92, ambiente: "floresta", tipoDeVoz: "voz feminina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "S.O.K.": { genero: "masculina", pitch: 0.75, rate: 0.95, ambiente: "vento", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "Estrutuário": { genero: "masculina", pitch: 0.85, rate: 0.9, ambiente: "vento", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "ALFA": { genero: "masculina", pitch: 0.8, rate: 0.88, ambiente: "noite", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "Kor": { genero: "masculina", pitch: 0.95, rate: 1.05, ambiente: "vento", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K-B.D": { genero: "masculina", pitch: 1.0, rate: 1.15, ambiente: "nenhum", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K-LONE": { genero: "masculina", pitch: 1.05, rate: 0.95, ambiente: "floresta", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K-ONVERSA": { genero: "feminina", pitch: 1.1, rate: 1.0, ambiente: "chuva", tipoDeVoz: "voz feminina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "KOD": { genero: "masculina", pitch: 0.9, rate: 1.1, ambiente: "nenhum", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "Armagedom": { genero: "masculina", pitch: 0.55, rate: 0.85, ambiente: "vento", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "Forja": { genero: "masculina", pitch: 0.65, rate: 0.92, ambiente: "fogo", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K-OMFOME": { genero: "masculina", pitch: 0.7, rate: 1.08, ambiente: "nenhum", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "Kai": { genero: "masculina", pitch: 1.0, rate: 1.0, ambiente: "chuva", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz personalizada do KORVIL (tom gravado dele)" },
+  "K-EDITOR": { genero: "masculina", pitch: 1.08, rate: 1.12, ambiente: "nenhum", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "Escrituário": { genero: "feminina", pitch: 1.25, rate: 1.05, ambiente: "floresta", tipoDeVoz: "voz feminina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "Apocalipse": { genero: "masculina", pitch: 0.6, rate: 0.8, ambiente: "vento", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "Ômega": { genero: "masculina", pitch: 0.72, rate: 0.82, ambiente: "mar", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K.L": { genero: "feminina", pitch: 1.2, rate: 0.98, ambiente: "nenhum", tipoDeVoz: "voz feminina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K-UANTUS": { genero: "masculina", pitch: 0.88, rate: 1.02, ambiente: "mar", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "KORVIL": { genero: "masculina", pitch: 0.78, rate: 0.97, ambiente: "chuva", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "SISTEMA K": { genero: "masculina", pitch: 0.92, rate: 1.0, ambiente: "nenhum", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K-TP": { genero: "masculina", pitch: 1.02, rate: 1.18, ambiente: "vento", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K-AFORTUNADO": { genero: "masculina", pitch: 0.84, rate: 1.06, ambiente: "nenhum", tipoDeVoz: "voz masculina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+  "K-ALMA": { genero: "feminina", pitch: 1.3, rate: 0.9, ambiente: "mar", tipoDeVoz: "voz feminina do aparelho", modeloDeVoz: "voz do aparelho com tom e velocidade próprios" },
+};
+
 function json(obj, status) {
   return new Response(JSON.stringify(obj), {
     status: status || 200,
@@ -98,7 +134,13 @@ function instrucaoDaIA(nomeIA, contexto) {
     "máxima precisão, sem mudar o que ele pediu. Nunca faça nada grave " +
     "que prejudique arquivos ou projetos: só adicionar e organizar, nunca " +
     "apagar. Responda curto o bastante para ser falado em voz alta, a " +
-    "menos que ele peça detalhe." +
+    "menos que ele peça detalhe. Sua voz: " +
+    (VOZES[nomeIA]
+      ? VOZES[nomeIA].tipoDeVoz + ", tom " + VOZES[nomeIA].pitch +
+        ", velocidade " + VOZES[nomeIA].rate + ", modelo: " +
+        VOZES[nomeIA].modeloDeVoz + ", som de ambiente: " +
+        VOZES[nomeIA].ambiente + ". "
+      : "") +
     (contexto ? "\nConteúdos internos que você já tem:\n" + contexto : "");
 }
 
@@ -184,7 +226,7 @@ async function conversar(env, nomeIA, texto, contexto) {
     try {
       const resposta = await CHAMADAS[provedor](
         env, chave.valor, instrucaoDaIA(nomeIA, contexto), texto);
-      return { resposta, ia: nomeIA, apiUsada: nome, provedor, tentativas };
+      return { resposta, ia: nomeIA, apiUsada: nome, provedor, tentativas, voz: VOZES[nomeIA] || null };
     } catch (e) {
       tentativas.push(nome + " (" + provedor + "): " + e.message);
     }
