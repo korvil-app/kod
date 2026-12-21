@@ -66,6 +66,15 @@ GENESIS = chave-nova-da-genesis"></textarea>
   </section>
 
   <section class="card">
+    <label for="prompt">Prompt para o Cloudflare criar/ativar</label>
+    <textarea id="prompt" autocomplete="off" spellcheck="false" placeholder="Cole aqui o prompt. A tela envia direto para o konector no Cloudflare (rota /prompt, protegida pelo seu código), ele usa o Workers AI — a API do próprio Cloudflare — cria/ativa o que der e manda o código de volta aqui."></textarea>
+    <p class="hint">Nenhum token da API do Cloudflare fica nesta página: se ficasse, qualquer visitante leria e tomaria a conta. Quem fala com o Cloudflare é o Worker, depois do primeiro deploy.</p>
+    <button type="button" id="enviarPrompt" style="width:100%;background:linear-gradient(90deg,#0e7fd6,#35c4ff);color:#02101f;letter-spacing:1px">ENVIAR PROMPT AO CLOUDFLARE</button>
+    <label for="respostaPrompt" style="margin-top:12px">Código/resposta que voltou do Cloudflare</label>
+    <textarea id="respostaPrompt" readonly placeholder="Aqui aparece o código e o estado que o Cloudflare devolver."></textarea>
+  </section>
+
+  <section class="card">
     <label>Estado de cada IA</label>
     <ul id="estado"><li><span class="neutro">Nada enviado ainda.</span></li></ul>
   </section>
@@ -84,6 +93,9 @@ const botao = document.getElementById("ativar");
 const campoCodigo = document.getElementById("codigo");
 const campoTudo = document.getElementById("tudo");
 const lista = document.getElementById("estado");
+const campoPrompt = document.getElementById("prompt");
+const botaoPrompt = document.getElementById("enviarPrompt");
+const campoResposta = document.getElementById("respostaPrompt");
 
 function mostrarAviso(texto, ok) {
   aviso.textContent = texto;
@@ -96,7 +108,38 @@ if (!COFRE_CLOUDFLARE_URL) {
   botao.disabled = true;
   campoTudo.disabled = true;
   campoCodigo.disabled = true;
+  campoPrompt.disabled = true;
+  botaoPrompt.disabled = true;
 }
+
+botaoPrompt.addEventListener("click", async () => {
+  if (!COFRE_CLOUDFLARE_URL) return;
+  const codigo = campoCodigo.value.trim();
+  const prompt = campoPrompt.value.trim();
+  if (!codigo) { mostrarAviso("Digite seu código de acesso primeiro."); return; }
+  if (!prompt) { mostrarAviso("Cole o prompt primeiro."); return; }
+  botaoPrompt.disabled = true;
+  botaoPrompt.textContent = "ENVIANDO AO CLOUDFLARE...";
+  try {
+    const resposta = await fetch(COFRE_CLOUDFLARE_URL.replace(/\/$/, "") + "/prompt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ codigo, prompt })
+    });
+    const dados = await resposta.json().catch(() => ({}));
+    if (resposta.ok) {
+      campoResposta.value = dados.codigo || dados.resposta || "";
+      mostrarAviso("Cloudflare respondeu: " + (dados.estado || "feito") + ". O código voltou aqui embaixo.", true);
+    } else {
+      mostrarAviso("O konector recusou: " + (dados.erro || resposta.status) + ".");
+    }
+  } catch (e) {
+    mostrarAviso("Não consegui falar com o konector no Cloudflare: " + e.message);
+  } finally {
+    botaoPrompt.disabled = false;
+    botaoPrompt.textContent = "ENVIAR PROMPT AO CLOUDFLARE";
+  }
+});
 
 function desenharEstado(itens) {
   lista.innerHTML = "";

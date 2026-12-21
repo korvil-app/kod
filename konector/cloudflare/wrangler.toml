@@ -1,13 +1,21 @@
-# wrangler.toml — exemplo, só se for publicar pelo computador com o Wrangler.
-# Pelo site do Cloudflare não precisa deste arquivo: é colar o worker.js,
-# adicionar os secrets e publicar (ver LEIA-ME.md).
-# Nenhuma chave aqui: as chaves ficam como secrets no Cloudflare.
+# wrangler.toml — korvil-konector (publicar pelo computador, opcional).
+# Pelo painel do Cloudflare não precisa deste arquivo: é colar o worker.js,
+# ligar os bindings VAULT (KV) e AI (Workers AI) e publicar (ver README.md).
+# Nenhuma chave aqui: as chaves entram só pela tela segura, para o cofre
+# cifrado. Nunca colar chave ou token neste arquivo.
 
 name = "korvil-konector"
 main = "worker.js"
 compatibility_date = "2025-01-01"
 
-# Secrets (adicionar pelo site ou por: npx wrangler secret put NOME)
-# Gemini/AI Studio: KLONE, KONVERSA, OMEGA, FORJA, ALFA, KOR, KBD, KAI, SOK
-# OpenRouter: GENESIS, ARMAGEDOM, APOCALIPSE
-# GitHub (executar nos repositórios): GITHUB_TOKEN
+# Cofre cifrado (nomes + chaves aprovadas, AES-GCM com o KORVIL_CODE).
+# Criar uma vez: npx wrangler kv namespace create VAULT
+# e colar o id que ele devolver no lugar do texto abaixo.
+[[kv_namespaces]]
+binding = "VAULT"
+id = "COLE_O_ID_DO_KV"
+
+# API do próprio Cloudflare (Workers AI): setores e rota /prompt,
+# sem chave externa.
+[ai]
+binding = "AI"
