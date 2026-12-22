@@ -346,6 +346,16 @@
       falar(respOff.join(". "));
       return;
     }
+    mostrar("Entendendo você, chefe, e roteando pelo konector...");
+    try {
+      var ent = await chamar("/entender", { codigo: codigo(), texto: texto,
+        ia: nomes[0], confirmado: /\bconfirmo\b/i.test(texto) });
+      var respEnt = (ent.dona ? ent.dona + ": " : "") +
+        (ent.resposta || "feito") +
+        (ent.link ? "\n" + ent.link : "") +
+        (ent.perguntarUmaVez ? "\nResponda: confirmo" : "");
+      mostrar(respEnt); falar(ent.resposta || respEnt); return;
+    } catch (eEnt) { /* Worker antigo sem /entender: segue o caminho de antes */ }
     mostrar("Falando com " + nomes.join(", ") + " pelo konector...");
     var respostas = [];
     for (var i = 0; i < nomes.length; i++) {

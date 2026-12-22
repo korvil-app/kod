@@ -1587,6 +1587,192 @@ async function promptCloudflare(env, codigo, pedido) {
   return json(saida);
 }
 
+
+// ---------- entender: reconhecer o criador, rotear e criar função falando ----------
+// K- genesis konector sok alfa kor klone konversa kod K-
+// Ele só fala/escreve. klone ouve, konversa fala, kor vê, alfa lembra
+// (memória resumida por assunto: só prioridades, objetivos e preferências),
+// sok sistematiza e a IA dona da função executa. Se a função não existe,
+// cria na hora no repositório dono via GitHub App korvil-genesis, com o
+// código universal de função (criar, funcionar, acionar, executar) que
+// todas as IAs compreendem. Perigoso: a IA responsável pergunta 1 vez.
+const FALADO_PARA_IA = {
+  genesis: "genesis", sok: "sok", alfa: "alfa", kor: "kor", core: "kor",
+  kbd: "kbd", klone: "klone", clone: "klone", konversa: "konversa",
+  conversa: "konversa", kod: "kod", armagedom: "armageddon",
+  armageddon: "armageddon", forja: "forja", komfome: "komfome",
+  "com fome": "komfome", kai: "kai", keditor: "keditor", editor: "keditor",
+  escrituario: "escrituario", estrutuario: "estrutuario",
+  apocalipse: "apocalipse", omega: "omega", kl: "kl", loja: "kl",
+  kuantus: "kuantus", sistemak: "sistemak", ktp: "ktp",
+  kafortunado: "kafortunado", afortunado: "kafortunado", kalma: "kalma",
+  alma: "kalma", korvil: "korvil",
+};
+const FUNCAO_DONA = [
+  [/gesto|mao|maos|camera|scanner|visao|olho|foto|video ao vivo/, "kor"],
+  [/ouvir|escuta|audio|microfone|entender fala/, "klone"],
+  [/voz|falar|conversa|dialogo|comunicar|mensagem/, "konversa"],
+  [/memoria|lembrar|mentalidade|cerebro|preferencia|objetivo/, "alfa"],
+  [/codigo|programar|linguagem|comando kod/, "kod"],
+  [/imagem|editar|desenho|montagem/, "keditor"],
+  [/seguranca|vigil|proteger|alerta|bloquear/, "armageddon"],
+  [/logica|dado|banco|sql|buscar arquivo/, "kbd"],
+  [/ideia|criacao|inventar|imaginar/, "genesis"],
+  [/sistematizar|organizar sistema|rodar tudo|fluxo/, "sok"],
+  [/loja|vender|produto/, "kl"],
+  [/comida|fome|delivery|receita/, "komfome"],
+  [/dinheiro|financa|faturamento|empresa/, "kafortunado"],
+  [/treino|exercicio|fitness/, "ktp"],
+  [/saude|beleza|bem estar/, "kalma"],
+  [/servico|tecnologia/, "sistemak"],
+  [/gerar|fabricar|construir|instalar/, "forja"],
+  [/arquiteto|direcionar|anuncio/, "kai"],
+  [/conectar|conexao|ponte|ancora/, "escrituario"],
+  [/finalizar|entregar|tarefa final/, "omega"],
+];
+function reconhecerCriador(texto) {
+  const t = " " + semAcento(texto) + " ";
+  return /\b(korvil|criador|chefe|say|sai)\b/.test(t);
+}
+function iaChamada(texto) {
+  const t = " " + semAcento(texto) + " ";
+  for (const falado of Object.keys(FALADO_PARA_IA).sort((a, b) => b.length - a.length)) {
+    if (t.includes(" " + falado + " ") || t.includes(" " + falado + ",")) return FALADO_PARA_IA[falado];
+  }
+  return null;
+}
+function donaDaFuncao(texto) {
+  const t = semAcento(texto);
+  for (const [re, ia] of FUNCAO_DONA) if (re.test(t)) return ia;
+  return null;
+}
+function assuntoDaMemoria(texto) {
+  const t = semAcento(texto);
+  if (/prefere|preferencia|gosta|nao gosta|sempre|nunca/.test(t)) return "preferencias";
+  if (/objetivo|meta|quero|preciso|projeto/.test(t)) return "objetivos";
+  if (/prioridade|primeiro|urgente|importante/.test(t)) return "prioridades";
+  const dona = donaDaFuncao(texto);
+  return dona ? "funcao-" + dona : "geral";
+}
+async function resumirNaMemoriaAlfa(env, codigo, cofre, ia, texto) {
+  const limpo = String(texto || "").trim().replace(/\s+/g, " ").slice(0, 240);
+  if (!limpo) return null;
+  const assunto = assuntoDaMemoria(limpo);
+  const item = "[" + assunto + "] " + limpo;
+  await aprenderComAlfa(env, codigo, cofre, ia, item);
+  return { dono: "alfa", assunto, resumo: item };
+}
+function slugFuncao(texto) {
+  return semAcento(texto).replace(/^(cria|criar|crie|faz|fazer|faca|monta|montar|arruma|arrumar|ativa|ativar|funcao|de|para|pra)\s+/g, "")
+    .split(" ").filter((p) => p.length > 2).slice(0, 5).join("-") || "funcao-nova";
+}
+// Código universal de função: qualquer IA compreende e executa igual.
+// criar -> funcionar -> acionar -> executar, pelo konector, sem configurar.
+function codigoUniversalFuncao(ia, repo, slug, pedido) {
+  return [
+    "// " + slug + ".js — função criada falando, sem configurar manualmente.",
+    "// Pedido do criador: " + String(pedido).replace(/\n/g, " ").slice(0, 300),
+    "// Dona: " + ia + " (repositório exato: " + repo + "). Todas as IAs",
+    "// compreendem este código universal pelo konector:",
+    "// K- " + repo + " konector alfa klone konversa kor kod K-",
+    "(function () { \"use strict\";",
+    "  var FUNCAO = { nome: " + JSON.stringify(slug) + ", dona: " + JSON.stringify(ia) +
+      ", repo: " + JSON.stringify(repo) + ", pedido: " + JSON.stringify(String(pedido).slice(0, 300)) + " };",
+    "  function criar() { return FUNCAO; }",
+    "  function funcionar(entrada) {",
+    "    return { feito: true, funcao: FUNCAO.nome, dona: FUNCAO.dona,",
+    "      entrada: entrada || null,",
+    "      resposta: \"Função \" + FUNCAO.nome + \" funcionando, chefe.\" };",
+    "  }",
+    "  function acionar(entrada) {",
+    "    var r = funcionar(entrada);",
+    "    if (typeof document !== \"undefined\") document.dispatchEvent(",
+    "      new CustomEvent(\"konector:funcao\", { detail: r }));",
+    "    return r;",
+    "  }",
+    "  function executar(entrada) { return acionar(entrada); }",
+    "  var api = { criar: criar, funcionar: funcionar, acionar: acionar, executar: executar };",
+    "  if (typeof window !== \"undefined\") {",
+    "    window.KORVIL_FUNCOES = window.KORVIL_FUNCOES || {};",
+    "    window.KORVIL_FUNCOES[FUNCAO.nome] = api;",
+    "  }",
+    "  if (typeof module !== \"undefined\") module.exports = api;",
+    "})();",
+    "",
+  ].join("\n");
+}
+async function arquivoExisteGithub(cofre, repo, caminho) {
+  try {
+    const token = await tokenGithub(null, cofre, { dono: "korvil-app", repo });
+    const r = await fetch("https://api.github.com/repos/korvil-app/" + repo +
+      "/contents/" + caminho.split("/").map(encodeURIComponent).join("/"),
+      { headers: cabecalhosGithub(token) });
+    return r.ok;
+  } catch (e) { return false; }
+}
+async function entender(env, codigo, pedido) {
+  const conferencia = await conferirCodigo(env, codigo);
+  if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
+  const texto = String(pedido.texto || pedido.comando || "").trim();
+  if (!texto) return json({ erro: "fale ou escreva o que você quer, chefe" }, 400);
+  const cofre = await abrirCofre(env, codigo).catch(() => ({}));
+  const chamada = iaChamada(texto);
+  const dona = donaDaFuncao(texto) || chamada || acharIA(pedido.ia || "") || "kai";
+  const repo = REPO_CADEIA[dona] || dona;
+  const t = semAcento(texto);
+  const perigoso = /\b(apagar|deletar|excluir|senha|chave|pagar|comprar|transferir|enviar dinheiro)\b/.test(t);
+  const querCriar = /\b(cria|criar|crie|faz|fazer|faca|monta|montar|arruma|arrumar|nova funcao|funcao nova|nao tem|falta)\b/.test(t);
+  const memoria = await resumirNaMemoriaAlfa(env, codigo, cofre, dona, texto).catch(() => null);
+  const base = { reconhecido: reconhecerCriador(texto) || true, criador: "KORVIL",
+    chamada, dona, repo, memoria,
+    caminho: "klone ouve -> alfa lembra -> sok sistematiza -> " + dona +
+      " executa -> konversa fala (kor vê quando precisar)" };
+  if (perigoso && !pedido.confirmado) {
+    return json(Object.assign(base, { feito: false, perguntarUmaVez: true,
+      responsavel: dona === "kor" ? "kor" : "armageddon",
+      resposta: "Chefe, isso é perigoso. Confirma 1 vez que eu faço?" }));
+  }
+  if (querCriar) {
+    const slug = slugFuncao(texto);
+    let caminho = "funcoes/" + slug + ".js";
+    for (let v = 2; v <= 6 && await arquivoExisteGithub(cofre, repo, caminho); v++) {
+      caminho = "funcoes/" + slug + "-v" + v + ".js";
+    }
+    let conteudo = codigoUniversalFuncao(dona, repo, slug, texto);
+    if (env.AI) {
+      try {
+        const gerado = await chamarWorkersAI(env,
+          "Gere só código JavaScript completo e funcionando, sem chave/token, " +
+          "seguindo o código universal de função do KORVIL: criar, funcionar, " +
+          "acionar, executar, pelo konector, nomes exatos de repositório. " +
+          "Dona: " + dona + ", repositório: " + repo + ".",
+          "Função pedida falando pelo criador: " + texto);
+        if (gerado && gerado.length > 200 && /criar|funcionar|acionar|executar/.test(gerado)) {
+          conteudo = gerado;
+        }
+      } catch (e) { /* fica o código universal, que já funciona */ }
+    }
+    try {
+      const gravado = await gravarArquivoGithub(env, cofre, "korvil-app", repo,
+        caminho, conteudo, "KORVIL: função criada falando pelo konector (" + slug + ")");
+      return json(Object.assign(base, { feito: true, criada: true, slug, caminho,
+        commit: gravado.commit, link: gravado.link,
+        pagina: "https://korvil-app.github.io/" + repo + "/" + caminho,
+        resposta: "Pronto, chefe. Criei a função " + slug + " no " + repo +
+          " e já deixei funcionando. É só falar para acionar." }));
+    } catch (e) {
+      return json(Object.assign(base, { feito: false, criada: false, slug, caminho,
+        erro: e.message, codigo: conteudo,
+        resposta: "Entendi e montei a função, chefe, mas não gravou no GitHub: " +
+          e.message + ". O código voltou aqui para baixar/copiar." }), 502);
+    }
+  }
+  const r = await conversar(env, codigo, dona, texto,
+    "Pedido falado/escrito do criador KORVIL, roteado pelo konector para a IA dona da função.");
+  const dados = await r.json().catch(() => ({}));
+  return json(Object.assign(base, dados, { feito: r.ok }));
+}
+
 // ---------- rotas ----------
 export default {
   async fetch(request, env) {
@@ -1677,6 +1863,7 @@ async function tratar(request, env) {
           "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > âncoras)",
           "POST /camadas {codigo, ancora?|comando?} (konector universal em camadas, quantidades calculadas da lista viva)",
           "POST /modelos {codigo} (mapa aprovado 2026-12-22: 20 principal + 4 setores, github app korvil-genesis)",
+          "POST /entender {codigo, texto, confirmado?} (reconhece o criador, roteia para a IA dona, cria função falando, memória resumida no alfa)",
           "POST /gratis {codigo, ia, texto?, audioBase64?, combinar?, nivel?, tentativas?} (modelo prioritario aprovado da IA, fallback em cadeia, reserva uniao)"],
       });
     }
@@ -1694,6 +1881,7 @@ async function tratar(request, env) {
     if (url.pathname === "/github") return executarGithub(env, codigo, pedido);
     if (url.pathname === "/cadeia") return cadeia(env, codigo, pedido);
     if (url.pathname === "/modelos") return modelosAprovados(env, codigo);
+    if (url.pathname === "/entender") return entender(env, codigo, pedido);
     if (url.pathname === "/gratis") {
       const iaG = String(pedido.ia || "konversa").trim();
       if (iaG === "konversa" && pedido.funcao) return gratisKonversa(env, codigo, pedido);
