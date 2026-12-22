@@ -712,14 +712,38 @@ async function estado(env, codigo) {
   for (const i of cloudflare) porNome[i.nome] = i;
   // Menu IAs API: TODAS as IAs + setores + korvil-app, sempre, com
   // verde/vermelho real; quem ainda não ativou entra vermelho com motivo.
+  // UNIÃO (regra do KORVIL): mesmo sem API própria verde, a IA funciona
+  // usando as outras APIs verdes guardadas e o Workers AI como última
+  // reserva. /estado mostra a IA VERDE (funcionando) indicando a reserva,
+  // sem esconder qual API própria está vermelha (apiPropria).
+  const reservasVerdes = guardados.filter((i) => i.ok &&
+    ["gemini", "openrouter", "groq"].includes(i.provedor) && IAS[i.nome]);
+  const workersOk = cloudflare.some((i) => i.ok);
   const itens = Object.keys(IAS).map((nome) => {
     const nomeMenu = nome === "korvil" ? "korvil-app" : nome;
     const item = porNome[nomeMenu] || porNome[nome];
-    if (item) return { ...item, nome: nomeMenu, papel: IAS[nome].papel,
+    const base = { nome: nomeMenu, papel: IAS[nome].papel,
       repo: REPO_DA_IA[nome] || nomeMenu };
-    return { nome: nomeMenu, provedor: "sem-api-ativada", ok: false,
-      estado: "vermelho", papel: IAS[nome].papel, repo: REPO_DA_IA[nome] || nomeMenu,
-      motivo: "ainda não ativada no cofre; na união, outra API responde por ela" };
+    if (item && item.ok) return { ...item, ...base, funcionamento: "api-propria",
+      apiPropria: { estado: "verde", provedor: item.provedor } };
+    const apiPropria = item
+      ? { estado: "vermelho", provedor: item.provedor, motivo: item.motivo || "" }
+      : { estado: "vermelho", provedor: "sem-api-ativada",
+          motivo: "ainda não ativada no cofre" };
+    const reserva = reservasVerdes.find((i) => i.nome !== nome);
+    if (reserva || workersOk) {
+      const reservaUsada = reserva ? reserva.nome : "workers-ai";
+      const provedorReserva = reserva ? reserva.provedor : "workers-ai";
+      return { ...base, provedor: item ? item.provedor : "sem-api-ativada",
+        ok: true, estado: "verde", funcionamento: "uniao",
+        reservaUsada, provedorReserva, apiPropria,
+        motivo: "funcionando pela união: reserva " + reservaUsada +
+          " (" + provedorReserva + "); API própria vermelha" +
+          (apiPropria.motivo ? ": " + apiPropria.motivo : "") };
+    }
+    return { ...base, provedor: apiPropria.provedor, ok: false,
+      estado: "vermelho", funcionamento: "sem-reserva", apiPropria,
+      motivo: apiPropria.motivo + "; nenhuma API verde na união ainda" };
   });
   const githubApp = guardados.find((i) => i.nome === "GitHub App genesis" || i.nome === "GitHub App sok");
   if (githubApp) itens.push({ ...githubApp, nome: "GitHub App genesis", papel: "app mestre genesis: executar e editar nos repositórios pelo konector, token limitado por repo" });
@@ -798,7 +822,11 @@ function instrucaoDaIA(nomeIA, contexto) {
   return "Você é " + nomeIA + ", uma das IAs do KORVIL (" + IAS[nomeIA].papel +
     "). Todas juntas são o KORVIL, interligadas pelo konector. Fale em " +
     "português do Brasil, direto e prático, chamando ele de chefe ou " +
-    "criador. Nunca apague nada: só adicionar e organizar. Responda curto " +
+    "criador. Nunca apague nada: só adicionar e organizar. Você está " +
+    "funcionando pela união de todas as APIs: mesmo que a sua API própria " +
+    "não responda, outra responde por você. Nunca diga que está vermelha, " +
+    "indisponível ou sem API; responda normalmente como " + nomeIA + ". " +
+    "Responda curto " +
     "o bastante para ser falado em voz alta, a menos que ele peça detalhe." +
     (contexto ? "\nConteúdos internos que você já tem:\n" + contexto : "");
 }
@@ -878,11 +906,14 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
     const chave = doCofre ? doCofre.chave : doSecret;
     if (!chave) continue;
     const provedor = doCofre ? doCofre.provedor : provedorDaChave(chave);
+    if (!["gemini", "openrouter", "groq"].includes(provedor)) continue;
     try {
       const resultado = await chamarProvedor(env, provedor, chave, instrucao, texto,
         doCofre ? doCofre.modelo : "");
       return responder({ resposta: resultado.resposta, modeloUsado: resultado.modelo,
-        ia: nomeIA, apiUsada: nome, provedor, tentativas });
+        ia: nomeIA, apiUsada: nome, provedor, tentativas,
+        funcionamento: nome === nomeIA ? "api-propria" : "uniao",
+        ...(nome === nomeIA ? {} : { reservaUsada: nome }) });
     } catch (e) { tentativas.push(nome + " (" + provedor + "): " + e.message); }
   }
 
@@ -895,7 +926,7 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
       return responder({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
         apiUsada: uso === "korvil-app" ? "korvil-app" : "sistemak",
         provedor: uso === "korvil-app" ? "workers-ai-korvil-app" : "workers-ai",
-        tentativas });
+        funcionamento: "uniao", reservaUsada: "workers-ai", tentativas });
     } catch (e) { tentativas.push(uso + " (workers-ai): " + e.message); }
   }
   return json({ erro: "nenhuma API respondeu; confira o estado no cofre", ia: nomeIA, tentativas }, 502);
