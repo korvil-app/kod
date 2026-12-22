@@ -1,0 +1,21 @@
+# wrangler-setores.toml — referencia do segundo Worker korvil-setores.
+# Pelo painel do Cloudflare: criar Worker korvil-setores, colar o
+# worker-setores.js, ligar o binding AI (Workers AI) e publicar.
+# Nenhuma chave aqui. App ID + .pem do GitHub App korvil-genesis
+# ficam so no cofre do Worker principal korvil-konector (tela do
+# cofre), nunca neste arquivo, nunca em chat/codigo/repositorio.
+
+name = "korvil-setores"
+main = "worker-setores.js"
+compatibility_date = "2025-01-01"
+
+# Modelos gratis dos 4 setores (mesma cota da conta inteira).
+[ai]
+binding = "AI"
+
+# Interligacao pelo konector com o Worker principal (reserva uniao,
+# /github, /cadeia, /memoria, /camadas). Ligar no painel:
+# Settings > Bindings > Service binding: KONECTOR -> korvil-konector.
+# [[services]]
+# binding = "KONECTOR"
+# service = "korvil-konector"

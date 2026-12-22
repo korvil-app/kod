@@ -1011,6 +1011,126 @@ async function gratisKonversa(env, codigo, pedido) {
 }
 
 
+
+// ---------- mapa de modelos APROVADO por KORVIL em 2026-12-22 ----------
+// 1 modelo prioritario diferente por IA, todos gratis do Workers AI,
+// todos combinando em qualquer combinacao pelo konector. Economico:
+// simples = so a IA dona + prioritario; grande = combina so os
+// necessarios (combinar:[nomes exatos]); se um acabar, o proximo da
+// cadeia assume; offline proprio primeiro. Motor potente escondido
+// dentro do sok; korvil-app externo simples, so resultado/necessario.
+// Worker principal = 20 abaixo. Worker separado korvil-setores = 4
+// setores (worker-setores.js), interligado pelo konector. Cota gratis
+// e da conta inteira: os 2 Workers dividem 10.000 Neurons/dia.
+// GitHub App korvil-genesis tambem entra, nao fica de fora de nenhum
+// lugar: cadeia genesis -> sok -> alfa -> resto do corpo, interligado
+// pelo konector aos 2 Workers, reconhecendo repositorio/IA nova
+// automaticamente (listagem viva em /cadeia e /camadas). App ID + .pem
+// so na tela do cofre, nunca em chat/codigo/repositorio.
+const GITHUB_APP = "korvil-genesis";
+const MAPA_MODELOS_PRINCIPAL = {
+  genesis: "@cf/openai/gpt-oss-120b",
+  sok: "@cf/zai-org/glm-4.7-flash",
+  estrutuario: "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+  alfa: "@cf/google/gemma-4-26b-a4b-it",
+  kor: "@cf/meta/llama-3.2-11b-vision-instruct",
+  kbd: "@cf/baai/bge-m3",
+  klone: "@cf/openai/whisper-large-v3-turbo",
+  konversa: "@cf/myshell-ai/melotts",
+  kod: "@cf/qwen/qwen3-30b-a3b-fp8",
+  armageddon: "@cf/meta/llama-guard-3-8b",
+  forja: "@cf/mistralai/mistral-small-3.1-24b-instruct",
+  komfome: "@cf/meta/llama-3.2-3b-instruct",
+  kai: "@cf/meta/llama-4-scout-17b-16e-instruct",
+  keditor: "@cf/black-forest-labs/flux-1-schnell",
+  escrituario: "@cf/meta/m2m100-1.2b",
+  apocalipse: "@cf/ibm-granite/granite-4.0-h-micro",
+  omega: "@cf/qwen/qwq-32b",
+  "korvil-app": "@cf/deepseek-ai/deepseek-r1-distill-qwen-32b",
+  kl: "@cf/stabilityai/stable-diffusion-xl-base-1.0",
+  kuantus: "@cf/meta/llama-3.1-8b-instruct-fp8",
+};
+const MAPA_MODELOS_SETORES = {
+  sistemak: "@cf/meta/llama-3.2-1b-instruct",
+  ktp: "@cf/openai/gpt-oss-20b",
+  kafortunado: "@cf/qwen/qwen3.8-27b",
+  kalma: "@cf/openai/whisper",
+};
+const MAPA_MODELOS_APROVADO = { ...MAPA_MODELOS_PRINCIPAL, ...MAPA_MODELOS_SETORES };
+const ORDEM_MODELOS = Object.keys(MAPA_MODELOS_APROVADO);
+
+function cadeiaModelos(ia, pedido) {
+  const nomes = [];
+  const add = (n) => { if (MAPA_MODELOS_APROVADO[n] && !nomes.includes(n)) nomes.push(n); };
+  add(ia);
+  if (Array.isArray(pedido.combinar)) pedido.combinar.forEach(add);
+  if (pedido.nivel === "grande" && !pedido.combinar) ["alfa", "sok"].forEach(add);
+  const i = ORDEM_MODELOS.indexOf(ia);
+  for (let k = 1; k <= ORDEM_MODELOS.length; k++)
+    add(ORDEM_MODELOS[(i + k) % ORDEM_MODELOS.length]);
+  const max = Math.max(1, Math.min(pedido.tentativas || 3, nomes.length));
+  return nomes.slice(0, max);
+}
+
+function entradaDoModelo(modelo, ia, texto, pedido) {
+  if (modelo.includes("whisper")) {
+    if (!pedido.audioBase64) return null;
+    return { audio: Array.from(deB64(String(pedido.audioBase64))) };
+  }
+  if (modelo.includes("melotts")) return texto ? { prompt: texto, lang: pedido.idioma || "pt" } : null;
+  if (modelo.includes("bge-m3")) return texto ? { text: [texto] } : null;
+  if (modelo.includes("m2m100")) return texto ? { text: texto,
+    source_lang: pedido.de || "pt", target_lang: pedido.para || "en" } : null;
+  if (modelo.includes("flux-1-schnell") || modelo.includes("stable-diffusion"))
+    return texto ? { prompt: texto } : null;
+  if (!texto) return null;
+  return { messages: [
+    { role: "system", content: instrucaoDaIA(IAS[ia] ? ia : "korvil", "") },
+    { role: "user", content: texto }], max_tokens: 512 };
+}
+
+async function gratisMapa(env, codigo, pedido) {
+  const conferencia = await conferirCodigo(env, codigo);
+  if (conferencia !== "ok") return json({ erro: "codigo de acesso errado ou cofre vazio" }, 401);
+  const ia = String(pedido.ia || "").trim();
+  if (!(ia in MAPA_MODELOS_APROVADO))
+    return json({ erro: "nome fora do registro exato: " + ia, sugestao: ORDEM_MODELOS }, 400);
+  if (!env.AI) return json({ erro: "binding AI nao ligado", reserva: "uniao" }, 502);
+  const texto = String(pedido.texto || "").trim();
+  const erros = [];
+  for (const nome of cadeiaModelos(ia, pedido)) {
+    const modelo = MAPA_MODELOS_APROVADO[nome];
+    if (MODELOS_PAGOS_BLOQUEADOS.test(modelo)) continue;
+    const entrada = entradaDoModelo(modelo, ia, texto, pedido);
+    if (!entrada) { erros.push(nome + " " + modelo + ": entrada nao serve (texto/audio)"); continue; }
+    try {
+      const d = await env.AI.run(modelo, entrada);
+      const resposta = textoWorkersAI(d) ||
+        (d && (d.text || d.transcription || d.translated_text)) || "";
+      return json({ ok: true, ia, modeloPrioritario: MAPA_MODELOS_APROVADO[ia],
+        modeloUsado: modelo, iaDoModelo: nome, fonte: "cloudflare-gratis",
+        worker: nome in MAPA_MODELOS_SETORES ? "korvil-setores" : "korvil-konector",
+        githubApp: GITHUB_APP, resposta: String(resposta || ""),
+        audio: d && d.audio ? d.audio : undefined, erros });
+    } catch (e) { erros.push(nome + " " + modelo + ": " + (e && e.message ? e.message : String(e))); }
+  }
+  if (texto) return conversar(env, codigo, ia, texto, "");
+  return json({ ok: false, ia, reserva: "uniao", erros,
+    motivo: cotaAcabou(erros.join(" | "))
+      ? "cota gratis do dia acabou (renova 21:00 de Brasilia)" : erros.join(" | ") }, 502);
+}
+
+async function modelosAprovados(env, codigo) {
+  const conferencia = await conferirCodigo(env, codigo);
+  if (conferencia !== "ok") return json({ erro: "codigo de acesso errado ou cofre vazio" }, 401);
+  return json({ ok: true, aprovado: "2026-12-22", githubApp: GITHUB_APP,
+    cadeia: ["genesis", "sok", "alfa", "...resto do corpo"],
+    workers: { principal: "korvil-konector", setores: "korvil-setores" },
+    principal: MAPA_MODELOS_PRINCIPAL, setores: MAPA_MODELOS_SETORES,
+    regra: "simples = IA dona + prioritario; grande = combinar so os " +
+      "necessarios; acabou um, o proximo assume; offline proprio primeiro" });
+}
+
 // ---------- conexão universal > conexões mestres > konectores > pontes > âncoras ----------
 // Tabela compacta: uma linha cobre muitos modelos/IAs; uma função genérica
 // lê a árvore e executa por caminho (universal/voz/konversa/falar).
@@ -1540,6 +1660,9 @@ async function tratar(request, env) {
         cofre: reg ? "guardado" : "vazio",
         vault: !!env.VAULT,
         workersai: env.AI ? "ligado" : "desligado",
+        githubApp: GITHUB_APP,
+        modelosAprovados: MAPA_MODELOS_APROVADO,
+        workers: { principal: "korvil-konector", setores: "korvil-setores" },
         ias: Object.keys(IAS),
         reposExatos: REPOS_EXATOS,
         registroNomesExatos: env.REGISTRO_URL || REGISTRO_URL_PADRAO,
@@ -1552,7 +1675,9 @@ async function tratar(request, env) {
           "POST /cadeia {codigo, gravar?} (prompt em cadeia genesis -> sok -> alfa -> corpo, app mestre genesis)",
           "POST /gratis {codigo, ia:konversa, funcao: ouvir|falar|dialogo-rapido|dialogo-forte|comando|traducao|memoria|seguranca, texto?, audioBase64?} (K-ONVERSA grátis no Cloudflare; cota acabou cai na união)",
           "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > âncoras)",
-          "POST /camadas {codigo, ancora?|comando?} (konector universal em camadas, quantidades calculadas da lista viva)"],
+          "POST /camadas {codigo, ancora?|comando?} (konector universal em camadas, quantidades calculadas da lista viva)",
+          "POST /modelos {codigo} (mapa aprovado 2026-12-22: 20 principal + 4 setores, github app korvil-genesis)",
+          "POST /gratis {codigo, ia, texto?, audioBase64?, combinar?, nivel?, tentativas?} (modelo prioritario aprovado da IA, fallback em cadeia, reserva uniao)"],
       });
     }
 
@@ -1568,7 +1693,12 @@ async function tratar(request, env) {
     if (url.pathname === "/memoria") return memoriaAlfa(env, codigo, pedido);
     if (url.pathname === "/github") return executarGithub(env, codigo, pedido);
     if (url.pathname === "/cadeia") return cadeia(env, codigo, pedido);
-    if (url.pathname === "/gratis") return gratisKonversa(env, codigo, pedido);
+    if (url.pathname === "/modelos") return modelosAprovados(env, codigo);
+    if (url.pathname === "/gratis") {
+      const iaG = String(pedido.ia || "konversa").trim();
+      if (iaG === "konversa" && pedido.funcao) return gratisKonversa(env, codigo, pedido);
+      return gratisMapa(env, codigo, { ...pedido, ia: iaG });
+    }
     if (url.pathname === "/universal") return universal(env, codigo, pedido);
     if (url.pathname === "/camadas") return camadas(env, codigo, pedido);
     if (url.pathname === "/comando") {
