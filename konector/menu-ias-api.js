@@ -80,6 +80,17 @@
     "<label>Escolha uma ou várias IAs</label><div class=\"grade\" id=\"km-grade\"></div>" +
     "<div class=\"acoes\"><button type=\"button\" id=\"km-estado\">Ver verde/vermelho</button>" +
     "<button type=\"button\" id=\"km-todas\">Selecionar todas</button></div>" +
+    "<label>K-ONVERSA — escolher modelo grátis (fica salvo neste aparelho)</label>" +
+    "<div class=\"acoes\">" +
+    "<select id=\"km-ouvir-modelo\"><option value=\"aparelho\">Ouvir: aparelho</option>" +
+    "<option value=\"whisper-large-v3-turbo\">Ouvir: whisper-large-v3-turbo</option>" +
+    "<option value=\"whisper\">Ouvir: whisper</option></select>" +
+    "<select id=\"km-falar-modelo\"><option value=\"aparelho\">Falar: aparelho</option>" +
+    "<option value=\"melotts\">Falar: melotts</option>" +
+    "<option value=\"aura-1\">Falar: aura-1 (reserva)</option></select>" +
+    "<select id=\"km-dialogo-modelo\"><option value=\"dialogo-rapido\">Diálogo: glm-4.7-flash</option>" +
+    "<option value=\"dialogo-forte\">Diálogo forte: gemma-4 / gpt-oss-20b</option>" +
+    "<option value=\"comando\">Comando leve: llama-3.2</option></select></div>" +
     "<label for=\"km-texto\">Falar / pedir / criar / executar</label>" +
     "<textarea id=\"km-texto\" placeholder=\"Escreva normal, ou comando kod: K- genesis konector kai kbd kor K-\"></textarea>" +
     "<div class=\"acoes\">" +
@@ -103,6 +114,15 @@
   var saida = $("km-saida");
   function mostrar(texto) { saida.textContent = texto; }
   function codigo() { return $("km-codigo").value.trim(); }
+  ["km-ouvir-modelo", "km-falar-modelo", "km-dialogo-modelo"].forEach(function (id) {
+    var sel = $(id);
+    try { var salvo = localStorage.getItem("korvil-" + id); if (salvo) sel.value = salvo; } catch (e) {}
+    sel.addEventListener("change", function () {
+      try { localStorage.setItem("korvil-" + id, sel.value); } catch (e) {}
+      mostrar("Modelo escolhido e salvo neste aparelho: " + sel.options[sel.selectedIndex].text +
+        ". Não precisa ativar nada no painel do Cloudflare; o Worker chama pelo nome.");
+    });
+  });
 
   var grade = $("km-grade");
   var caixas = {};
@@ -291,6 +311,19 @@
   }
 
   function falar(texto) {
+    var modeloFalar = $("km-falar-modelo") && $("km-falar-modelo").value;
+    if (modeloFalar && modeloFalar !== "aparelho" && codigo() && navigator.onLine) {
+      chamar("/universal", { codigo: codigo(),
+        caminho: "universal/voz/konversa/falar", texto: String(texto).slice(0, 500) })
+        .then(function (d) {
+          if (d && d.audio) { new Audio("data:audio/mpeg;base64," + d.audio).play(); }
+          else falarAparelho(texto);
+        }).catch(function () { falarAparelho(texto); });
+      return;
+    }
+    falarAparelho(texto);
+  }
+  function falarAparelho(texto) {
     try {
       speechSynthesis.cancel();
       var u = new SpeechSynthesisUtterance(String(texto).slice(0, 900));
@@ -320,7 +353,7 @@
         var d;
         if (nomes[i] === "konversa") {
           try { d = await chamar("/gratis", { codigo: codigo(), ia: "konversa",
-            funcao: "dialogo-rapido", texto: texto }); }
+            funcao: $("km-dialogo-modelo").value, texto: texto }); }
           catch (eGratis) { d = await chamar("/conversar",
             { codigo: codigo(), ia: nomes[i], texto: texto }); }
         } else {
@@ -338,6 +371,35 @@
 
   var reconhecimento = null;
   function ouvir() {
+    var modeloOuvir = $("km-ouvir-modelo") && $("km-ouvir-modelo").value;
+    if (modeloOuvir && modeloOuvir !== "aparelho") {
+      if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var gravador = new MediaRecorder(stream), partes = [];
+        gravador.ondataavailable = function (e) { partes.push(e.data); };
+        gravador.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          $("km-voz").textContent = "Falar";
+          var leitor = new FileReader();
+          leitor.onload = function () {
+            chamar("/universal", { codigo: codigo(),
+              caminho: "universal/voz/konversa/ouvir",
+              audioBase64: String(leitor.result).split(",")[1] || "" })
+              .then(function (d) {
+                var texto = (d && (d.resposta || d.text)) || "";
+                if (texto) { $("km-texto").value = texto; conversar(texto); }
+                else mostrar("Não entendi o áudio. Toque em Falar de novo.");
+              }).catch(function (e) { mostrar("Ouvir pelo Cloudflare falhou: " + e.message); });
+          };
+          leitor.readAsDataURL(new Blob(partes));
+        };
+        gravador.start();
+        $("km-voz").textContent = "Ouvindo...";
+        mostrar("Ouvindo pelo " + modeloOuvir + ". Fale e aguarde 5 segundos.");
+        setTimeout(function () { if (gravador.state !== "inactive") gravador.stop(); }, 5000);
+      }).catch(function () { mostrar("Permita o microfone para esta página e toque em Falar de novo."); });
+      return;
+    }
     var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) { mostrar("Este navegador não tem microfone de voz aqui. Escreva e toque em Enviar e falar."); return; }
     reconhecimento = new SR();

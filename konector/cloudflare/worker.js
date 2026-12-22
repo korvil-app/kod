@@ -1010,6 +1010,63 @@ async function gratisKonversa(env, codigo, pedido) {
       : motivo }, 502);
 }
 
+
+// ---------- conexão universal > conexões mestres > conexões > subconexões ----------
+// Tabela compacta: uma linha cobre muitos modelos/IAs; uma função genérica
+// lê a árvore e executa por caminho (universal/voz/konversa/falar).
+// UM Worker só (korvil-konector), UM binding AI para todos os modelos/IAs,
+// UM VAULT para todos os segredos. Aparelho primeiro, modelo barato primeiro,
+// forte só quando precisar, cache reaproveita resultado, fila só no menu
+// para o que pode esperar. Atualizar um ramo sem refazer o todo.
+const CONEXAO_UNIVERSAL = { universal: {
+  voz: { konversa: {
+    ouvir: ["aparelho", "@cf/openai/whisper-large-v3-turbo", "@cf/openai/whisper"],
+    falar: ["aparelho", "@cf/myshell-ai/melotts", "@cf/deepgram/aura-1"],
+    conversar: ["@cf/zai-org/glm-4.7-flash", "@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-20b"],
+    comando: ["@cf/meta/llama-3.2-1b-instruct", "@cf/meta/llama-3.2-3b-instruct"],
+    idiomas: ["@cf/meta/m2m100-1.2b"], memoria: ["@cf/baai/bge-m3"],
+    seguranca: ["@cf/meta/llama-guard-3-8b"] },
+    klone: { ouvir: ["aparelho", "@cf/openai/whisper-large-v3-turbo"] } },
+  corpo: { sok: { rodar: ["worker:korvil-konector", "binding:AI", "vault:VAULT"] },
+    kod: { conectar: ["konector", "ancora", "comando:K-"] },
+    kbd: { dados: ["@cf/baai/bge-m3"] }, armageddon: { vigiar: ["@cf/meta/llama-guard-3-8b"] },
+    alfa: { lembrar: ["memoria:/memoria"] } },
+} };
+const FUNCAO_DO_CAMINHO = { ouvir: "ouvir", falar: "falar", conversar: "dialogo-rapido",
+  "conversar-forte": "dialogo-forte", comando: "comando", idiomas: "traducao",
+  memoria: "memoria", seguranca: "seguranca" };
+const CACHE_UNIVERSAL = new Map();
+function ramoUniversal(caminho) {
+  let no = CONEXAO_UNIVERSAL;
+  for (const parte of String(caminho || "").split("/").filter(Boolean)) {
+    if (!no || typeof no !== "object" || !(parte in no)) return null;
+    no = no[parte];
+  }
+  return no;
+}
+async function universal(env, codigo, pedido) {
+  const caminho = String(pedido.caminho || "universal/voz/konversa/conversar");
+  const ramo = ramoUniversal(caminho);
+  if (!ramo) return json({ erro: "caminho não existe na conexão universal: " + caminho,
+    arvore: CONEXAO_UNIVERSAL }, 404);
+  const folha = caminho.split("/").filter(Boolean).pop();
+  const funcao = FUNCAO_DO_CAMINHO[pedido.funcao || folha];
+  if (!funcao || !Array.isArray(ramo)) return json({ ok: true, caminho, ramo });
+  const chaveCache = caminho + "|" + funcao + "|" + String(pedido.texto || "").slice(0, 300);
+  if (pedido.texto && CACHE_UNIVERSAL.has(chaveCache)) {
+    return json({ ...CACHE_UNIVERSAL.get(chaveCache), cache: true, caminho });
+  }
+  const r = await gratisKonversa(env, codigo, { ...pedido, ia: "konversa", funcao });
+  if (r.status === 200 && pedido.texto) {
+    const dados = await r.clone().json().catch(() => null);
+    if (dados && dados.resposta) {
+      if (CACHE_UNIVERSAL.size > 200) CACHE_UNIVERSAL.clear();
+      CACHE_UNIVERSAL.set(chaveCache, dados);
+    }
+  }
+  return r;
+}
+
 // ---------- GitHub App genesis (um só, mestre): JWT RS256 + token de instalação ----------
 function cabecalhosGithub(token) {
   return { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
@@ -1444,7 +1501,8 @@ async function tratar(request, env) {
           "POST /github {codigo, acao, repo, caminho, conteudo}",
           "POST /memoria {codigo, acao: ler|guardar|aprender, ia, texto} (cérebro do alfa)",
           "POST /cadeia {codigo, gravar?} (prompt em cadeia genesis -> sok -> alfa -> corpo, app mestre genesis)",
-          "POST /gratis {codigo, ia:konversa, funcao: ouvir|falar|dialogo-rapido|dialogo-forte|comando|traducao|memoria|seguranca, texto?, audioBase64?} (K-ONVERSA grátis no Cloudflare; cota acabou cai na união)"],
+          "POST /gratis {codigo, ia:konversa, funcao: ouvir|falar|dialogo-rapido|dialogo-forte|comando|traducao|memoria|seguranca, texto?, audioBase64?} (K-ONVERSA grátis no Cloudflare; cota acabou cai na união)",
+          "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > subconexões)"],
       });
     }
 
@@ -1461,6 +1519,7 @@ async function tratar(request, env) {
     if (url.pathname === "/github") return executarGithub(env, codigo, pedido);
     if (url.pathname === "/cadeia") return cadeia(env, codigo, pedido);
     if (url.pathname === "/gratis") return gratisKonversa(env, codigo, pedido);
+    if (url.pathname === "/universal") return universal(env, codigo, pedido);
     if (url.pathname === "/comando") {
       const comando = lerComandoK(pedido.comando || pedido.texto || "");
       if (!comando || !comando.repos.length) return json({ erro: "comando kod não reconhecido" }, 400);

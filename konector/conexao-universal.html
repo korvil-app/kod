@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KORVIL — conexão universal</title>
+<style>body{background:#04120a;color:#eafff1;font-family:system-ui;margin:16px}
+button{background:#22c55e;border:0;border-radius:10px;padding:12px 16px;font-weight:700;margin:4px}
+pre{white-space:pre-wrap;background:#0a1f12;padding:12px;border-radius:12px}</style></head>
+<body><h1>conexão universal &gt; conexões mestres &gt; conexões &gt; subconexões</h1>
+<p>Um Worker só (korvil-konector), um binding AI, um VAULT. Executar por caminho:
+<code>universal/voz/konversa/falar</code>. Não precisa ativar modelo no painel do Cloudflare.</p>
+<button id="baixar">Baixar arquivo completo</button>
+<button id="copiar">Copiar todo o código do arquivo completo</button>
+<pre id="arvore">carregando…</pre>
+<script type="module">
+import { CONEXAO_UNIVERSAL, contarConexoes } from "./conexao-universal.js";
+const texto = JSON.stringify(CONEXAO_UNIVERSAL, null, 2);
+document.getElementById("arvore").textContent =
+  JSON.stringify(contarConexoes(CONEXAO_UNIVERSAL)) + "\n" + texto;
+async function codigoCompleto(){ return await (await fetch("./conexao-universal.js")).text(); }
+document.getElementById("baixar").onclick = async () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([await codigoCompleto()], {type:"text/javascript"}));
+  a.download = "conexao-universal.js"; a.click(); };
+document.getElementById("copiar").onclick = async (e) => {
+  await navigator.clipboard.writeText(await codigoCompleto());
+  e.target.textContent = "Código copiado"; };
+</script>
+<script>window.KORVIL_IA="konversa";</script>
+<script src="cloudflare/k-command.js"></script>
+<script src="menu-ias-api.js"></script>
+</body></html>
