@@ -1663,8 +1663,11 @@ async function resumirNaMemoriaAlfa(env, codigo, cofre, ia, texto) {
   return { dono: "alfa", assunto, resumo: item };
 }
 function slugFuncao(texto) {
-  return semAcento(texto).replace(/^(cria|criar|crie|faz|fazer|faca|monta|montar|arruma|arrumar|ativa|ativar|funcao|de|para|pra)\s+/g, "")
-    .split(" ").filter((p) => p.length > 2).slice(0, 5).join("-") || "funcao-nova";
+  const parar = new Set(["cria","criar","crie","faz","fazer","faca","monta","montar",
+    "arruma","arrumar","ativa","ativar","funcao","nova","novo","para","pra","chefe",
+    "korvil","criador","say"].concat(Object.keys(FALADO_PARA_IA)));
+  return semAcento(texto).split(" ")
+    .filter((p) => p.length > 2 && !parar.has(p)).slice(0, 5).join("-") || "funcao-nova";
 }
 // Código universal de função: qualquer IA compreende e executa igual.
 // criar -> funcionar -> acionar -> executar, pelo konector, sem configurar.
