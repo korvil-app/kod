@@ -1011,7 +1011,7 @@ async function gratisKonversa(env, codigo, pedido) {
 }
 
 
-// ---------- conexão universal > conexões mestres > conexões > subconexões ----------
+// ---------- conexão universal > conexões mestres > konectores > pontes > âncoras ----------
 // Tabela compacta: uma linha cobre muitos modelos/IAs; uma função genérica
 // lê a árvore e executa por caminho (universal/voz/konversa/falar).
 // UM Worker só (korvil-konector), UM binding AI para todos os modelos/IAs,
@@ -1502,7 +1502,7 @@ async function tratar(request, env) {
           "POST /memoria {codigo, acao: ler|guardar|aprender, ia, texto} (cérebro do alfa)",
           "POST /cadeia {codigo, gravar?} (prompt em cadeia genesis -> sok -> alfa -> corpo, app mestre genesis)",
           "POST /gratis {codigo, ia:konversa, funcao: ouvir|falar|dialogo-rapido|dialogo-forte|comando|traducao|memoria|seguranca, texto?, audioBase64?} (K-ONVERSA grátis no Cloudflare; cota acabou cai na união)",
-          "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > subconexões)"],
+          "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > âncoras)"],
       });
     }
 

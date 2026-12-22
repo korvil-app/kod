@@ -1,8 +1,12 @@
 // conexao-universal.js — conexão universal > conexões mestres > conexões >
-// subconexões. Tabela compacta: uma linha cobre muitos modelos/IAs; o
+// âncoras. Tabela compacta: uma linha cobre muitos modelos/IAs; o
 // konector só puxa por âncora/comando e o Worker korvil-konector (um só,
 // binding AI um só, VAULT um só) chama o modelo pelo nome. Interfaces e
 // funções ficam nos repositórios donos. Atualizar um ramo sem refazer o todo.
+// Camadas, uma dentro da outra: universal > mestres (voz, corpo) >
+// konectores (konversa, klone, sok, kod...) > pontes (ouvir, falar,
+// conversar...) > âncoras: a ponta final, cada modelo/arquivo/API/função
+// exata no repositório dono.
 // Executar por caminho: POST /universal {codigo, caminho, texto}
 // ex.: universal/voz/konversa/falar, universal/voz/konversa/conversar
 export const CONEXAO_UNIVERSAL = { universal: {
@@ -28,10 +32,10 @@ export function ramoUniversal(caminho) {
   return no;
 }
 export function contarConexoes(no) {
-  if (Array.isArray(no)) return { conexoes: 1, subconexoes: no.length };
+  if (Array.isArray(no)) return { conexoes: 1, ancoras: no.length };
   let c = 0, s = 0;
   for (const v of Object.values(no || {})) {
-    const r = contarConexoes(v); c += 1 + r.conexoes; s += r.subconexoes;
+    const r = contarConexoes(v); c += 1 + r.conexoes; s += r.ancoras;
   }
-  return { conexoes: c, subconexoes: s };
+  return { conexoes: c, ancoras: s };
 }
