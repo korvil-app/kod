@@ -317,7 +317,15 @@
     var respostas = [];
     for (var i = 0; i < nomes.length; i++) {
       try {
-        var d = await chamar("/conversar", { codigo: codigo(), ia: nomes[i], texto: texto });
+        var d;
+        if (nomes[i] === "konversa") {
+          try { d = await chamar("/gratis", { codigo: codigo(), ia: "konversa",
+            funcao: "dialogo-rapido", texto: texto }); }
+          catch (eGratis) { d = await chamar("/conversar",
+            { codigo: codigo(), ia: nomes[i], texto: texto }); }
+        } else {
+          d = await chamar("/conversar", { codigo: codigo(), ia: nomes[i], texto: texto });
+        }
         respostas.push(nomes[i] + ": " + (d.resposta || "sem resposta") +
           (d.apiUsada && d.apiUsada !== nomes[i] ? " [união: respondeu " + d.apiUsada + "]" : ""));
       } catch (e) {

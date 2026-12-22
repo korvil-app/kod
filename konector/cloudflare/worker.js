@@ -932,6 +932,84 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
   return json({ erro: "nenhuma API respondeu; confira o estado no cofre", ia: nomeIA, tentativas }, 502);
 }
 
+
+// ---------- K-ONVERSA grátis no Cloudflare (sok roda, kod conecta) ----------
+// Só modelos Cloudflare-hosted dentro da cota grátis (10.000 Neurons/dia,
+// renova 21:00 de Brasília). Pago/third-party é bloqueado. Cota acabou:
+// diálogo cai para a união das APIs já guardadas, sem cobrar. Voz do
+// aparelho primeiro (menu/voz.js); aqui é a reserva na nuvem.
+const KONVERSA_GRATIS = {
+  "ouvir": ["@cf/openai/whisper-large-v3-turbo", "@cf/openai/whisper"],
+  "falar": ["@cf/myshell-ai/melotts", "@cf/deepgram/aura-1"],
+  "dialogo-rapido": ["@cf/zai-org/glm-4.7-flash"],
+  "dialogo-forte": ["@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-20b"],
+  "comando": ["@cf/meta/llama-3.2-1b-instruct", "@cf/meta/llama-3.2-3b-instruct"],
+  "traducao": ["@cf/meta/m2m100-1.2b"],
+  "memoria": ["@cf/baai/bge-m3"],
+  "seguranca": ["@cf/meta/llama-guard-3-8b"],
+};
+const MODELOS_PAGOS_BLOQUEADOS = /glm-5|kimi|deepseek-v4|third-party/i;
+function cotaAcabou(e) {
+  return /3036|neuron|quota|limit|exceeded|billing|paid/i.test(
+    String((e && e.message) || e || ""));
+}
+async function gratisKonversa(env, codigo, pedido) {
+  const conferencia = await conferirCodigo(env, codigo);
+  if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
+  const ia = String(pedido.ia || "konversa").trim();
+  if (ia !== "konversa") return json({ erro: "rota /gratis é da konversa; nome exato: konversa" }, 400);
+  const funcao = String(pedido.funcao || "dialogo-rapido").trim();
+  const modelos = KONVERSA_GRATIS[funcao];
+  if (!modelos) return json({ erro: "função grátis não existe: " + funcao,
+    funcoes: Object.keys(KONVERSA_GRATIS) }, 400);
+  if (!env.AI) return json({ erro: "binding AI não ligado", reserva: "uniao" }, 502);
+  const texto = String(pedido.texto || "").trim();
+  const erros = [];
+  for (const modelo of modelos) {
+    if (MODELOS_PAGOS_BLOQUEADOS.test(modelo)) continue;
+    try {
+      let entrada;
+      if (funcao === "ouvir") {
+        const b64 = String(pedido.audioBase64 || "");
+        if (!b64) return json({ erro: "mande audioBase64 ou use o microfone do aparelho (klone)" }, 400);
+        entrada = { audio: Array.from(deB64(b64)) };
+      } else if (funcao === "falar") {
+        if (!texto) return json({ erro: "mande o texto" }, 400);
+        entrada = { prompt: texto, lang: pedido.idioma || "pt" };
+      } else if (funcao === "traducao") {
+        if (!texto) return json({ erro: "mande o texto" }, 400);
+        entrada = { text: texto, source_lang: pedido.de || "pt",
+          target_lang: pedido.para || "en" };
+      } else if (funcao === "memoria") {
+        if (!texto) return json({ erro: "mande o texto" }, 400);
+        entrada = { text: [texto] };
+      } else {
+        if (!texto) return json({ erro: "mande o texto" }, 400);
+        entrada = { messages: [
+          { role: "system", content: instrucaoDaIA("konversa", "") },
+          { role: "user", content: texto }], max_tokens: 512 };
+      }
+      const d = await env.AI.run(modelo, entrada);
+      const resposta = textoWorkersAI(d) ||
+        (d && (d.text || d.transcription || d.translated_text)) || "";
+      return json({ ok: true, ia: "konversa", funcao, modelo,
+        fonte: "cloudflare-gratis", resposta: String(resposta || ""),
+        resultado: funcao === "falar" || funcao === "memoria" ? undefined : d,
+        audio: funcao === "falar" && d ? (d.audio || undefined) : undefined });
+    } catch (e) { erros.push(modelo + ": " + (e && e.message ? e.message : String(e))); }
+  }
+  const motivo = erros.join(" | ");
+  if ((funcao === "dialogo-rapido" || funcao === "dialogo-forte" ||
+       funcao === "comando") && texto) {
+    const r = await conversar(env, codigo, "konversa", texto, "");
+    return r;
+  }
+  return json({ ok: false, ia: "konversa", funcao, reserva: "uniao",
+    motivo: cotaAcabou(motivo)
+      ? "cota grátis do dia acabou (renova 21:00 de Brasília); use a voz do aparelho ou a união das APIs"
+      : motivo }, 502);
+}
+
 // ---------- GitHub App genesis (um só, mestre): JWT RS256 + token de instalação ----------
 function cabecalhosGithub(token) {
   return { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json",
@@ -1365,7 +1443,8 @@ async function tratar(request, env) {
           "POST /nomes {codigo, nome} ou {codigo, repo, caminho}",
           "POST /github {codigo, acao, repo, caminho, conteudo}",
           "POST /memoria {codigo, acao: ler|guardar|aprender, ia, texto} (cérebro do alfa)",
-          "POST /cadeia {codigo, gravar?} (prompt em cadeia genesis -> sok -> alfa -> corpo, app mestre genesis)"],
+          "POST /cadeia {codigo, gravar?} (prompt em cadeia genesis -> sok -> alfa -> corpo, app mestre genesis)",
+          "POST /gratis {codigo, ia:konversa, funcao: ouvir|falar|dialogo-rapido|dialogo-forte|comando|traducao|memoria|seguranca, texto?, audioBase64?} (K-ONVERSA grátis no Cloudflare; cota acabou cai na união)"],
       });
     }
 
@@ -1381,6 +1460,7 @@ async function tratar(request, env) {
     if (url.pathname === "/memoria") return memoriaAlfa(env, codigo, pedido);
     if (url.pathname === "/github") return executarGithub(env, codigo, pedido);
     if (url.pathname === "/cadeia") return cadeia(env, codigo, pedido);
+    if (url.pathname === "/gratis") return gratisKonversa(env, codigo, pedido);
     if (url.pathname === "/comando") {
       const comando = lerComandoK(pedido.comando || pedido.texto || "");
       if (!comando || !comando.repos.length) return json({ erro: "comando kod não reconhecido" }, 400);
