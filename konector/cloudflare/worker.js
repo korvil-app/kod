@@ -746,8 +746,15 @@ async function estado(env, codigo) {
       motivo: apiPropria.motivo + "; nenhuma API verde na união ainda" };
   });
   const githubApp = guardados.find((i) => i.nome === "GitHub App genesis" || i.nome === "GitHub App sok");
-  if (githubApp) itens.push({ ...githubApp, nome: "GitHub App genesis", papel: "app mestre genesis: executar e editar nos repositórios pelo konector, token limitado por repo" });
-  return json({ itens });
+  itens.push(githubApp
+    ? { ...githubApp, nome: "GitHub App korvil-genesis", papel: "app mestre genesis: executar e editar nos repositórios pelo konector, token limitado por repo" }
+    : { nome: "GitHub App korvil-genesis", provedor: "github-app", ok: false,
+        estado: "vermelho", funcionamento: "nao-configurado",
+        papel: "app mestre genesis: executar e editar nos repositórios pelo konector, token limitado por repo",
+        motivo: "ainda não configurado no cofre: guardar App ID + chave privada .pem só na tela segura do cofre, tudo de uma vez; nunca no chat/código/repo" });
+  const verdes = itens.filter((i) => i.ok && i.apiPropria && i.apiPropria.estado === "verde").map((i) => i.nome);
+  return json({ itens, apisVerdes: verdes,
+    usoApis: "qualquer IA usa qualquer API verde: modoApis uma (primeira verde que responder, fallback) ou todas-verdes (todas as verdes ao mesmo tempo)" });
 }
 
 
@@ -874,7 +881,7 @@ async function chamarWorkersAI(env, instrucao, texto) {
   return r.resposta;
 }
 
-async function conversar(env, codigo, nomeIA, texto, contexto) {
+async function conversar(env, codigo, nomeIA, texto, contexto, opcoes) {
   const conferencia = await conferirCodigo(env, codigo);
   if (conferencia !== "ok") return json({ erro: "código de acesso errado ou cofre vazio" }, 401);
   const cofre = await abrirCofre(env, codigo).catch(() => ({}));
@@ -886,56 +893,88 @@ async function conversar(env, codigo, nomeIA, texto, contexto) {
       String(saida.resposta || "").slice(0, 300)).catch(() => {});
     return json({ ...saida, cerebro: "alfa" });
   };
-  const tentativas = [];
+  // REGRA 2026-12-22: qualquer IA usa qualquer API verde do cofre.
+  // modoApis "uma" = uma só, a primeira verde que responder (fallback
+  // automático se a prioritária/Gemini estiver vermelha ou falhar).
+  // modoApis "todas-verdes" = todas as verdes ao mesmo tempo, em paralelo.
+  // API conhecida vermelha (ex. Gemini sem funcionar) é pulada enquanto
+  // houver verde; sem nenhuma verde, tenta o resto como último recurso.
+  const modoApis = String((opcoes && (opcoes.modoApis || opcoes.apis)) || "uma")
+    .toLowerCase().replace(/_/g, "-");
+  const todasVerdes = ["todas-verdes", "todas", "todas-ao-mesmo-tempo"].includes(modoApis);
+  const brutoEstado = env.VAULT ? await env.VAULT.get(CHAVE_ESTADO).catch(() => null) : null;
+  const estadoGuardado = brutoEstado ? JSON.parse(brutoEstado) : [];
+  const verdePorNome = {};
+  for (const i of estadoGuardado) if (i && i.nome) verdePorNome[i.nome] = i.ok === true;
+  const candidatas = [];
   const ordem = [nomeIA].concat(Object.keys(IAS).filter((n) => n !== nomeIA));
-
-  // 1) A API própria de quem foi chamado: setor usa a API única dos
-  //    4 setores; korvil (korvil-app) usa a API reserva do korvil-app.
-  const usoProprio = SETORES.includes(nomeIA) ? "setores"
-    : nomeIA === "korvil" ? "korvil-app" : "";
-  if (usoProprio) {
-    try {
-      const r = await chamarWorkersAIUso(env, usoProprio, instrucao, texto);
-      return responder({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
-        apiUsada: nomeIA,
-        provedor: usoProprio === "korvil-app" ? "workers-ai-korvil-app" : "workers-ai",
-        tentativas });
-    } catch (e) { tentativas.push(nomeIA + " (workers-ai): " + e.message); }
-  }
-
-  // 2) União de todas as APIs: a chave de cada IA como reserva uma da outra.
   for (const nome of ordem) {
     const doCofre = cofre[nome];
-    const doSecret = IAS[nome].segredos.map((s) => env[s]).find(Boolean);
+    const doSecret = IAS[nome].segredos.map((x) => env[x]).find(Boolean);
     const chave = doCofre ? doCofre.chave : doSecret;
     if (!chave) continue;
     const provedor = doCofre ? doCofre.provedor : provedorDaChave(chave);
     if (!["gemini", "openrouter", "groq"].includes(provedor)) continue;
-    try {
-      const resultado = await chamarProvedor(env, provedor, chave, instrucao, texto,
-        doCofre ? doCofre.modelo : "");
-      return responder({ resposta: resultado.resposta, modeloUsado: resultado.modelo,
-        ia: nomeIA, apiUsada: nome, provedor, tentativas,
-        funcionamento: nome === nomeIA ? "api-propria" : "uniao",
-        ...(nome === nomeIA ? {} : { reservaUsada: nome }) });
-    } catch (e) { tentativas.push(nome + " (" + provedor + "): " + e.message); }
+    candidatas.push({ nome, provedor, chave, modelo: doCofre ? doCofre.modelo : "",
+      verde: verdePorNome[nome] === true,
+      conhecida: Object.prototype.hasOwnProperty.call(verdePorNome, nome) });
   }
+  const verdes = candidatas.filter((c) => c.verde);
+  const fila = verdes.length ? verdes : candidatas;
+  const tentativas = candidatas.filter((c) => c.conhecida && !c.verde && verdes.length)
+    .map((c) => c.nome + " (" + c.provedor + "): vermelha no cofre, pulada; usando API verde");
+  const usoProprio = SETORES.includes(nomeIA) ? "setores"
+    : nomeIA === "korvil" ? "korvil-app" : "";
+  const chamarCandidata = async (c) => {
+    const resultado = await chamarProvedor(env, c.provedor, c.chave, instrucao, texto, c.modelo);
+    return { resposta: resultado.resposta, modeloUsado: resultado.modelo,
+      ia: nomeIA, apiUsada: c.nome, provedor: c.provedor,
+      funcionamento: c.nome === nomeIA ? "api-propria" : "uniao",
+      ...(c.nome === nomeIA ? {} : { reservaUsada: c.nome }) };
+  };
+  const chamarCloudflare = async (uso) => {
+    const r = await chamarWorkersAIUso(env, uso, instrucao, texto);
+    return { resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
+      apiUsada: uso === "korvil-app" ? "korvil-app" : "sistemak",
+      provedor: uso === "korvil-app" ? "workers-ai-korvil-app" : "workers-ai",
+      funcionamento: usoProprio === uso ? "api-propria" : "uniao",
+      ...(usoProprio === uso ? {} : { reservaUsada: "workers-ai" }) };
+  };
 
-  // 3) União fecha com as APIs do Cloudflare como reserva final:
-  //    setores e korvil-app entram para qualquer IA que ainda não respondeu.
-  for (const uso of ["setores", "korvil-app"]) {
-    if (uso === usoProprio) continue;
-    try {
-      const r = await chamarWorkersAIUso(env, uso, instrucao, texto);
-      return responder({ resposta: r.resposta, modeloUsado: r.modelo, ia: nomeIA,
-        apiUsada: uso === "korvil-app" ? "korvil-app" : "sistemak",
-        provedor: uso === "korvil-app" ? "workers-ai-korvil-app" : "workers-ai",
-        funcionamento: "uniao", reservaUsada: "workers-ai", tentativas });
-    } catch (e) { tentativas.push(uso + " (workers-ai): " + e.message); }
+  if (todasVerdes) {
+    const trabalhos = fila.slice(0, 12).map((c) => chamarCandidata(c)
+      .catch((e) => { tentativas.push(c.nome + " (" + c.provedor + "): " + e.message); return null; }));
+    if (env.AI) trabalhos.push(chamarCloudflare(usoProprio || "setores")
+      .catch((e) => { tentativas.push("workers-ai: " + e.message); return null; }));
+    const respostas = (await Promise.all(trabalhos)).filter(Boolean);
+    if (respostas.length) return responder({
+      resposta: respostas.map((r) => r.apiUsada + ": " + r.resposta).join("\n\n"),
+      respostas, ia: nomeIA, modoApis: "todas-verdes",
+      apisUsadas: respostas.map((r) => r.apiUsada),
+      apisVerdes: verdes.map((c) => c.nome), tentativas });
+  } else {
+    // Uma só: própria/setor primeiro quando é a dela, depois verdes em ordem.
+    if (usoProprio) {
+      try { return responder({ ...(await chamarCloudflare(usoProprio)),
+        modoApis: "uma", apisVerdes: verdes.map((c) => c.nome), tentativas }); }
+      catch (e) { tentativas.push(nomeIA + " (workers-ai): " + e.message); }
+    }
+    for (const c of fila) {
+      try { return responder({ ...(await chamarCandidata(c)),
+        modoApis: "uma", apisVerdes: verdes.map((x) => x.nome), tentativas }); }
+      catch (e) { tentativas.push(c.nome + " (" + c.provedor + "): " + e.message); }
+    }
+    for (const uso of ["setores", "korvil-app"]) {
+      if (uso === usoProprio) continue;
+      try { return responder({ ...(await chamarCloudflare(uso)),
+        modoApis: "uma", apisVerdes: verdes.map((c) => c.nome), tentativas }); }
+      catch (e) { tentativas.push(uso + " (workers-ai): " + e.message); }
+    }
   }
-  return json({ erro: "nenhuma API respondeu; confira o estado no cofre", ia: nomeIA, tentativas }, 502);
+  return json({ erro: "nenhuma API verde respondeu; confira o estado no cofre",
+    ia: nomeIA, modoApis: todasVerdes ? "todas-verdes" : "uma",
+    apisVerdes: verdes.map((c) => c.nome), tentativas }, 502);
 }
-
 
 // ---------- K-ONVERSA grátis no Cloudflare (sok roda, kod conecta) ----------
 // Só modelos Cloudflare-hosted dentro da cota grátis (10.000 Neurons/dia,
@@ -1312,6 +1351,30 @@ async function executarGithub(env, codigo, pedido) {
   const cofre = await abrirCofre(env, codigo).catch(() => ({}));
   const dono = pedido.dono || "korvil-app";
   const acao = pedido.acao || "escrever";
+  if (acao === "estado-app") {
+    // Verificação sem expor valor nenhum: só se App ID + .pem estão no
+    // cofre, instalações, permissões e quantos repos alcança.
+    if (!appGenesisConfigurado(cofre)) return json({ githubApp: GITHUB_APP,
+      configurado: false, estado: "vermelho",
+      motivo: "App ID + chave privada .pem ainda não estão no cofre",
+      passoUnico: "na tela segura do cofre, com o mesmo código, guardar de uma vez: github-app-genesis-id = App ID e o bloco .pem do korvil-genesis; nunca no chat/código/repo" });
+    try {
+      const { jwt, inst } = await instalacaoGenesis(cofre);
+      const token = await tokenGithub(env, cofre, null);
+      const r = await fetch("https://api.github.com/installation/repositories?per_page=100",
+        { headers: cabecalhosGithub(token) });
+      const d = r.ok ? await r.json() : {};
+      return json({ githubApp: GITHUB_APP, configurado: true, estado: "verde",
+        instalacao: { conta: inst.account && inst.account.login,
+          selecaoRepos: inst.repository_selection, permissoes: inst.permissions || {} },
+        reposAlcancados: (d.repositories || []).map((x) => x.full_name),
+        totalRepos: d.total_count || (d.repositories || []).length });
+    } catch (e) {
+      return json({ githubApp: GITHUB_APP, configurado: true, estado: "vermelho",
+        motivo: e.message,
+        passoUnico: "conferir instalação/permissões do korvil-genesis nos repos e App ID + .pem no cofre" });
+    }
+  }
   let token;
   try {
     token = await tokenGithub(env, cofre,
@@ -2155,10 +2218,10 @@ async function tratar(request, env) {
         reposExatos: REPOS_EXATOS,
         registroNomesExatos: env.REGISTRO_URL || REGISTRO_URL_PADRAO,
         rotas: ["GET /health", "POST /guardar {codigo, tudo}", "POST /estado {codigo}",
-          "POST /conversar {codigo, ia, texto}", "POST /comando {codigo, comando, texto}",
+          "POST /conversar {codigo, ia|ias[], texto, modoApis: uma|todas-verdes} (qualquer IA usa qualquer API verde; vermelha/Gemini pulada com fallback)", "POST /comando {codigo, comando, texto}",
           "POST /prompt {codigo, prompt, salvar?{repo,caminho}}",
           "POST /nomes {codigo, nome} ou {codigo, repo, caminho}",
-          "POST /github {codigo, acao, repo, caminho, conteudo}",
+          "POST /github {codigo, acao: estado-app|listar-repos|ler|escrever, repo, caminho, conteudo} (GitHub App korvil-genesis, App ID + .pem só no cofre)",
           "POST /memoria {codigo, acao: ler|guardar|aprender, ia, texto} (cérebro do alfa)",
           "POST /cadeia {codigo, gravar?} (prompt em cadeia genesis -> sok -> alfa -> corpo, app mestre genesis)",
           "POST /gratis {codigo, ia:konversa, funcao: ouvir|falar|dialogo-rapido|dialogo-forte|comando|traducao|memoria|seguranca, texto?, audioBase64?} (K-ONVERSA grátis no Cloudflare; cota acabou cai na união)",
@@ -2208,10 +2271,21 @@ async function tratar(request, env) {
         "Comando kod ligando os repositórios: " + comando.repos.join(", ") + ".");
     }
     if (url.pathname === "/conversar") {
-      const nomeIA = acharIA(pedido.ia || "konversa") || "konversa";
       const texto = String(pedido.texto || "").trim();
       if (!texto) return json({ erro: "mande o texto" }, 400);
-      return conversar(env, codigo, nomeIA, texto, pedido.contexto || "");
+      const opcoes = { modoApis: pedido.modoApis || pedido.apis || "uma" };
+      const lista = Array.isArray(pedido.ias) && pedido.ias.length
+        ? [...new Set(pedido.ias.map((n) => acharIA(n)).filter(Boolean))] : null;
+      if (lista && lista.length > 1) {
+        const respostas = await Promise.all(lista.map(async (nome) => {
+          const r = await conversar(env, codigo, nome, texto, pedido.contexto || "", opcoes);
+          return { ia: nome, ...(await r.json().catch(() => ({}))) };
+        }));
+        return json({ respostas, ias: lista, modoApis: opcoes.modoApis,
+          resposta: respostas.map((r) => r.ia + ": " + (r.resposta || r.erro || "")).join("\n\n") });
+      }
+      const nomeIA = acharIA(pedido.ia || (lista && lista[0]) || "konversa") || "konversa";
+      return conversar(env, codigo, nomeIA, texto, pedido.contexto || "", opcoes);
     }
     return json({ erro: "rota não existe" }, 404);
 }

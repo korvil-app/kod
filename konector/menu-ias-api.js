@@ -91,6 +91,10 @@
     "<select id=\"km-dialogo-modelo\"><option value=\"dialogo-rapido\">Diálogo: glm-4.7-flash</option>" +
     "<option value=\"dialogo-forte\">Diálogo forte: gemma-4 / gpt-oss-20b</option>" +
     "<option value=\"comando\">Comando leve: llama-3.2</option></select></div>" +
+    "<label>APIs: qualquer IA usa qualquer API verde do cofre</label>" +
+    "<div class=\"acoes\"><select id=\"km-modo-apis\">" +
+    "<option value=\"uma\">APIs: uma só verde (fallback automático)</option>" +
+    "<option value=\"todas-verdes\">APIs: todas as verdes ao mesmo tempo</option></select></div>" +
     "<label>Conhecimento: interno primeiro, externo quando pedir ou faltar dentro</label>" +
     "<div class=\"acoes\"><select id=\"km-fonte\">" +
     "<option value=\"automatico\">Fonte: automático (interno primeiro)</option>" +
@@ -120,7 +124,7 @@
   var saida = $("km-saida");
   function mostrar(texto) { saida.textContent = texto; }
   function codigo() { return $("km-codigo").value.trim(); }
-  ["km-ouvir-modelo", "km-falar-modelo", "km-dialogo-modelo", "km-fonte"].forEach(function (id) {
+  ["km-ouvir-modelo", "km-falar-modelo", "km-dialogo-modelo", "km-fonte", "km-modo-apis"].forEach(function (id) {
     var sel = $(id);
     try { var salvo = localStorage.getItem("korvil-" + id); if (salvo) sel.value = salvo; } catch (e) {}
     sel.addEventListener("change", function () {
@@ -344,7 +348,7 @@
     if (!codigo()) { mostrar("Digite seu código de acesso primeiro."); return; }
     if (!texto) { mostrar("Escreva ou fale o que você quer."); return; }
     if (!navigator.onLine) {
-      var total = enfileirar({ rota: "/conversar", corpo: { ia: nomes[0], texto: texto },
+      var total = enfileirar({ rota: "/conversar", corpo: { ia: nomes[0], ias: nomes, texto: texto, modoApis: $("km-modo-apis").value },
         descricao: "conversar com " + nomes.join(", ") });
       var respOff = nomes.map(function (n) { return responderOffline(n, texto); });
       mostrar(respOff.join("\n\n") + "\n\nFila offline: " + total +
@@ -365,24 +369,25 @@
       mostrar(respEnt); falar(ent.resposta || respEnt); return;
     } catch (eEnt) { /* Worker antigo sem /entender: segue o caminho de antes */ }
     mostrar("Falando com " + nomes.join(", ") + " pelo konector...");
-    var respostas = [];
-    for (var i = 0; i < nomes.length; i++) {
+    var modoApis = $("km-modo-apis").value;
+    var respostas = await Promise.all(nomes.map(async function (nome) {
       try {
         var d;
-        if (nomes[i] === "konversa") {
+        if (nome === "konversa" && modoApis === "uma") {
           try { d = await chamar("/gratis", { codigo: codigo(), ia: "konversa",
             funcao: $("km-dialogo-modelo").value, texto: texto }); }
           catch (eGratis) { d = await chamar("/conversar",
-            { codigo: codigo(), ia: nomes[i], texto: texto }); }
+            { codigo: codigo(), ia: nome, texto: texto, modoApis: modoApis }); }
         } else {
-          d = await chamar("/conversar", { codigo: codigo(), ia: nomes[i], texto: texto });
+          d = await chamar("/conversar", { codigo: codigo(), ia: nome, texto: texto, modoApis: modoApis });
         }
-        respostas.push(nomes[i] + ": " + (d.resposta || "sem resposta") +
-          (d.apiUsada && d.apiUsada !== nomes[i] ? " [união: respondeu " + d.apiUsada + "]" : ""));
+        return nome + ": " + (d.resposta || "sem resposta") +
+          (d.apiUsada && d.apiUsada !== nome ? " [união: respondeu " + d.apiUsada + "]" : "") +
+          (d.apisUsadas ? " [APIs verdes: " + d.apisUsadas.join(", ") + "]" : "");
       } catch (e) {
-        respostas.push(nomes[i] + ": não respondeu — " + e.message);
+        return nome + ": não respondeu — " + e.message;
       }
-    }
+    }));
     mostrar(respostas.join("\n\n"));
     falar(respostas.join(". "));
   }
