@@ -31,9 +31,15 @@ objetivos e preferências), `sok` sistematiza e a IA dona da função executa.
 - Gesto de mãos: https://korvil-app.github.io/kor/gesto/gesto.js
   (ícone no canto inferior direito, baixar/copiar código no painel).
 
-- Filosofia em qualquer IA: tudo funciona e faz de tudo, qualquer coisa
-  de todas as coisas possíveis que ele pedir, literalmente tudo que ele
-  quiser. Faltou função, cria na hora; já existe, usa e evolui.
+- Filosofia: não é cada um individual, é o sistema todo interligado
+  funcionando igual Jarvis, fazendo de tudo e qualquer coisa possível,
+  sem limite para ele. Exemplo: ele fala "cria um carro", o sistema
+  imagina e já começa a botar a mão na massa e construir, perguntando
+  junto o que ele está pensando/se quer ajuda, sem travar. Faltou
+  função, cria na hora; já existe, usa e evolui.
+- Imaginação primeiro, depois a lógica: `kai` arquiteto imagina, `kbd`
+  monta a lógica, `kor` constrói/renderiza, sistema todo junto.
+  Ciclo sem parar: pensar, memorizar, aprender, praticar e assim vai.
 - Voz igual Alexa: botão "Ouvir sempre (nome da IA)" no menu. Falar o
   nome de qualquer uma reconhece na hora, aguarda o comando, ele para
   de falar (2,5 s de silêncio) e já executam. Continuar ouvindo depois.

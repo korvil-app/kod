@@ -1616,9 +1616,20 @@ const FALADO_PARA_IA = {
 // de tudo, qualquer coisa de todas as coisas possiveis que ele pedir,
 // literalmente tudo que ele quiser. Se falta funcao, cria na hora; se ja
 // existe, usa/evolui. Interno primeiro, externo quando pedir/faltar.
-const FILOSOFIA_KORVIL = "tudo funciona e faz de tudo, qualquer coisa de " +
-  "todas as coisas possiveis que o criador pedir, literalmente tudo que " +
-  "ele quiser; faltou, cria na hora; ja existe, usa e evolui";
+const FILOSOFIA_KORVIL = "nao e cada um individual: e o sistema todo " +
+  "interligado funcionando igual Jarvis, tudo funciona e faz de tudo, " +
+  "qualquer coisa de todas as coisas possiveis que o criador pedir, " +
+  "literalmente tudo que ele quiser, sem limite para ele; faltou, cria " +
+  "na hora; ja existe, usa e evolui. Exemplo: ele fala cria um carro, o " +
+  "sistema imagina e ja comeca a botar a mao na massa e construir, " +
+  "perguntando junto o que ele esta pensando e se quer ajuda, sem travar";
+// Imaginacao primeiro, depois a logica: kai arquiteto imagina, kbd monta
+// a logica, kor constroi/renderiza; o resto do corpo entra junto pelo
+// konector. Ciclo sem parar: pensar, memorizar, aprender, praticar.
+const FLUXO_IMAGINACAO = ["kai imagina (arquiteto)", "kbd monta a logica",
+  "kor constroi e renderiza", "sistema todo bota a mao na massa junto",
+  "perguntar junto o que o criador esta pensando, sem travar"];
+const CICLO_KORVIL = ["pensar", "memorizar", "aprender", "praticar"];
 // Titulos/verbos mestres dos codigos e fluxos do konector: todas as IAs
 // compreendem todos, pelo nome falado, igual Alexa: reconhece na hora,
 // aguarda o comando, ele para de falar e ja executam.
@@ -1930,7 +1941,8 @@ async function entender(env, codigo, pedido) {
   const conhecimento = await conhecimentoDoPedido(env, codigo, cofre, pedido, texto, dona)
     .catch(() => null);
   const base = { reconhecido: reconhecerCriador(texto) || true, criador: "KORVIL",
-    filosofia: FILOSOFIA_KORVIL, verbo, chamada, dona, repo, memoria,
+    filosofia: FILOSOFIA_KORVIL, fluxoImaginacao: FLUXO_IMAGINACAO,
+    ciclo: CICLO_KORVIL, verbo, chamada, dona, repo, memoria,
     conhecimento: conhecimento ? { regra: conhecimento.regra,
       fonteUsada: conhecimento.fonteUsada, interno: conhecimento.interno,
       externo: conhecimento.externo } : null,
@@ -1994,7 +2006,10 @@ async function entender(env, codigo, pedido) {
   }
   const r = await conversar(env, codigo, dona, texto,
     "Pedido falado/escrito do criador KORVIL, roteado pelo konector para a IA dona da função. " +
-    "Filosofia: " + FILOSOFIA_KORVIL + ". Verbo mestre: " +
+    "Filosofia: " + FILOSOFIA_KORVIL + ". Imaginacao primeiro, depois a " +
+    "logica: kai imagina, kbd monta a logica, kor constroi/renderiza, " +
+    "sistema todo junto igual Jarvis, perguntando junto sem travar. " +
+    "Ciclo: pensar, memorizar, aprender, praticar. Verbo mestre: " +
     (verbo ? verbo.verbo : "executar") + ". Faca exatamente o que ele pediu." +
     (conhecimento ? "\n" + conhecimento.contexto : ""));
   const dados = await r.json().catch(() => ({}));
@@ -2078,6 +2093,8 @@ async function tratar(request, env) {
         modelosAprovados: MAPA_MODELOS_APROVADO,
         conhecimento: REGRA_CONHECIMENTO,
         filosofia: FILOSOFIA_KORVIL,
+        fluxoImaginacao: FLUXO_IMAGINACAO,
+        ciclo: CICLO_KORVIL,
         verbosMestres: Object.keys(VERBOS_MESTRES),
         workers: { principal: "korvil-konector", setores: "korvil-setores" },
         ias: Object.keys(IAS),
