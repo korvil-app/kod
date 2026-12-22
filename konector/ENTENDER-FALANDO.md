@@ -51,3 +51,7 @@ objetivos e preferências), `sok` sistematiza e a IA dona da função executa.
   pergunta 1 vez e ele responde "confirmo".
 
 Só adicionar e organizar, nunca apagar. Nomes exatos em código/comando.
+
+- Verbos mestres completos (2026-12-22, faltavam pensar e contar):
+  criar, inventar, modificar, acionar, executar, excluir, permitir, naoPermitir, chamar, ligar, desligar, pesquisar, mostrar, falar, lembrar, pensar, contar, aprender, memorizar, praticar, imaginar, decidir, entender, esquecer, calcular, medir, comparar, escolher, planejar, organizar, procurar, encontrar, guardar, abrir, fechar, enviar, receber, esconder, proteger, avisar, perguntar, responder, ensinar, treinar, testar, corrigir, melhorar, evoluir, conectar, desconectar, sincronizar, atualizar, baixar, copiar, colar, mover, renomear, arquivar, restaurar, iniciar, pausar, continuar, parar, repetir, cancelar, confirmar, recusar.
+  Todas as IAs compreendem todos pelo konector.
