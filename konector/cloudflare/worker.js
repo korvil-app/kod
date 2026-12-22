@@ -1480,6 +1480,55 @@ export default {
   },
 };
 
+// ---------- konector universal em camadas ----------
+// universal > repositorios > conectores mestres > conexoes > pontes > ancoras
+// Numeros sao so exemplo: quantidades calculadas da lista viva de
+// repositorios (API publica do GitHub, cache), nunca escritas a mao.
+// Nenhum arquivo por combinacao: resolve a ancora por nome/comando na hora.
+// Comando kod: K- kod konector atualizar K-
+const CACHE_CAMADAS = { nomes: null, quando: 0 };
+function quantidadesCamadas(n) {
+  const q = { universal: 1, repositorios: n }; let atual = n;
+  for (const c of ["conectores-mestres","conexoes","pontes","ancoras"]) {
+    atual = atual * n; q[c] = atual;
+  }
+  return q;
+}
+async function nomesVivosCamadas() {
+  if (CACHE_CAMADAS.nomes && Date.now() - CACHE_CAMADAS.quando < 600000)
+    return CACHE_CAMADAS.nomes;
+  const r = await fetch("https://api.github.com/users/korvil-app/repos?per_page=100&type=owner",
+    { headers: { "User-Agent": "konector-kod", Accept: "application/vnd.github+json" } });
+  if (!r.ok) throw new Error("github -> HTTP " + r.status);
+  const nomes = [...new Set((await r.json()).map(x => x.name))].sort();
+  CACHE_CAMADAS.nomes = nomes; CACHE_CAMADAS.quando = Date.now();
+  return nomes;
+}
+async function camadas(env, codigo, pedido) {
+  const conferencia = await conferirCodigo(env, codigo);
+  if (conferencia !== "ok") return json({ erro: "codigo de acesso errado ou cofre vazio" }, 401);
+  let nomes;
+  try { nomes = await nomesVivosCamadas(); }
+  catch (e) { return json({ erro: "nao consegui relistar os repositorios: " + e.message }, 502); }
+  const partes = String(pedido.ancora || pedido.comando || "")
+    .replace(/^K-\s*/, "").replace(/\s*K-$/, "")
+    .split(/[\s/+]+/).filter(p => p && p !== "konector");
+  const funcoes = ["ouvir","falar","conversar","comando","memoria","traducao","seguranca"];
+  const erros = partes.filter(p => !nomes.includes(p) && !funcoes.includes(p));
+  return json({ ok: !erros.length, camadas: ["universal","repositorios",
+    "conectores-mestres","conexoes","pontes","ancoras"],
+    quantidades: quantidadesCamadas(nomes.length), repositorios: nomes,
+    ancora: partes.join("/") || undefined, erros,
+    sugestao: erros.length ? nomes : undefined,
+    comandoAtualizar: "K- kod konector atualizar K-" });
+}
+// Cabeca do alfa (dono unico cerebro/memoria/mentalidade; modelos gratis,
+// reserva uniao quando a cota acabar; detalhe em alfa corpo/alfa/cerebro).
+const ALFA_CABECA = { dono: "alfa",
+  cerebro: ["@cf/google/gemma-4-26b-a4b-it", "@cf/openai/gpt-oss-120b"],
+  mentalidade: ["@cf/openai/gpt-oss-20b", "@cf/zai-org/glm-4.7-flash"],
+  memoria: ["@cf/baai/bge-m3"], reserva: "uniao", rota: "/memoria" };
+
 async function tratar(request, env) {
     const url = new URL(request.url);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
@@ -1502,7 +1551,8 @@ async function tratar(request, env) {
           "POST /memoria {codigo, acao: ler|guardar|aprender, ia, texto} (cérebro do alfa)",
           "POST /cadeia {codigo, gravar?} (prompt em cadeia genesis -> sok -> alfa -> corpo, app mestre genesis)",
           "POST /gratis {codigo, ia:konversa, funcao: ouvir|falar|dialogo-rapido|dialogo-forte|comando|traducao|memoria|seguranca, texto?, audioBase64?} (K-ONVERSA grátis no Cloudflare; cota acabou cai na união)",
-          "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > âncoras)"],
+          "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > âncoras)",
+          "POST /camadas {codigo, ancora?|comando?} (konector universal em camadas, quantidades calculadas da lista viva)"],
       });
     }
 
@@ -1520,6 +1570,7 @@ async function tratar(request, env) {
     if (url.pathname === "/cadeia") return cadeia(env, codigo, pedido);
     if (url.pathname === "/gratis") return gratisKonversa(env, codigo, pedido);
     if (url.pathname === "/universal") return universal(env, codigo, pedido);
+    if (url.pathname === "/camadas") return camadas(env, codigo, pedido);
     if (url.pathname === "/comando") {
       const comando = lerComandoK(pedido.comando || pedido.texto || "");
       if (!comando || !comando.repos.length) return json({ erro: "comando kod não reconhecido" }, 400);
