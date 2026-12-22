@@ -837,6 +837,10 @@ function instrucaoDaIA(nomeIA, contexto) {
     "repositórios do KORVIL (registro interno + memória do alfa + arquivos do " +
     "repositório dono). Interno primeiro; só pesquise por fora quando o criador " +
     "pedir ou quando faltar dentro, importando o achado para dentro (alfa). " +
+    "Nunca responda genérico: use nome, papel, repo e contexto interno acima; " +
+    "execute/crie de verdade pelo konector e pelo GitHub App korvil-genesis quando configurado, " +
+    "dizendo o que foi feito e onde; se faltar App no cofre, republicar o Worker ou permissão, " +
+    "diga exatamente esse passo único, sem inventar que executou. Online é offline interno + API verde juntos. " +
     "Responda curto " +
     "o bastante para ser falado em voz alta, a menos que ele peça detalhe." +
     (contexto ? "\nConteúdos internos que você já tem:\n" + contexto : "");
@@ -2278,14 +2282,14 @@ async function tratar(request, env) {
         ? [...new Set(pedido.ias.map((n) => acharIA(n)).filter(Boolean))] : null;
       if (lista && lista.length > 1) {
         const respostas = await Promise.all(lista.map(async (nome) => {
-          const r = await conversar(env, codigo, nome, texto, pedido.contexto || "", opcoes);
+          const r = await conversar(env, codigo, nome, texto, pedido.contexto || pedido.contextoInterno || "", opcoes);
           return { ia: nome, ...(await r.json().catch(() => ({}))) };
         }));
         return json({ respostas, ias: lista, modoApis: opcoes.modoApis,
           resposta: respostas.map((r) => r.ia + ": " + (r.resposta || r.erro || "")).join("\n\n") });
       }
       const nomeIA = acharIA(pedido.ia || (lista && lista[0]) || "konversa") || "konversa";
-      return conversar(env, codigo, nomeIA, texto, pedido.contexto || "", opcoes);
+      return conversar(env, codigo, nomeIA, texto, pedido.contexto || pedido.contextoInterno || "", opcoes);
     }
     return json({ erro: "rota não existe" }, 404);
 }

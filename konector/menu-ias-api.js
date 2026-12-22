@@ -10,6 +10,12 @@
   "use strict";
   if (window.__korvilMenuIasApi) return;
   window.__korvilMenuIasApi = true;
+  // Padrao unico: um so icone da IA, canto inferior direito. Remove duplicados
+  // de inclusoes anteriores e botaozinho CGM sem funcao (sem onclick/acao).
+  document.querySelectorAll("#korvil-menu-btn,#korvil-menu,[data-korvil-ia-icon],.korvil-ia-icon").forEach(function(el){ el.remove(); });
+  document.querySelectorAll("[data-cgm],.cgm-btn,#cgm-btn").forEach(function(el){
+    if (!el.onclick && !el.getAttribute("data-acao") && !el.getAttribute("data-action")) el.remove();
+  });
 
   var WORKER = "https://korvil-konector.korvil-sok.workers.dev";
   var IAS = ["genesis","sok","estrutuario","alfa","kor","kbd","klone","konversa",
@@ -29,12 +35,12 @@
 
   var css = document.createElement("style");
   css.textContent =
-    "#korvil-menu-btn{position:fixed;right:14px;bottom:14px;z-index:2147483647;" +
+    "#korvil-menu-btn{position:fixed;right:14px;bottom:14px;z-index:2147483647;width:58px;height:58px;padding:0;overflow:hidden;" +
     "background:linear-gradient(90deg,#0e7fd6,#35c4ff);color:#02101f;border:0;" +
     "border-radius:999px;padding:13px 18px;font:700 15px system-ui,sans-serif;" +
     "cursor:pointer;box-shadow:0 0 18px rgba(53,196,255,.55)}" +
     "#korvil-menu{position:fixed;right:10px;bottom:66px;z-index:2147483646;" +
-    "width:min(430px,calc(100vw - 20px));max-height:calc(100vh - 86px);overflow:auto;" +
+    "width:min(380px,calc(100vw - 20px));max-height:min(72vh,calc(100vh - 86px));overflow:auto;" +
     "background:#050a14;color:#e6f2ff;border:1px solid #1e4d7a;border-radius:16px;" +
     "padding:14px;font:15px system-ui,sans-serif;box-shadow:0 0 30px rgba(20,120,220,.35)}" +
     "#korvil-menu h2{margin:0 0 4px;font-size:19px;color:#35c4ff;letter-spacing:1px}" +
@@ -59,13 +65,29 @@
     "#korvil-menu #km-saida{white-space:pre-wrap;word-break:break-word;background:#071120;" +
     "border:1px solid #173a5e;border-radius:10px;padding:11px;margin-top:10px;" +
     "font-size:14px;line-height:1.5;min-height:44px}";
+  css.textContent += "#korvil-menu-btn img{width:100%;height:100%;object-fit:cover;display:block;border-radius:50%}" +
+    "#korvil-menu-btn .km-mic{position:absolute;right:1px;bottom:1px;width:15px;height:15px;border-radius:50%;background:#555;border:2px solid #050a14;font-size:9px;line-height:15px;text-align:center}" +
+    "#korvil-menu-btn.ouvindo .km-mic{background:#3ddc74;animation:km-pulso 1s infinite}" +
+    "@keyframes km-pulso{50%{transform:scale(1.25)}}" +
+    "#korvil-menu details{margin-top:8px}#korvil-menu summary{cursor:pointer;color:#9db8d6;font-size:13px}" +
+    "#km-camera{width:76px;height:76px;object-fit:cover;border-radius:50%;border:2px solid #35c4ff;display:none;margin-top:8px}";
   document.head.appendChild(css);
 
   var btn = document.createElement("button");
   btn.id = "korvil-menu-btn";
   btn.type = "button";
-  btn.textContent = "K- IAs API";
-  btn.title = "Menu IAs API do KORVIL: usar, falar, ativar, criar, executar";
+  var iaAtual = iaDaTela();
+  btn.setAttribute("data-korvil-ia-icon", iaAtual);
+  btn.innerHTML = '<img alt="' + iaAtual + '"><span class="km-mic" title="microfone">🎤</span>';
+  (function(){ var img = btn.querySelector("img");
+    var fontes = window.KORVIL_LOGO ? [window.KORVIL_LOGO] : [
+      "https://korvil-app.github.io/" + iaAtual + "/icon.svg",
+      "https://korvil-app.github.io/" + iaAtual + "/logo.png",
+      "https://korvil-app.github.io/" + iaAtual + "/logo.jpg",
+      "https://korvil-app.github.io/" + iaAtual + "/logotipo/logo.png"];
+    var i = 0; img.onerror = function(){ i++; if (i < fontes.length) img.src = fontes[i]; else { img.remove(); btn.insertAdjacentText("afterbegin", iaAtual); } };
+    img.src = fontes[0]; })();
+  btn.title = iaAtual + " — chat da IA (microfone e câmera com permissão)";
   document.body.appendChild(btn);
 
   var painel = document.createElement("div");
@@ -77,7 +99,7 @@
     "Os 4 setores usam UMA API do Cloudflare juntos; o korvil-app tem outra de reserva, sem colar chave deles.</p>" +
     "<label for=\"km-codigo\">Seu código de acesso</label>" +
     "<input type=\"password\" id=\"km-codigo\" autocomplete=\"off\" placeholder=\"Digite seu código de acesso\">" +
-    "<label>Escolha uma ou várias IAs</label><div class=\"grade\" id=\"km-grade\"></div>" +
+    "<details id=\"km-config\"><summary>Todas as IAs e configurações</summary><label>Escolha uma ou várias IAs</label><div class=\"grade\" id=\"km-grade\"></div>" +
     "<div class=\"acoes\"><button type=\"button\" id=\"km-estado\">Ver verde/vermelho</button>" +
     "<button type=\"button\" id=\"km-todas\">Selecionar todas</button></div>" +
     "<label>K-ONVERSA — escolher modelo grátis (fica salvo neste aparelho)</label>" +
@@ -100,7 +122,7 @@
     "<option value=\"automatico\">Fonte: automático (interno primeiro)</option>" +
     "<option value=\"interno\">Fonte: só interno (todos os repositórios)</option>" +
     "<option value=\"externo\">Fonte: pesquisar por fora e importar</option></select></div>" +
-    "<label for=\"km-texto\">Falar / pedir / criar / executar</label>" +
+    "</details><video id=\"km-camera\" autoplay muted playsinline></video><label for=\"km-texto\">Chat do " + iaAtual + " — falar / pedir / criar / executar</label>" +
     "<textarea id=\"km-texto\" placeholder=\"Escreva normal, ou comando kod: K- genesis konector kai kbd kor K-\"></textarea>" +
     "<div class=\"acoes\">" +
     "<button type=\"button\" class=\"principal\" id=\"km-falar-texto\">Enviar e falar</button>" +
@@ -112,12 +134,12 @@
     "<button type=\"button\" id=\"km-ativar\">Ativar</button>" +
     "<button type=\"button\" id=\"km-cerebro\">Cérebro ALFA</button>" +
     "<button type=\"button\" id=\"km-cadeia\">Cadeia genesis</button></div>" +
-    "<label for=\"km-chaves\">Ativar chaves novas, tudo de uma vez (nome exato = chave, uma por linha)</label>" +
+    "<details><summary>Ativar chaves / baixar / copiar</summary><label for=\"km-chaves\">Ativar chaves novas, tudo de uma vez (nome exato = chave, uma por linha)</label>" +
     "<textarea id=\"km-chaves\" autocomplete=\"off\" spellcheck=\"false\" placeholder=\"kai = chave-nova-do-kai\"></textarea>" +
     "<div id=\"km-saida\">Abra, digite seu código e toque em Ver verde/vermelho.</div>" +
     "<div class=\"acoes\">" +
     "<button type=\"button\" id=\"km-baixar\">Baixar arquivo completo</button>" +
-    "<button type=\"button\" id=\"km-copiar\">Copiar todo o código</button></div>";
+    "<button type=\"button\" id=\"km-copiar\">Copiar todo o código</button></div></details>";
   document.body.appendChild(painel);
 
   function $(id) { return painel.querySelector("#" + id); }
@@ -342,6 +364,22 @@
     } catch (e) { /* sem voz neste navegador: a resposta fica na tela */ }
   }
 
+  function contextoInterno(nome, texto) {
+    return "IA dona da tela: " + nome + " (repo korvil-app/" + nome + ", papel: " +
+      (PAPEIS[nome] || "IA do KORVIL") + "). Regras KORVIL: pt-BR direto, chefe/criador, " +
+      "nomes exatos letra por letra, nunca apagar, original so no repo dono, outros so pontes, " +
+      "offline interno primeiro e online combina offline+online. " +
+      "Contexto interno do aparelho: " + responderOffline(nome, texto).slice(0, 900);
+  }
+  function executarLocal(nome, texto) {
+    var t = semAcentoTxt(texto);
+    var abrir = t.match(/\babrir\s+(genesis|sok|estrutuario|alfa|kor|kbd|klone|konversa|kod|armageddon|forja|komfome|kai|keditor|escrituario|apocalipse|omega|kl|kuantus|sistemak|ktp|kafortunado|kalma)\b/);
+    if (abrir) { window.open("https://korvil-app.github.io/" + abrir[1] + "/", "_blank");
+      return nome + ": abri " + abrir[1] + " agora."; }
+    if (/baixar|copiar/.test(t) && /codigo|arquivo/.test(t)) {
+      return nome + ": use Baixar arquivo completo / Copiar todo o código em Ativar chaves / baixar / copiar, aqui no chat."; }
+    return "";
+  }
   async function conversar(texto) {
     var nomes = selecionadas();
     if (!nomes.length) { mostrar("Selecione pelo menos uma IA."); return; }
@@ -350,7 +388,7 @@
     if (!navigator.onLine) {
       var total = enfileirar({ rota: "/conversar", corpo: { ia: nomes[0], ias: nomes, texto: texto, modoApis: $("km-modo-apis").value },
         descricao: "conversar com " + nomes.join(", ") });
-      var respOff = nomes.map(function (n) { return responderOffline(n, texto); });
+      var respOff = nomes.map(function (n) { return executarLocal(n, texto) || responderOffline(n, texto); });
       mostrar(respOff.join("\n\n") + "\n\nFila offline: " + total +
         " coisa(s) esperando; executo sozinho quando voltar online.");
       falar(respOff.join(". "));
@@ -359,7 +397,7 @@
     mostrar("Entendendo você, chefe, e roteando pelo konector...");
     try {
       var ent = await chamar("/entender", { codigo: codigo(), texto: texto,
-        ia: nomes[0], fonte: $("km-fonte").value,
+        ia: nomes[0], fonte: $("km-fonte").value, contexto: contextoInterno(nomes[0], texto),
         confirmado: /\bconfirmo\b/i.test(texto) });
       var respEnt = (ent.dona ? ent.dona + ": " : "") +
         (ent.resposta || "feito") +
@@ -377,9 +415,9 @@
           try { d = await chamar("/gratis", { codigo: codigo(), ia: "konversa",
             funcao: $("km-dialogo-modelo").value, texto: texto }); }
           catch (eGratis) { d = await chamar("/conversar",
-            { codigo: codigo(), ia: nome, texto: texto, modoApis: modoApis }); }
+            { codigo: codigo(), ia: nome, texto: texto, modoApis: modoApis, contexto: contextoInterno(nome, texto) }); }
         } else {
-          d = await chamar("/conversar", { codigo: codigo(), ia: nome, texto: texto, modoApis: modoApis });
+          d = await chamar("/conversar", { codigo: codigo(), ia: nome, texto: texto, modoApis: modoApis, contexto: contextoInterno(nome, texto) });
         }
         return nome + ": " + (d.resposta || "sem resposta") +
           (d.apiUsada && d.apiUsada !== nome ? " [união: respondeu " + d.apiUsada + "]" : "") +
@@ -488,6 +526,10 @@
         for (var n = 0; n < NOMES_FALADOS.length; n++) {
           if (new RegExp("\\b" + NOMES_FALADOS[n] + "\\b").test(limpo)) {
             acordou = true; comando = texto;
+            try { var ac = new (window.AudioContext || window.webkitAudioContext)();
+              var o = ac.createOscillator(); o.frequency.value = 880; o.connect(ac.destination);
+              o.start(); o.stop(ac.currentTime + 0.15); } catch (e) {}
+            btn.classList.add("ouvindo"); painel.hidden = false;
             mostrar("Reconheci: " + NOMES_FALADOS[n] +
               ". Aguardando seu comando, chefe...");
             break;
@@ -500,7 +542,18 @@
       alexaTimer = setTimeout(function () {
         var final = comando.trim();
         comando = ""; acordou = false;
-        if (final) conversar(final);
+        btn.classList.remove("ouvindo");
+        if (final) {
+          if (window.__korvilAguardandoConfirmacao) {
+            var cmd = window.__korvilAguardandoConfirmacao; window.__korvilAguardandoConfirmacao = "";
+            if (/\b(sim|confirmo|confirma|executa|pode)\b/i.test(final)) conversar("Execute agora: " + cmd);
+            else mostrar("Cancelado, chefe. Não executei.");
+          } else if (/\b(cria|criar|executa|executar|faz|fazer|muda|mudar|envia|enviar|posta|postar|apaga|exclui)\b/i.test(final)) {
+            window.__korvilAguardandoConfirmacao = final;
+            mostrar("Confirma executar, chefe? Diga sim ou não.\n" + final);
+            falar("Confirma executar, chefe? Diga sim ou não.");
+          } else conversar(final);
+        }
         if (alexaLigada) mostrar("Executando, chefe. Continuo ouvindo: " +
           "fale o nome de qualquer IA.");
       }, 2500);
@@ -521,6 +574,24 @@
     painel.hidden = !painel.hidden;
     if (!painel.hidden) { guardarRegistro(); sincronizarFila(); if (codigo()) verEstado(); }
   });
+  // Microfone/camera ja ativos quando a permissao ja foi dada neste site.
+  // Limite honesto: na primeira vez o navegador exige toque/permissao do chefe.
+  async function ativarMidiaAutomatica() {
+    try {
+      var pm = navigator.permissions && await navigator.permissions.query({ name: "microphone" }).catch(function(){return null;});
+      var pc = navigator.permissions && await navigator.permissions.query({ name: "camera" }).catch(function(){return null;});
+      if ((pm && pm.state === "granted") || (pc && pc.state === "granted")) {
+        var stream = await navigator.mediaDevices.getUserMedia({
+          audio: !!(pm && pm.state === "granted"), video: !!(pc && pc.state === "granted") });
+        window.__korvilMidia = stream;
+        if (pc && pc.state === "granted") { var v = $("km-camera"); v.srcObject = stream; v.style.display = "block"; }
+        if (pm && pm.state === "granted" && !alexaLigada) alexaOuvir();
+      }
+    } catch (e) { /* sem permissao ainda: toque no icone/microfone uma vez */ }
+  }
+  ativarMidiaAutomatica();
+  document.addEventListener("pointerdown", function umaVez(){ ativarMidiaAutomatica();
+    document.removeEventListener("pointerdown", umaVez); }, { once: true });
   $("km-estado").addEventListener("click", verEstado);
   $("km-todas").addEventListener("click", function () {
     IAS.forEach(function (n) { caixas[n].checked = true; });
