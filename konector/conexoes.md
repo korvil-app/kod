@@ -5,12 +5,11 @@ Universal é o konector. Dentro dele, nesta ordem, uma dentro da outra:
 1. conectores mestres
 2. conexões
 3. pontes mestres
-4. ponte mestre
-5. pontes
-6. pontes âncoras mestres
-7. âncoras
+4. pontes
+5. âncoras mestres
+6. âncoras
 
-Cada um de cada coisa, vários múltiplos, várias combinações.
+Uma coisa só, com vários múltiplos das combinações de cada um.
 Arquivo: `konector/conexoes.js`, biblioteca num lugar só, sem pirâmide de arquivos.
 Caminhos em minúsculo, sem sinal e sem espaço; nome exibido original.
 Original fica no repo dono; aqui só ponte e cálculo.

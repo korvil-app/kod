@@ -1,18 +1,18 @@
 // conexoes.js — konector universal, biblioteca num lugar só (kod).
 // Estrutura ditada, uma dentro da outra, nesta ordem:
 // konector > conectores mestres > conexões > pontes mestres >
-// ponte mestre > pontes > pontes âncoras mestres > âncoras.
-// Cada um de cada coisa, vários múltiplos, várias combinações.
+// pontes > âncoras mestres > âncoras.
+// Uma coisa só, com vários múltiplos das combinações de cada um.
 // Caminhos em minúsculo, sem sinal e sem espaço; nome exibido original.
 // Original fica no repo dono; aqui só ponte/cálculo, nada duplicado.
 
 export const CAMADAS = [
-  "conectores-mestres", "conexoes", "pontes-mestres", "ponte-mestre",
-  "pontes", "pontes-ancoras-mestres", "ancoras",
+  "conectores-mestres", "conexoes", "pontes-mestres",
+  "pontes", "ancoras-mestres", "ancoras",
 ];
 export const CAMADAS_EXIBIDAS = [
-  "conectores mestres", "conexões", "pontes mestres", "ponte mestre",
-  "pontes", "pontes âncoras mestres", "âncoras",
+  "conectores mestres", "conexões", "pontes mestres",
+  "pontes", "âncoras mestres", "âncoras",
 ];
 
 // repo (caminho) -> nome original exibido, papel curto
@@ -53,9 +53,9 @@ export function conectorMestre(repo, apis=[]) {
   const [exibido, papel] = IAS[repo] || [repo.toUpperCase(), "novo"];
   const ancoras = apis.length ? apis : [ancora("interno:"+repo, {offline:true, tipo:"interno", prioridade:9, custo:0})];
   return { repo, exibido, papel, conexoes: {
-    [papel]: { "pontes-mestres": { [repo]: { "ponte-mestre": {
-      [repo]: { pontes: { [repo]: { "pontes-ancoras-mestres": {
-        [repo]: { ancoras } } } } } } } } } } };
+    [papel]: { "pontes-mestres": { [repo]: {
+      pontes: { [repo]: { "ancoras-mestres": {
+        [repo]: { ancoras } } } } } } } } };
 }
 
 export class Konector {
@@ -70,8 +70,8 @@ export class Konector {
   ancorasDe(repo) {
     const m = this.mestres[norm(repo)]; if (!m) return [];
     const papel = Object.keys(m.conexoes)[0];
-    return m.conexoes[papel]["pontes-mestres"][m.repo]["ponte-mestre"][m.repo]
-      .pontes[m.repo]["pontes-ancoras-mestres"][m.repo].ancoras;
+    return m.conexoes[papel]["pontes-mestres"][m.repo]
+      .pontes[m.repo]["ancoras-mestres"][m.repo].ancoras;
   }
   todasAncoras() { return Object.keys(this.mestres).flatMap(r => this.ancorasDe(r).map(a => ({...a, de:r}))); }
   // Qualquer IA usa qualquer API verde: uma só (fallback) ou todas-verdes.
