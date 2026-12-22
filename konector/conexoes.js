@@ -81,10 +81,13 @@ export class Konector {
     const fila = [...proprias, ...outras.filter(o => !proprias.some(p => p.nome === o.nome))];
     return modo === "todas-verdes" ? fila : fila.slice(0, 1);
   }
-  combinacoes() { const n = Object.keys(this.mestres).length;
-    return { ias:n, pares:n*(n-1)/2, trios:n*(n-1)*(n-2)/6, todas:2**n-1,
-      ancoras:this.todasAncoras().length,
-      verdes:this.todasAncoras().filter(a=>a.verde).length }; }
+  // Sem número exato/fixo, só a lógica: n = quantidade atual registrada.
+  // Adicionou/criou mais coisa, n cresce e as combinações aumentam sozinhas.
+  combinacoes() {
+    return { logica:{ ias:"n", pares:"n*(n-1)/2", trios:"n*(n-1)*(n-2)/6",
+        todas:"2**n-1", ancoras:"soma das âncoras de cada um",
+        verdes:"âncoras verdes de cada um" },
+      regra:"registrar() aumenta n e recalcula tudo automaticamente" }; }
   // Comando K- genesis konector kai ... texto K-  (fecha sem Enter)
   comando(texto) {
     const m = String(texto||"").match(/K-\s*([\s\S]*?)\s*K-/i); if (!m) return null;

@@ -10,6 +10,8 @@ Universal é o konector. Dentro dele, nesta ordem, uma dentro da outra:
 6. âncoras
 
 Uma coisa só, com vários múltiplos das combinações de cada um.
+Sem número exato/fixo, só a lógica: sempre que adicionar/criar mais
+coisas, a quantidade de combinações de cada coisa aumenta automaticamente.
 Arquivo: `konector/conexoes.js`, biblioteca num lugar só, sem pirâmide de arquivos.
 Caminhos em minúsculo, sem sinal e sem espaço; nome exibido original.
 Original fica no repo dono; aqui só ponte e cálculo.
