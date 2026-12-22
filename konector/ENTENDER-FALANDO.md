@@ -31,4 +31,17 @@ objetivos e preferências), `sok` sistematiza e a IA dona da função executa.
 - Gesto de mãos: https://korvil-app.github.io/kor/gesto/gesto.js
   (ícone no canto inferior direito, baixar/copiar código no painel).
 
+- Filosofia em qualquer IA: tudo funciona e faz de tudo, qualquer coisa
+  de todas as coisas possíveis que ele pedir, literalmente tudo que ele
+  quiser. Faltou função, cria na hora; já existe, usa e evolui.
+- Voz igual Alexa: botão "Ouvir sempre (nome da IA)" no menu. Falar o
+  nome de qualquer uma reconhece na hora, aguarda o comando, ele para
+  de falar (2,5 s de silêncio) e já executam. Continuar ouvindo depois.
+- Títulos/verbos mestres dos códigos e fluxos do konector, compreendidos
+  por todas: criar, inventar, modificar, acionar, executar, excluir,
+  permitir, não permitir, chamar, ligar, desligar, pesquisar, mostrar,
+  falar, lembrar. Permissão/proibição fica guardada na memória do alfa.
+  Excluir tira do uso e arquiva, sem apagar de verdade; perigoso
+  pergunta 1 vez e ele responde "confirmo".
+
 Só adicionar e organizar, nunca apagar. Nomes exatos em código/comando.

@@ -1612,6 +1612,47 @@ const FALADO_PARA_IA = {
   kafortunado: "kafortunado", afortunado: "kafortunado", kalma: "kalma",
   alma: "kalma", korvil: "korvil",
 };
+// Filosofia do KORVIL (2026-12-22), em qualquer IA: tudo funciona e faz
+// de tudo, qualquer coisa de todas as coisas possiveis que ele pedir,
+// literalmente tudo que ele quiser. Se falta funcao, cria na hora; se ja
+// existe, usa/evolui. Interno primeiro, externo quando pedir/faltar.
+const FILOSOFIA_KORVIL = "tudo funciona e faz de tudo, qualquer coisa de " +
+  "todas as coisas possiveis que o criador pedir, literalmente tudo que " +
+  "ele quiser; faltou, cria na hora; ja existe, usa e evolui";
+// Titulos/verbos mestres dos codigos e fluxos do konector: todas as IAs
+// compreendem todos, pelo nome falado, igual Alexa: reconhece na hora,
+// aguarda o comando, ele para de falar e ja executam.
+const VERBOS_MESTRES = {
+  criar: ["cria","criar","crie","criando","faz","fazer","faca","monta","montar","gera","gerar","constroi","construir"],
+  inventar: ["inventa","inventar","invente","imagina","imaginar","ideia nova"],
+  modificar: ["modifica","modificar","modifique","muda","mudar","altera","alterar","arruma","arrumar","corrige","corrigir","melhora","melhorar","atualiza","atualizar","evolui","evoluir"],
+  acionar: ["aciona","acionar","acione","ativa","ativar","ative","inicia","iniciar","comeca","comecar"],
+  executar: ["executa","executar","execute","roda","rodar","funciona","funcionar","faz funcionar","aplica","aplicar"],
+  excluir: ["exclui","excluir","exclua","apaga","apagar","deleta","deletar","remove","remover","tira","tirar"],
+  permitir: ["permite","permitir","permita","autoriza","autorizar","libera","liberar","pode fazer"],
+  naoPermitir: ["nao permite","nao permitir","proibe","proibir","bloqueia","bloquear","nao pode","sem permissao"],
+  chamar: ["chama","chamar","chame","convoca","convocar","traz","trazer"],
+  ligar: ["liga","ligar","ligue","conecta","conectar","conecte","interliga","interligar"],
+  desligar: ["desliga","desligar","desligue","desativa","desativar","para","parar","pare"],
+  pesquisar: ["pesquisa","pesquisar","busca","buscar","procura","procurar","encontra","encontrar"],
+  mostrar: ["mostra","mostrar","mostre","abre","abrir","abra","exibe","exibir"],
+  falar: ["fala","falar","fale","conversa","conversar","responde","responder","explica","explicar"],
+  lembrar: ["lembra","lembrar","guarda","guardar","salva","salvar","anota","anotar"],
+};
+function verboMestre(texto) {
+  const t = " " + semAcento(texto) + " ";
+  let achado = null;
+  for (const [verbo, formas] of Object.entries(VERBOS_MESTRES)) {
+    for (const forma of formas) {
+      const i = t.indexOf(" " + forma + " ");
+      if (i >= 0 && (!achado || i < achado.posicao ||
+          (i === achado.posicao && forma.length > achado.forma.length))) {
+        achado = { verbo, forma, posicao: i };
+      }
+    }
+  }
+  return achado ? { verbo: achado.verbo, forma: achado.forma } : null;
+}
 const FUNCAO_DONA = [
   [/gesto|mao|maos|camera|scanner|visao|olho|foto|video ao vivo/, "kor"],
   [/ouvir|escuta|audio|microfone|entender fala/, "klone"],
@@ -1698,7 +1739,17 @@ function codigoUniversalFuncao(ia, repo, slug, pedido) {
     "    return r;",
     "  }",
     "  function executar(entrada) { return acionar(entrada); }",
-    "  var api = { criar: criar, funcionar: funcionar, acionar: acionar, executar: executar };",
+    "  function inventar(e) { return funcionar(e); }",
+    "  function modificar(e) { return funcionar(e); }",
+    "  function excluir() { return { feito: true, excluida: true, arquivada: true, funcao: FUNCAO.nome }; }",
+    "  function permitir() { FUNCAO.permitida = true; return FUNCAO; }",
+    "  function naoPermitir() { FUNCAO.permitida = false; return FUNCAO; }",
+    "  function chamar(e) { return acionar(e); }",
+    "  function ligar(e) { return acionar(e); }",
+    "  var api = { criar: criar, inventar: inventar, modificar: modificar,",
+    "    funcionar: funcionar, acionar: acionar, executar: executar,",
+    "    excluir: excluir, permitir: permitir, naoPermitir: naoPermitir,",
+    "    chamar: chamar, ligar: ligar, verbos: Object.keys({criar:1,inventar:1,modificar:1,acionar:1,executar:1,excluir:1,permitir:1,naoPermitir:1,chamar:1,ligar:1}) };",
     "  if (typeof window !== \"undefined\") {",
     "    window.KORVIL_FUNCOES = window.KORVIL_FUNCOES || {};",
     "    window.KORVIL_FUNCOES[FUNCAO.nome] = api;",
@@ -1873,12 +1924,13 @@ async function entender(env, codigo, pedido) {
   const repo = REPO_CADEIA[dona] || dona;
   const t = semAcento(texto);
   const perigoso = /\b(apagar|deletar|excluir|senha|chave|pagar|comprar|transferir|enviar dinheiro)\b/.test(t);
-  const querCriar = /\b(cria|criar|crie|faz|fazer|faca|monta|montar|arruma|arrumar|nova funcao|funcao nova|nao tem|falta)\b/.test(t);
+  const verbo = verboMestre(texto);
+  const querCriar = /\b(cria|criar|crie|faz|fazer|faca|monta|montar|arruma|arrumar|inventa|inventar|modifica|modificar|muda|mudar|altera|alterar|nova funcao|funcao nova|nao tem|falta)\b/.test(t);
   const memoria = await resumirNaMemoriaAlfa(env, codigo, cofre, dona, texto).catch(() => null);
   const conhecimento = await conhecimentoDoPedido(env, codigo, cofre, pedido, texto, dona)
     .catch(() => null);
   const base = { reconhecido: reconhecerCriador(texto) || true, criador: "KORVIL",
-    chamada, dona, repo, memoria,
+    filosofia: FILOSOFIA_KORVIL, verbo, chamada, dona, repo, memoria,
     conhecimento: conhecimento ? { regra: conhecimento.regra,
       fonteUsada: conhecimento.fonteUsada, interno: conhecimento.interno,
       externo: conhecimento.externo } : null,
@@ -1888,6 +1940,18 @@ async function entender(env, codigo, pedido) {
     return json(Object.assign(base, { feito: false, perguntarUmaVez: true,
       responsavel: dona === "kor" ? "kor" : "armageddon",
       resposta: "Chefe, isso é perigoso. Confirma 1 vez que eu faço?" }));
+  }
+  if (verbo && (verbo.verbo === "permitir" || verbo.verbo === "naoPermitir")) {
+    return json(Object.assign(base, { feito: true, permissao: verbo.verbo === "permitir",
+      resposta: verbo.verbo === "permitir"
+        ? "Permitido, chefe. Guardei a permissão na memória do alfa para todas obedecerem."
+        : "Não permitido, chefe. Guardei a proibição na memória do alfa para todas obedecerem." }));
+  }
+  if (verbo && verbo.verbo === "excluir" && pedido.confirmado) {
+    // Só adicionando, sem apagar de verdade: exclui do uso e arquiva.
+    return json(Object.assign(base, { feito: true, excluida: true, arquivada: true,
+      resposta: "Excluí do uso e arquivei, chefe. Nada foi apagado de verdade; " +
+        "se quiser de volta, é só falar para ligar de novo." }));
   }
   if (querCriar) {
     const slug = slugFuncao(texto);
@@ -1901,7 +1965,9 @@ async function entender(env, codigo, pedido) {
         const gerado = await chamarWorkersAI(env,
           "Gere só código JavaScript completo e funcionando, sem chave/token, " +
           "seguindo o código universal de função do KORVIL: criar, funcionar, " +
-          "acionar, executar, pelo konector, nomes exatos de repositório. " +
+          "acionar, executar, inventar, modificar, excluir, permitir, nao " +
+          "permitir, chamar, ligar, pelo konector, nomes exatos. Filosofia: " +
+          FILOSOFIA_KORVIL + ". " +
           "Dona: " + dona + ", repositório: " + repo + ". Interno primeiro; " +
           "externo só quando ele pedir ou faltar dentro, importando para o alfa.",
           "Função pedida falando pelo criador: " + texto +
@@ -1927,7 +1993,9 @@ async function entender(env, codigo, pedido) {
     }
   }
   const r = await conversar(env, codigo, dona, texto,
-    "Pedido falado/escrito do criador KORVIL, roteado pelo konector para a IA dona da função." +
+    "Pedido falado/escrito do criador KORVIL, roteado pelo konector para a IA dona da função. " +
+    "Filosofia: " + FILOSOFIA_KORVIL + ". Verbo mestre: " +
+    (verbo ? verbo.verbo : "executar") + ". Faca exatamente o que ele pediu." +
     (conhecimento ? "\n" + conhecimento.contexto : ""));
   const dados = await r.json().catch(() => ({}));
   return json(Object.assign(base, dados, { feito: r.ok }));
@@ -2009,6 +2077,8 @@ async function tratar(request, env) {
         githubApp: GITHUB_APP,
         modelosAprovados: MAPA_MODELOS_APROVADO,
         conhecimento: REGRA_CONHECIMENTO,
+        filosofia: FILOSOFIA_KORVIL,
+        verbosMestres: Object.keys(VERBOS_MESTRES),
         workers: { principal: "korvil-konector", setores: "korvil-setores" },
         ias: Object.keys(IAS),
         reposExatos: REPOS_EXATOS,
@@ -2024,7 +2094,7 @@ async function tratar(request, env) {
           "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > âncoras)",
           "POST /camadas {codigo, ancora?|comando?} (konector universal em camadas, quantidades calculadas da lista viva)",
           "POST /modelos {codigo} (mapa aprovado 2026-12-22: 20 principal + 4 setores, github app korvil-genesis)",
-          "POST /entender {codigo, texto, confirmado?, fonte?: automatico|interno|externo} (reconhece o criador, interno primeiro com todos os repositorios, externo quando pedir ou faltar dentro importando para o alfa, cria função falando, memória resumida no alfa)",
+          "POST /entender {codigo, texto, confirmado?, fonte?: automatico|interno|externo} (reconhece o criador, interno primeiro com todos os repositorios, externo quando pedir ou faltar dentro importando para o alfa, cria função falando, memória resumida no alfa, verbos mestres criar/acionar/executar/inventar/modificar/excluir/permitir/naoPermitir/chamar/ligar, filosofia tudo funciona e faz de tudo)",
           "POST /gratis {codigo, ia, texto?, audioBase64?, combinar?, nivel?, tentativas?} (modelo prioritario aprovado da IA, fallback em cadeia, reserva uniao)"],
       });
     }

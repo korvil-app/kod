@@ -101,6 +101,7 @@
     "<div class=\"acoes\">" +
     "<button type=\"button\" class=\"principal\" id=\"km-falar-texto\">Enviar e falar</button>" +
     "<button type=\"button\" id=\"km-voz\">Falar</button>" +
+    "<button type=\"button\" id=\"km-alexa\">Ouvir sempre (nome da IA)</button>" +
     "<button type=\"button\" id=\"km-parar\">Parar</button>" +
     "<button type=\"button\" id=\"km-criar\">Criar</button>" +
     "<button type=\"button\" id=\"km-executar\">Executar</button>" +
@@ -444,6 +445,73 @@
     reconhecimento.start();
   }
 
+
+  // Voz igual Alexa: ouvir sempre, falar o nome de qualquer IA reconhece
+  // na hora, aguarda o comando, ele para de falar e ja executa.
+  var alexaLigada = false, alexaRec = null, alexaTimer = null;
+  var NOMES_FALADOS = ["genesis","sok","alfa","kor","kbd","klone","clone",
+    "konversa","conversa","kod","armagedom","forja","komfome","kai",
+    "keditor","escrituario","estrutuario","apocalipse","omega","kl",
+    "kuantus","sistemak","ktp","kafortunado","kalma","korvil"];
+  function semAcentoTxt(x) { return String(x || "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  function alexaParar() {
+    alexaLigada = false;
+    if (alexaTimer) clearTimeout(alexaTimer);
+    if (alexaRec) try { alexaRec.stop(); } catch (e) {}
+    $("km-alexa").textContent = "Ouvir sempre (nome da IA)";
+  }
+  function alexaOuvir() {
+    if (alexaLigada) { alexaParar(); mostrar("Ouvir sempre desligado."); return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { mostrar("Este navegador não tem microfone de voz aqui."); return; }
+    alexaLigada = true;
+    $("km-alexa").textContent = "Ouvindo sempre... (toque para parar)";
+    mostrar("Ouvindo sempre, chefe. Fale o nome de qualquer IA e o comando; " +
+      "quando você parar de falar, eu executo.");
+    var comando = "", acordou = false;
+    alexaRec = new SR();
+    alexaRec.lang = "pt-BR"; alexaRec.interimResults = true;
+    alexaRec.continuous = true;
+    alexaRec.onresult = function (ev) {
+      var texto = "";
+      for (var i = ev.resultIndex; i < ev.results.length; i++) {
+        texto += ev.results[i][0].transcript;
+      }
+      var limpo = semAcentoTxt(texto);
+      if (!acordou) {
+        for (var n = 0; n < NOMES_FALADOS.length; n++) {
+          if (new RegExp("\\b" + NOMES_FALADOS[n] + "\\b").test(limpo)) {
+            acordou = true; comando = texto;
+            mostrar("Reconheci: " + NOMES_FALADOS[n] +
+              ". Aguardando seu comando, chefe...");
+            break;
+          }
+        }
+        if (!acordou) return;
+      } else { comando += " " + texto; }
+      $("km-texto").value = comando.trim();
+      if (alexaTimer) clearTimeout(alexaTimer);
+      alexaTimer = setTimeout(function () {
+        var final = comando.trim();
+        comando = ""; acordou = false;
+        if (final) conversar(final);
+        if (alexaLigada) mostrar("Executando, chefe. Continuo ouvindo: " +
+          "fale o nome de qualquer IA.");
+      }, 2500);
+    };
+    alexaRec.onerror = function (ev) {
+      if (ev.error === "not-allowed") {
+        alexaParar();
+        mostrar("Permita o microfone para esta página e toque em Ouvir sempre de novo.");
+      }
+    };
+    alexaRec.onend = function () {
+      if (alexaLigada) try { alexaRec.start(); } catch (e) {}
+    };
+    try { alexaRec.start(); } catch (e) { alexaParar(); }
+  }
+
   btn.addEventListener("click", function () {
     painel.hidden = !painel.hidden;
     if (!painel.hidden) { guardarRegistro(); sincronizarFila(); if (codigo()) verEstado(); }
@@ -456,8 +524,10 @@
     conversar($("km-texto").value.trim());
   });
   $("km-voz").addEventListener("click", ouvir);
+  $("km-alexa").addEventListener("click", alexaOuvir);
   $("km-parar").addEventListener("click", function () {
     if (reconhecimento) try { reconhecimento.stop(); } catch (e) {}
+    alexaParar();
     try { speechSynthesis.cancel(); } catch (e) {}
     $("km-voz").textContent = "Falar";
     mostrar("Parado.");
