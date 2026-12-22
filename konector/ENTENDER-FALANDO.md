@@ -12,8 +12,16 @@ objetivos e preferências), `sok` sistematiza e a IA dona da função executa.
   estrutuario, apocalipse, omega, kl, kuantus, sistemak, ktp,
   kafortunado, kalma, korvil. Ele é reconhecido como KORVIL, criador,
   chefe e Say.
-- Rota: `POST /entender {codigo, texto, confirmado?}` no Worker
+- Rota: `POST /entender {codigo, texto, confirmado?, fonte?}` no Worker
   `korvil-konector`. Roteia para a IA dona da função pelo konector.
+- Conhecimento interno primeiro: as IAs já conhecem por dentro todos os
+  conteúdos de todos os repositórios (registro interno de arquivos +
+  memória resumida do `alfa` + arquivos do repositório dono pelo
+  konector). Por fora pesquisam só quando KORVIL pedir (`fonte:
+  "externo"` ou falar "pesquisa na internet") ou quando faltar dentro;
+  o achado externo é importado para dentro, resumido na memória do
+  `alfa`, para todas usarem depois. `fonte: "interno"` força só dentro.
+  Pedido sensível (senha, chave, token) nunca sai para pesquisa externa.
 - Função que falta: cria na hora no repositório dono, em `funcoes/`,
   via GitHub App `korvil-genesis`, com o código universal de função
   (criar, funcionar, acionar, executar) que todas as IAs compreendem.

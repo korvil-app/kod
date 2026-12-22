@@ -826,6 +826,10 @@ function instrucaoDaIA(nomeIA, contexto) {
     "funcionando pela união de todas as APIs: mesmo que a sua API própria " +
     "não responda, outra responde por você. Nunca diga que está vermelha, " +
     "indisponível ou sem API; responda normalmente como " + nomeIA + ". " +
+    "Conhecimento: você já conhece por dentro todos os conteúdos de todos os " +
+    "repositórios do KORVIL (registro interno + memória do alfa + arquivos do " +
+    "repositório dono). Interno primeiro; só pesquise por fora quando o criador " +
+    "pedir ou quando faltar dentro, importando o achado para dentro (alfa). " +
     "Responda curto " +
     "o bastante para ser falado em voz alta, a menos que ele peça detalhe." +
     (contexto ? "\nConteúdos internos que você já tem:\n" + contexto : "");
@@ -1704,6 +1708,151 @@ function codigoUniversalFuncao(ia, repo, slug, pedido) {
     "",
   ].join("\n");
 }
+// Conhecimento interno x externo (KORVIL, 2026-12-22): as IAs já conhecem
+// por dentro todos os conteúdos de todos os repositórios (registro interno
+// de arquivos + memória resumida do alfa + arquivos do repositório dono,
+// puxados pelo konector quando precisar). Interno primeiro. Por fora só
+// quando ele pedir pesquisa externa ou quando faltar dentro; o achado de
+// fora é importado para dentro, resumido na memória do alfa, para todas
+// usarem depois sem pesquisar de novo. Pedido sensível nunca sai para fora.
+const REGRA_CONHECIMENTO = {
+  interno: "todos os conteudos de todos os repositorios, ja conhecidos por dentro",
+  externo: "pesquisar por fora so quando o criador pedir ou faltar dentro",
+  importar: "achado externo entra resumido na memoria do alfa",
+  ordem: ["interno", "externo"],
+};
+function termosConhecimento(texto) {
+  const parar = new Set(["cria","criar","crie","faz","fazer","faca","monta","montar",
+    "arruma","arrumar","ativa","ativar","funcao","nova","novo","para","pra","chefe",
+    "korvil","criador","say","pesquisa","pesquisar","busca","buscar","internet",
+    "externo","externa","dentro","fora","quero","preciso","sobre","como","qual",
+    "quais","onde","quando","porque"].concat(Object.keys(FALADO_PARA_IA)));
+  return [...new Set(semAcento(texto).split(" ")
+    .filter((t) => t.length > 2 && !parar.has(t)))].slice(0, 12);
+}
+async function buscarConteudoInterno(env, texto, dona) {
+  const termos = termosConhecimento(texto);
+  const registro = await carregarRegistro(env).catch(() => null);
+  if (!registro || !registro.repositorios) {
+    return { fonte: "interno", registro: false,
+      repositorios: REPOS_EXATOS.length, arquivos: 0, achados: [],
+      contexto: "INTERNO PRIMEIRO: registro de arquivos indisponível agora; " +
+        "use a memória do alfa e os repositórios exatos conhecidos (" +
+        REPOS_EXATOS.join(", ") + ")." };
+  }
+  const repoDona = REPO_CADEIA[dona] || dona;
+  const pontuados = [];
+  let totalArquivos = 0;
+  for (const [completo, entrada] of Object.entries(registro.repositorios)) {
+    totalArquivos += Number(entrada.total || (entrada.arquivos || []).length || 0);
+    for (const caminho of (entrada.arquivos || [])) {
+      if (/(^|\/)\.env|(secret|token|password|senha|credential|\.pem$|\.key$)/i.test(caminho)) continue;
+      const alvo = semAcento(completo + " " + caminho);
+      let pontos = termos.filter((t) => alvo.includes(t)).length;
+      if (!pontos) continue;
+      if (completo.endsWith("/" + repoDona)) pontos += 0.5;
+      pontuados.push({ pontos, repositorio: completo, caminho });
+    }
+  }
+  pontuados.sort((a, b) => b.pontos - a.pontos);
+  const achados = pontuados.slice(0, 12)
+    .map(({ repositorio, caminho }) => ({ repositorio, caminho }));
+  return { fonte: "interno", registro: true,
+    repositorios: Object.keys(registro.repositorios).length,
+    arquivos: totalArquivos, achados,
+    contexto: "INTERNO PRIMEIRO: você já conhece por dentro todos os conteúdos " +
+      "de todos os repositórios (" + Object.keys(registro.repositorios).length +
+      " repositórios, " + totalArquivos + " arquivos no registro interno), " +
+      "mais a memória resumida do alfa. " +
+      (achados.length
+        ? "Conteúdos internos mais ligados a este pedido:\n" +
+          achados.map((a) => "- " + a.repositorio + "/" + a.caminho).join("\n")
+        : "Nenhum arquivo interno bateu com os termos deste pedido.") };
+}
+function pediuPesquisaExterna(pedido, texto) {
+  const fonte = semAcento(pedido.fonte || "");
+  if (fonte === "externo" || fonte === "externa" || pedido.pesquisar === true ||
+      pedido.externo === true) return true;
+  if (fonte === "interno" || fonte === "interna") return false;
+  return /\b(pesquisa|pesquisar|busca|buscar|procura|procurar)\b[^.]*\b(internet|web|fora|externo|externa|online)\b|\b(na internet|por fora|pesquisa externa|busca externa|noticia|noticias|preco atual|valor atual)\b/
+    .test(semAcento(texto));
+}
+async function pesquisarFora(texto) {
+  const consulta = String(texto || "").trim().slice(0, 180);
+  const resultados = [];
+  const tarefas = [
+    (async () => {
+      const r = await fetch("https://api.duckduckgo.com/?q=" +
+        encodeURIComponent(consulta) + "&format=json&no_html=1&skip_disambig=1",
+        { headers: { "User-Agent": "konector-kod" } });
+      if (!r.ok) return;
+      const d = await r.json();
+      if (d.AbstractText) resultados.push({ titulo: d.Heading || consulta,
+        resumo: d.AbstractText, fonte: d.AbstractURL || "duckduckgo" });
+      const topicos = [];
+      for (const t of (d.RelatedTopics || [])) {
+        if (t.Text) topicos.push(t);
+        for (const sub of (t.Topics || [])) if (sub.Text) topicos.push(sub);
+      }
+      for (const t of topicos.slice(0, 4)) {
+        resultados.push({ titulo: String(t.Text).slice(0, 120),
+          resumo: t.Text, fonte: t.FirstURL || "duckduckgo" });
+      }
+    })(),
+    (async () => {
+      const r = await fetch("https://pt.wikipedia.org/w/api.php?action=query" +
+        "&list=search&format=json&srlimit=5&srsearch=" + encodeURIComponent(consulta),
+        { headers: { "User-Agent": "konector-kod" } });
+      if (!r.ok) return;
+      const d = await r.json();
+      for (const item of (((d.query || {}).search) || [])) {
+        resultados.push({ titulo: item.title,
+          resumo: String(item.snippet || "").replace(/<[^>]+>/g, ""),
+          fonte: "https://pt.wikipedia.org/wiki/" +
+            encodeURIComponent(String(item.title).replace(/ /g, "_")) });
+      }
+    })(),
+  ];
+  await Promise.allSettled(tarefas);
+  const vistos = new Set();
+  const unicos = resultados.filter((r) => {
+    const chave = r.titulo + "|" + r.fonte;
+    if (vistos.has(chave) || !r.resumo) return false;
+    vistos.add(chave); return true;
+  }).slice(0, 8);
+  return { fonte: "externo", consulta, resultados: unicos,
+    contexto: unicos.length
+      ? "PESQUISA EXTERNA (importar para dentro, resumido no alfa):\n" +
+        unicos.map((r) => "- " + r.titulo + ": " + String(r.resumo).slice(0, 300) +
+          " (" + r.fonte + ")").join("\n")
+      : "PESQUISA EXTERNA tentada, sem resultado aproveitável agora." };
+}
+async function conhecimentoDoPedido(env, codigo, cofre, pedido, texto, dona) {
+  const interno = await buscarConteudoInterno(env, texto, dona);
+  const sensivel = /\b(senha|chave|token|segredo|codigo de acesso|\.pem)\b/i.test(texto);
+  const fontePedida = semAcento(pedido.fonte || "");
+  const querExterno = !sensivel && pediuPesquisaExterna(pedido, texto);
+  const faltouDentro = !sensivel && fontePedida !== "interno" &&
+    fontePedida !== "interna" && interno.achados.length === 0;
+  let externo = null;
+  if (querExterno || faltouDentro) {
+    externo = await pesquisarFora(texto).catch((e) => ({
+      fonte: "externo", consulta: texto.slice(0, 180), resultados: [],
+      contexto: "PESQUISA EXTERNA falhou agora: " + e.message }));
+    if (externo.resultados.length) {
+      const importado = "[pesquisa-externa] " + externo.consulta + " | " +
+        externo.resultados.slice(0, 4)
+          .map((r) => r.titulo + " (" + r.fonte + ")").join("; ");
+      await aprenderComAlfa(env, codigo, cofre, dona, importado).catch(() => {});
+      externo.importadoPara = "alfa";
+    }
+  }
+  return { regra: REGRA_CONHECIMENTO,
+    fonteUsada: externo
+      ? (querExterno ? "externo-pedido" : "externo-faltou-dentro") : "interno",
+    interno, externo,
+    contexto: interno.contexto + (externo ? "\n" + externo.contexto : "") };
+}
 async function arquivoExisteGithub(cofre, repo, caminho) {
   try {
     const token = await tokenGithub(null, cofre, { dono: "korvil-app", repo });
@@ -1726,8 +1875,13 @@ async function entender(env, codigo, pedido) {
   const perigoso = /\b(apagar|deletar|excluir|senha|chave|pagar|comprar|transferir|enviar dinheiro)\b/.test(t);
   const querCriar = /\b(cria|criar|crie|faz|fazer|faca|monta|montar|arruma|arrumar|nova funcao|funcao nova|nao tem|falta)\b/.test(t);
   const memoria = await resumirNaMemoriaAlfa(env, codigo, cofre, dona, texto).catch(() => null);
+  const conhecimento = await conhecimentoDoPedido(env, codigo, cofre, pedido, texto, dona)
+    .catch(() => null);
   const base = { reconhecido: reconhecerCriador(texto) || true, criador: "KORVIL",
     chamada, dona, repo, memoria,
+    conhecimento: conhecimento ? { regra: conhecimento.regra,
+      fonteUsada: conhecimento.fonteUsada, interno: conhecimento.interno,
+      externo: conhecimento.externo } : null,
     caminho: "klone ouve -> alfa lembra -> sok sistematiza -> " + dona +
       " executa -> konversa fala (kor vê quando precisar)" };
   if (perigoso && !pedido.confirmado) {
@@ -1748,8 +1902,10 @@ async function entender(env, codigo, pedido) {
           "Gere só código JavaScript completo e funcionando, sem chave/token, " +
           "seguindo o código universal de função do KORVIL: criar, funcionar, " +
           "acionar, executar, pelo konector, nomes exatos de repositório. " +
-          "Dona: " + dona + ", repositório: " + repo + ".",
-          "Função pedida falando pelo criador: " + texto);
+          "Dona: " + dona + ", repositório: " + repo + ". Interno primeiro; " +
+          "externo só quando ele pedir ou faltar dentro, importando para o alfa.",
+          "Função pedida falando pelo criador: " + texto +
+          (conhecimento ? "\n" + conhecimento.contexto : ""));
         if (gerado && gerado.length > 200 && /criar|funcionar|acionar|executar/.test(gerado)) {
           conteudo = gerado;
         }
@@ -1771,7 +1927,8 @@ async function entender(env, codigo, pedido) {
     }
   }
   const r = await conversar(env, codigo, dona, texto,
-    "Pedido falado/escrito do criador KORVIL, roteado pelo konector para a IA dona da função.");
+    "Pedido falado/escrito do criador KORVIL, roteado pelo konector para a IA dona da função." +
+    (conhecimento ? "\n" + conhecimento.contexto : ""));
   const dados = await r.json().catch(() => ({}));
   return json(Object.assign(base, dados, { feito: r.ok }));
 }
@@ -1851,6 +2008,7 @@ async function tratar(request, env) {
         workersai: env.AI ? "ligado" : "desligado",
         githubApp: GITHUB_APP,
         modelosAprovados: MAPA_MODELOS_APROVADO,
+        conhecimento: REGRA_CONHECIMENTO,
         workers: { principal: "korvil-konector", setores: "korvil-setores" },
         ias: Object.keys(IAS),
         reposExatos: REPOS_EXATOS,
@@ -1866,7 +2024,7 @@ async function tratar(request, env) {
           "POST /universal {codigo, caminho: universal/voz/konversa/falar, texto?} (conexão universal > mestres > conexões > âncoras)",
           "POST /camadas {codigo, ancora?|comando?} (konector universal em camadas, quantidades calculadas da lista viva)",
           "POST /modelos {codigo} (mapa aprovado 2026-12-22: 20 principal + 4 setores, github app korvil-genesis)",
-          "POST /entender {codigo, texto, confirmado?} (reconhece o criador, roteia para a IA dona, cria função falando, memória resumida no alfa)",
+          "POST /entender {codigo, texto, confirmado?, fonte?: automatico|interno|externo} (reconhece o criador, interno primeiro com todos os repositorios, externo quando pedir ou faltar dentro importando para o alfa, cria função falando, memória resumida no alfa)",
           "POST /gratis {codigo, ia, texto?, audioBase64?, combinar?, nivel?, tentativas?} (modelo prioritario aprovado da IA, fallback em cadeia, reserva uniao)"],
       });
     }

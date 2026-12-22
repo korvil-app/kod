@@ -91,6 +91,11 @@
     "<select id=\"km-dialogo-modelo\"><option value=\"dialogo-rapido\">Diálogo: glm-4.7-flash</option>" +
     "<option value=\"dialogo-forte\">Diálogo forte: gemma-4 / gpt-oss-20b</option>" +
     "<option value=\"comando\">Comando leve: llama-3.2</option></select></div>" +
+    "<label>Conhecimento: interno primeiro, externo quando pedir ou faltar dentro</label>" +
+    "<div class=\"acoes\"><select id=\"km-fonte\">" +
+    "<option value=\"automatico\">Fonte: automático (interno primeiro)</option>" +
+    "<option value=\"interno\">Fonte: só interno (todos os repositórios)</option>" +
+    "<option value=\"externo\">Fonte: pesquisar por fora e importar</option></select></div>" +
     "<label for=\"km-texto\">Falar / pedir / criar / executar</label>" +
     "<textarea id=\"km-texto\" placeholder=\"Escreva normal, ou comando kod: K- genesis konector kai kbd kor K-\"></textarea>" +
     "<div class=\"acoes\">" +
@@ -114,7 +119,7 @@
   var saida = $("km-saida");
   function mostrar(texto) { saida.textContent = texto; }
   function codigo() { return $("km-codigo").value.trim(); }
-  ["km-ouvir-modelo", "km-falar-modelo", "km-dialogo-modelo"].forEach(function (id) {
+  ["km-ouvir-modelo", "km-falar-modelo", "km-dialogo-modelo", "km-fonte"].forEach(function (id) {
     var sel = $(id);
     try { var salvo = localStorage.getItem("korvil-" + id); if (salvo) sel.value = salvo; } catch (e) {}
     sel.addEventListener("change", function () {
@@ -349,9 +354,11 @@
     mostrar("Entendendo você, chefe, e roteando pelo konector...");
     try {
       var ent = await chamar("/entender", { codigo: codigo(), texto: texto,
-        ia: nomes[0], confirmado: /\bconfirmo\b/i.test(texto) });
+        ia: nomes[0], fonte: $("km-fonte").value,
+        confirmado: /\bconfirmo\b/i.test(texto) });
       var respEnt = (ent.dona ? ent.dona + ": " : "") +
         (ent.resposta || "feito") +
+        (ent.conhecimento ? "\nFonte usada: " + ent.conhecimento.fonteUsada : "") +
         (ent.link ? "\n" + ent.link : "") +
         (ent.perguntarUmaVez ? "\nResponda: confirmo" : "");
       mostrar(respEnt); falar(ent.resposta || respEnt); return;
