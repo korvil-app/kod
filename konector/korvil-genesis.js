@@ -19,20 +19,8 @@
 // Economia extra: itens do mesmo repositorio vao num envio so
 // (agrupados, sem duplicar) e o token e reaproveitado ate perto de
 // vencer. Fila so apaga depois do envio confirmado.
-// CHAVE/ANCORA/CONECTOR UNIVERSAL (ordem do dono 2026-12-25): o
-// korvil-genesis e usado para TODAS as coisas possiveis dentro das
-// configuracoes de TODOS os repositorios, principalmente no sistema
-// mestre do K-ONECTOR: logica da linguagem KOD ligada com o metodo
-// do conector, ativado com o token/chave dele (nascido por dentro),
-// sem criar varios arquivos em varios lugares. Sempre que precisar
-// de conexao, usa esta permissao ja dada para ler/postar direto nos
-// repositorios, sem ficar pedindo permissao toda hora.
-// Honesto: cada area so funciona se a permissao dela estiver ligada
-// nas configuracoes do app (settings/apps/korvil-genesis) e o repo
-// estiver autorizado na instalacao; sem isso o GitHub responde
-// 401/403/404 e o erro fica registrado por area, sem travar as outras.
 "use strict";
-const APP={nome:"korvil-genesis",slug:"korvil-genesis",
+const APP={nome:"korvil-genesis",slug:"korvil-genesis",appId:"6335737",
   url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app",
   linkAutorizar:"https://github.com/apps/korvil-genesis/installations/new"};
 const INTERVALO_MS=3*60*1000;
@@ -58,9 +46,17 @@ function b64texto(texto){ return btoa(unescape(encodeURIComponent(texto))); }
 function textoB64(b64){ return decodeURIComponent(escape(atob(String(b64||"").replace(/\s/g,"")))); }
 // JWT RS256 do app, assinado no aparelho com a chave do cofre (WebCrypto).
 async function jwtDoApp(appId,chavePrivadaPem,agoraSeg){
-  const pem=String(chavePrivadaPem||"").replace(/-----[^-]+-----/g,"").replace(/\s/g,"");
-  if(!appId||!pem) throw new Error("sem appId/chave do korvil-genesis no cofre");
-  const der=Uint8Array.from(atob(pem),c=>c.charCodeAt(0));
+  appId=appId||APP.appId;
+  const pemBruto=String(chavePrivadaPem||"");
+  const pem=pemBruto.replace(/-----[^-]+-----/g,"").replace(/\s/g,"");
+  if(!appId||!pem) throw new Error("sem chave .pem do korvil-genesis no cofre");
+  let der=Uint8Array.from(atob(pem),c=>c.charCodeAt(0));
+  if(/BEGIN RSA PRIVATE KEY/.test(pemBruto)){ // PKCS1 -> PKCS8
+    const pre=[0x30,0x82,0,0,0x02,0x01,0x00,0x30,0x0d,0x06,0x09,0x2a,0x86,0x48,0x86,0xf7,0x0d,0x01,0x01,0x01,0x05,0x00,0x04,0x82,0,0];
+    const total=pre.length-4+der.length; pre[2]=(total>>8)&255; pre[3]=total&255;
+    pre[24]=(der.length>>8)&255; pre[25]=der.length&255;
+    const junto=new Uint8Array(pre.length+der.length);
+    junto.set(pre); junto.set(der,pre.length); der=junto; }
   const chave=await crypto.subtle.importKey("pkcs8",der.buffer,
     {name:"RSASSA-PKCS1-v1_5",hash:"SHA-256"},false,["sign"]);
   const agora=agoraSeg||Math.floor(Date.now()/1000);
@@ -209,10 +205,10 @@ function reconhecerChaveGenesis(texto){
   const t=String(texto||"");
   const pem=(t.match(/-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?-----END [^-]*PRIVATE KEY-----/)||[])[0]||null;
   const rotulo=(nomes)=>{ const m=t.match(new RegExp("(?:"+nomes+")\\D{0,20}(\\d{3,})","i")); return m?m[1]:null; };
-  const appId=rotulo("app\\s*id|appid|id do app");
+  const appId=rotulo("app\\s*id|appid|id do app")||APP.appId;
   const instalacaoId=rotulo("instala[cç][aã]o\\s*id|installation\\s*id|instalacao");
   return {ok:!!(pem&&appId),appId,chavePrivadaPem:pem,instalacaoId,
-    falta:[!appId&&"App ID",!pem&&"chave privada .pem"].filter(Boolean)}; }
+    falta:[!pem&&"chave privada .pem"].filter(Boolean)}; }
 // Sem instalacaoId no cofre: descobre sozinho pela API do app.
 async function descobrirInstalacao(fetchFn,jwt){
   const r=await fetchFn("https://api.github.com/app/installations",
@@ -254,110 +250,9 @@ function criarCampoCofreGenesis(doc,guardar,aoSalvar){
     if(r.ok&&aoSalvar) aoSalvar(); });
   caixa.append(titulo,link,campo,botao,aviso);
   return caixa; }
-
-// --- Cliente universal: todas as configuracoes de todos os repos ---
-// Areas cobertas pela API do GitHub com o token do korvil-genesis.
-// permissao = permissao do GitHub App que precisa estar ligada.
-const AREAS_GENESIS=[
- {area:"repositorio",permissao:"metadata/administration",rotas:["GET /repos/{dono}/{repo}","PATCH /repos/{dono}/{repo}","GET|PUT /repos/{dono}/{repo}/topics","GET /repos/{dono}/{repo}/languages","GET /repos/{dono}/{repo}/community/profile"]},
- {area:"conteudo",permissao:"contents",rotas:["GET|PUT|DELETE /repos/{dono}/{repo}/contents/{caminho}","GET /repos/{dono}/{repo}/readme"]},
- {area:"git",permissao:"contents",rotas:["POST /repos/{dono}/{repo}/git/blobs","POST /repos/{dono}/{repo}/git/trees","POST /repos/{dono}/{repo}/git/commits","GET|POST|PATCH|DELETE /repos/{dono}/{repo}/git/refs","GET /repos/{dono}/{repo}/commits","GET /repos/{dono}/{repo}/compare/{base}...{head}"]},
- {area:"branches-tags",permissao:"contents/administration",rotas:["GET /repos/{dono}/{repo}/branches","GET|PUT|DELETE /repos/{dono}/{repo}/branches/{branch}/protection","GET|POST /repos/{dono}/{repo}/tags","GET|POST|PATCH|DELETE /repos/{dono}/{repo}/releases"]},
- {area:"issues",permissao:"issues",rotas:["GET|POST|PATCH /repos/{dono}/{repo}/issues","GET|POST /repos/{dono}/{repo}/issues/{n}/comments","GET|POST|PATCH|DELETE /repos/{dono}/{repo}/labels","GET|POST|PATCH|DELETE /repos/{dono}/{repo}/milestones"]},
- {area:"pull-requests",permissao:"pull_requests",rotas:["GET|POST|PATCH /repos/{dono}/{repo}/pulls","POST /repos/{dono}/{repo}/pulls/{n}/reviews","GET|POST /repos/{dono}/{repo}/pulls/{n}/comments","PUT /repos/{dono}/{repo}/pulls/{n}/merge"]},
- {area:"actions",permissao:"actions/workflows",rotas:["GET /repos/{dono}/{repo}/actions/workflows","POST /repos/{dono}/{repo}/actions/workflows/{id}/dispatches","GET /repos/{dono}/{repo}/actions/runs","GET|POST|PATCH|DELETE /repos/{dono}/{repo}/actions/variables","GET /repos/{dono}/{repo}/actions/artifacts","GET|DELETE /repos/{dono}/{repo}/actions/caches"]},
- {area:"pages",permissao:"pages",rotas:["GET|POST|PUT|DELETE /repos/{dono}/{repo}/pages","POST /repos/{dono}/{repo}/pages/builds","GET /repos/{dono}/{repo}/pages/builds"]},
- {area:"hooks",permissao:"repository_hooks",rotas:["GET|POST|PATCH|DELETE /repos/{dono}/{repo}/hooks"]},
- {area:"acesso",permissao:"administration/members",rotas:["GET /repos/{dono}/{repo}/collaborators","GET /repos/{dono}/{repo}/teams","GET|DELETE /repos/{dono}/{repo}/invitations"]},
- {area:"ambientes-deploy",permissao:"deployments/environments",rotas:["GET|PUT|DELETE /repos/{dono}/{repo}/environments","GET|POST /repos/{dono}/{repo}/deployments","GET|POST /repos/{dono}/{repo}/deployments/{id}/statuses","GET|POST /repos/{dono}/{repo}/statuses/{sha}","GET|POST|PATCH /repos/{dono}/{repo}/check-runs"]},
- {area:"regras",permissao:"administration",rotas:["GET|POST|PUT|DELETE /repos/{dono}/{repo}/rulesets","GET|POST|DELETE /repos/{dono}/{repo}/autolinks"]},
- {area:"seguranca",permissao:"dependabot_alerts/code_scanning_alerts/secret_scanning_alerts",rotas:["GET /repos/{dono}/{repo}/dependabot/alerts","GET /repos/{dono}/{repo}/code-scanning/alerts","GET /repos/{dono}/{repo}/secret-scanning/alerts","GET /repos/{dono}/{repo}/vulnerability-alerts"]},
- {area:"busca",permissao:"contents/issues/pull_requests",rotas:["GET /search/code","GET /search/issues","GET /search/repositories"]}];
-// Descobre sozinho todos os repositorios autorizados na instalacao
-// (repo novo autorizado entra sozinho, sem lista manual).
-async function descobrirRepositorios(fetchFn,token){
-  const buscar=fetchFn||((...a)=>fetch(...a)); const nomes=[];
-  for(let pagina=1;;pagina++){
-    const r=await buscar("https://api.github.com/installation/repositories?per_page=100&page="+pagina,
-      {headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json"}});
-    if(!r.ok) throw new Error("korvil-genesis repositorios -> HTTP "+r.status);
-    const d=await r.json(); const lista=(d&&d.repositories)||[];
-    for(const repo of lista) if(repo&&repo.name) nomes.push(repo.name);
-    if(lista.length<100) break; }
-  return [...new Set(nomes)].sort(); }
-// Cliente unico: qualquer rota da API com o token do korvil-genesis,
-// sem pedir permissao de novo. chamar("GET","/repos/kod/pages") etc.
-function criarClienteGenesis({fetchFn,obterToken,dono}){
-  const buscar=fetchFn||((...a)=>fetch(...a)); const donoRepo=dono||APP.dono;
-  async function chamar(metodo,rota,corpo){
-    const token=await obterToken();
-    const url=rota.startsWith("http")?rota:"https://api.github.com"+(rota.startsWith("/")?rota:"/"+rota);
-    const op={method:String(metodo||"GET").toUpperCase(),
-      headers:{Authorization:"Bearer "+token,Accept:"application/vnd.github+json",
-        "X-GitHub-Api-Version":"2022-11-28"}};
-    if(corpo!==undefined){ op.headers["Content-Type"]="application/json";
-      op.body=typeof corpo==="string"?corpo:JSON.stringify(corpo); }
-    const r=await buscar(url,op);
-    if(r.status===204) return {ok:true,status:204};
-    let dados=null; try{ dados=await r.json(); }catch(e){}
-    if(!r.ok){ const erro=new Error("korvil-genesis "+op.method+" "+rota+" -> HTTP "+r.status);
-      erro.status=r.status; erro.dados=dados; throw erro; }
-    return dados; }
-  const R=(repo,extra)=>"/repos/"+donoRepo+"/"+repo+(extra||"");
-  const cliente={chamar,areas:AREAS_GENESIS,
-    repositorios:async()=>descobrirRepositorios(buscar,await obterToken()),
-    configuracao:(repo)=>chamar("GET",R(repo)),
-    atualizarConfiguracao:(repo,config)=>chamar("PATCH",R(repo),config),
-    topicos:(repo,nomes)=>nomes?chamar("PUT",R(repo,"/topics"),{names:nomes}):chamar("GET",R(repo,"/topics")),
-    conteudo:(repo,caminho)=>chamar("GET",R(repo,"/contents/"+caminho)),
-    apagarArquivo:(repo,caminho,sha,mensagem)=>chamar("DELETE",R(repo,"/contents/"+caminho),{message:mensagem||"K-ONECTOR apagar "+caminho,sha}),
-    branches:(repo)=>chamar("GET",R(repo,"/branches?per_page=100")),
-    protecaoBranch:(repo,branch,config)=>config?chamar("PUT",R(repo,"/branches/"+branch+"/protection"),config):chamar("GET",R(repo,"/branches/"+branch+"/protection")),
-    commits:(repo)=>chamar("GET",R(repo,"/commits?per_page=30")),
-    issues:(repo)=>chamar("GET",R(repo,"/issues?state=all&per_page=50")),
-    criarIssue:(repo,titulo,corpo)=>chamar("POST",R(repo,"/issues"),{title:titulo,body:corpo||""}),
-    comentar:(repo,numero,texto)=>chamar("POST",R(repo,"/issues/"+numero+"/comments"),{body:texto}),
-    pulls:(repo)=>chamar("GET",R(repo,"/pulls?state=all&per_page=50")),
-    workflows:(repo)=>chamar("GET",R(repo,"/actions/workflows?per_page=100")),
-    dispararWorkflow:(repo,id,ref,entradas)=>chamar("POST",R(repo,"/actions/workflows/"+id+"/dispatches"),{ref:ref||"main",inputs:entradas||{}}),
-    variaveis:(repo)=>chamar("GET",R(repo,"/actions/variables?per_page=100")),
-    pages:(repo,config)=>config?chamar("PUT",R(repo,"/pages"),config):chamar("GET",R(repo,"/pages")),
-    hooks:(repo)=>chamar("GET",R(repo,"/hooks?per_page=100")),
-    releases:(repo)=>chamar("GET",R(repo,"/releases?per_page=30")),
-    regras:(repo)=>chamar("GET",R(repo,"/rulesets?per_page=100")),
-    ambientes:(repo)=>chamar("GET",R(repo,"/environments?per_page=100")),
-    alertas:(repo)=>Promise.allSettled(["dependabot","code-scanning","secret-scanning"].map(
-      tipo=>chamar("GET",R(repo,"/"+tipo+"/alerts?per_page=50")))),
-    // Mesma operacao em todos os repositorios, todos ao mesmo tempo;
-    // falha num nao trava os outros, fica registrada por repositorio.
-    async aplicarEmTodos(repositorios,operacao){
-      const lista=repositorios&&repositorios.length?repositorios:await cliente.repositorios();
-      const resultados=await Promise.allSettled(lista.map(repo=>operacao(cliente,repo)));
-      return lista.map((repo,i)=>resultados[i].status==="fulfilled"
-        ?{repositorio:repo,ok:true,resultado:resultados[i].value}
-        :{repositorio:repo,ok:false,erro:String(resultados[i].reason&&resultados[i].reason.message||resultados[i].reason)}); },
-    // Le as configuracoes de um repositorio em todas as areas de
-    // leitura; area sem permissao vira registro, nao erro fatal.
-    async configuracoesDoRepositorio(repo){
-      const leituras={configuracao:()=>cliente.configuracao(repo),
-        topicos:()=>cliente.topicos(repo),branches:()=>cliente.branches(repo),
-        pages:()=>cliente.pages(repo),hooks:()=>cliente.hooks(repo),
-        regras:()=>cliente.regras(repo),workflows:()=>cliente.workflows(repo),
-        variaveis:()=>cliente.variaveis(repo),ambientes:()=>cliente.ambientes(repo)};
-      const nomes=Object.keys(leituras);
-      const resultados=await Promise.allSettled(nomes.map(n=>leituras[n]()));
-      const saida={repositorio:repo,ancora:ancoraKOD(repo)};
-      nomes.forEach((n,i)=>{ saida[n]=resultados[i].status==="fulfilled"
-        ?{ok:true,dados:resultados[i].value}
-        :{ok:false,erro:String(resultados[i].reason&&resultados[i].reason.message||resultados[i].reason)}; });
-      return saida; },
-    configuracoesDeTodos:(repositorios)=>cliente.aplicarEmTodos(repositorios,
-      (c,repo)=>c.configuracoesDoRepositorio(repo))};
-  return cliente; }
 if(typeof module!=="undefined") module.exports=
   {APP,INTERVALO_MS,ECONOMIA,ancoraKOD,rotaEconomica,jwtDoApp,
    reconhecerChaveGenesis,descobrirInstalacao,guardarChaveNoCofre,
    criarCampoCofreGenesis,
    tokenDeInstalacao,tokenDeInstalacaoCompleto,criarFonteToken,
-   enviarArquivo,agrupar,criarEnviadorGithub,criarFila,
-   AREAS_GENESIS,descobrirRepositorios,criarClienteGenesis};
+   enviarArquivo,agrupar,criarEnviadorGithub,criarFila};
