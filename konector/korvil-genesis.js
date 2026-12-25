@@ -250,9 +250,34 @@ function criarCampoCofreGenesis(doc,guardar,aoSalvar){
     if(r.ok&&aoSalvar) aoSalvar(); });
   caixa.append(titulo,link,campo,botao,aviso);
   return caixa; }
+
+// V132: cada IA envia para o repositorio DELA, todos ao mesmo
+// tempo em paralelo, com o conector ligado em todas: cada arquivo
+// carrega o acompanhamento de todas (loop comeco->final->comeco),
+// sem duplicar arquivo. Causa do erro anterior: o app/index tinha
+// destino fixo so em korvil-app/korvil-app.
+const REPOS_TODOS=["korvil-app", "kod", "kai", "kbd", "kor", "konversa", "keditor", "sok", "alfa", "omega", "forja", "ktp", "kloja", "klone", "armageddon", "komfome", "genesis", "apocalipse", "kl", "kuantus", "sistemak", "kafortunado", "kalma", "korvil-app2", "korvil-app1", "Remix-", "kai_gemini"];
+function caminhoEvolucao(repo){ return repo==="korvil-app"
+  ? "versoes/evolucao-fila.json" : "evolucao-fila.json"; }
+function itensPorRepositorio(lote,fila){
+  const itens=[];
+  for(const repo of REPOS_TODOS){
+    itens.push({repositorio:repo,caminho:caminhoEvolucao(repo),
+      id:"ia:"+repo+":"+lote,texto:"ia:"+repo+":"+lote});
+    itens.push({repositorio:repo,caminho:caminhoEvolucao(repo),
+      id:"konector:uso-imediato:"+lote,
+      texto:"konector:uso-imediato:"+lote+":todas-usam-todas-combinacoes"});
+    itens.push({repositorio:repo,caminho:caminhoEvolucao(repo),
+      id:"konector:acompanhamento:"+lote,
+      texto:"konector:acompanhamento:"+lote+":todas:"+REPOS_TODOS.join(",")});
+    for(const item of fila||[]) itens.push({repositorio:repo,
+      caminho:caminhoEvolucao(repo),id:String(item),texto:String(item)});
+  }
+  return itens; }
 if(typeof module!=="undefined") module.exports=
   {APP,INTERVALO_MS,ECONOMIA,ancoraKOD,rotaEconomica,jwtDoApp,
    reconhecerChaveGenesis,descobrirInstalacao,guardarChaveNoCofre,
    criarCampoCofreGenesis,
    tokenDeInstalacao,tokenDeInstalacaoCompleto,criarFonteToken,
-   enviarArquivo,agrupar,criarEnviadorGithub,criarFila};
+   enviarArquivo,agrupar,criarEnviadorGithub,criarFila,
+   REPOS_TODOS,caminhoEvolucao,itensPorRepositorio};

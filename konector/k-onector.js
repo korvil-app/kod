@@ -1,3 +1,4 @@
+// V132: envio por repositorio proprio + acompanhamento de todas pelo K-ONECTOR, loop comeco->final->comeco, sem duplicar.
 // K-ONECTOR — sistema mestre, pasta konector do repositorio kod.
 // K- e a celula/chave do KOD (linguagem universal do CoreView): abre e
 // fecha, mostra a logo do KOD. Dentro da chave pode ir qualquer coisa:
