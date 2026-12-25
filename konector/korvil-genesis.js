@@ -21,7 +21,8 @@
 // vencer. Fila so apaga depois do envio confirmado.
 "use strict";
 const APP={nome:"korvil-genesis",slug:"korvil-genesis",
-  url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app"};
+  url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app",
+  linkAutorizar:"https://github.com/apps/korvil-genesis/installations/new"};
 const INTERVALO_MS=3*60*1000;
 const ECONOMIA={envioSoGithub:true,apisSoParaEvoluir:true,
   agruparPorRepositorio:true,paralelo:true,imediatoAoConectar:true,
@@ -74,7 +75,8 @@ function criarFonteToken(fetchFn,obterCredencial){
     if(!gerando) gerando=(async()=>{
       const c=await obterCredencial();
       const jwt=await jwtDoApp(c.appId,c.chavePrivadaPem);
-      const t=await tokenDeInstalacaoCompleto(fetchFn,jwt,c.instalacaoId);
+      const instalacaoId=c.instalacaoId||await descobrirInstalacao(fetchFn,jwt);
+      const t=await tokenDeInstalacaoCompleto(fetchFn,jwt,instalacaoId);
       guardado={token:t.token,
         venceEm:t.expires_at?Date.parse(t.expires_at):Date.now()+50*60*1000};
       return guardado.token; })().finally(()=>{ gerando=null; });
@@ -184,7 +186,65 @@ function criarFila(armazenamento,enviar,opcoes){
       filaObj.descarregarLogo(); // ja abriu online: manda na hora
       return t; } };
   return filaObj; }
+
+// --- Caminho da chave, uma vez so, sem ele colar token ---
+// Ele autoriza o app nos repositorios num clique (linkAutorizar) e,
+// uma unica vez, cola no campo seguro do aparelho o App ID + a chave
+// privada (.pem) gerada na pagina do app. Vai direto ao cofre do
+// aparelho pelo callback guardar(); nunca fica neste codigo, no repo,
+// no chat nem em log. Depois disso o token nasce sozinho por dentro.
+function reconhecerChaveGenesis(texto){
+  const t=String(texto||"");
+  const pem=(t.match(/-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?-----END [^-]*PRIVATE KEY-----/)||[])[0]||null;
+  const rotulo=(nomes)=>{ const m=t.match(new RegExp("(?:"+nomes+")\\D{0,20}(\\d{3,})","i")); return m?m[1]:null; };
+  const appId=rotulo("app\\s*id|appid|id do app");
+  const instalacaoId=rotulo("instala[cç][aã]o\\s*id|installation\\s*id|instalacao");
+  return {ok:!!(pem&&appId),appId,chavePrivadaPem:pem,instalacaoId,
+    falta:[!appId&&"App ID",!pem&&"chave privada .pem"].filter(Boolean)}; }
+// Sem instalacaoId no cofre: descobre sozinho pela API do app.
+async function descobrirInstalacao(fetchFn,jwt){
+  const r=await fetchFn("https://api.github.com/app/installations",
+    {headers:{Authorization:"Bearer "+jwt,Accept:"application/vnd.github+json"}});
+  if(!r.ok) throw new Error("korvil-genesis instalacoes -> HTTP "+r.status);
+  const lista=await r.json();
+  const minha=(lista||[]).find(i=>i&&i.account&&
+    String(i.account.login).toLowerCase()===APP.dono)||(lista||[])[0];
+  if(!minha) throw new Error("korvil-genesis ainda nao autorizado nos repositorios: "+APP.linkAutorizar);
+  return minha.id; }
+// guardar(credencial) e o cofre do aparelho. Retorno nunca traz a chave.
+async function guardarChaveNoCofre(texto,guardar){
+  const c=reconhecerChaveGenesis(texto);
+  if(!c.ok) return {ok:false,falta:c.falta,linkAutorizar:APP.linkAutorizar};
+  await guardar({appId:c.appId,chavePrivadaPem:c.chavePrivadaPem,
+    instalacaoId:c.instalacaoId||null});
+  return {ok:true,guardadoNoCofre:true,linkAutorizar:APP.linkAutorizar}; }
+// Campo seguro para o app embutir: senha, sem autocompletar, limpa ao
+// salvar. So aparece enquanto o cofre estiver vazio (decisao do app).
+function criarCampoCofreGenesis(doc,guardar,aoSalvar){
+  const caixa=doc.createElement("div");
+  const titulo=doc.createElement("p");
+  titulo.textContent="korvil-genesis: uma vez so. Autorize nos repositorios e cole App ID + chave .pem. Vai direto ao cofre, nunca sai do aparelho.";
+  const link=doc.createElement("a");
+  link.href=APP.linkAutorizar; link.target="_blank"; link.rel="noopener";
+  link.textContent="Autorizar korvil-genesis nos repositorios";
+  const campo=doc.createElement("textarea");
+  campo.type="password"; campo.autocomplete="off"; campo.spellcheck=false;
+  campo.placeholder="App ID e chave privada .pem (uma vez so)";
+  campo.setAttribute("aria-label","Chave do korvil-genesis, direto ao cofre");
+  const botao=doc.createElement("button");
+  botao.type="button"; botao.textContent="Guardar no cofre";
+  const aviso=doc.createElement("p");
+  botao.addEventListener("click",async()=>{
+    const r=await guardarChaveNoCofre(campo.value,guardar);
+    campo.value=""; // limpa na hora, com sucesso ou nao
+    aviso.textContent=r.ok?"Guardado no cofre. Token nasce sozinho por dentro.":
+      "Faltou: "+r.falta.join(", ");
+    if(r.ok&&aoSalvar) aoSalvar(); });
+  caixa.append(titulo,link,campo,botao,aviso);
+  return caixa; }
 if(typeof module!=="undefined") module.exports=
   {APP,INTERVALO_MS,ECONOMIA,ancoraKOD,rotaEconomica,jwtDoApp,
+   reconhecerChaveGenesis,descobrirInstalacao,guardarChaveNoCofre,
+   criarCampoCofreGenesis,
    tokenDeInstalacao,tokenDeInstalacaoCompleto,criarFonteToken,
    enviarArquivo,agrupar,criarEnviadorGithub,criarFila};

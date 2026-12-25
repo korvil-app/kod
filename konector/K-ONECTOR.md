@@ -23,3 +23,15 @@ do app guardada so no cofre do aparelho, nunca aqui.
 Honesto: sem a chave no cofre, ou sem o app autorizado nos
 repositorios no GitHub, o GitHub recusa a escrita e a fila espera
 guardada, sem perder nada.
+
+## Caminho da chave (uma vez so, sem colar token)
+
+1. Autorizar o app nos repositorios, um clique:
+   https://github.com/apps/korvil-genesis/installations/new
+2. No campo seguro do aparelho (`criarCampoCofreGenesis`), colar uma
+   unica vez o App ID + a chave privada `.pem` da pagina do app
+   (https://github.com/settings/apps/korvil-genesis). Vai direto ao
+   cofre do aparelho e o campo limpa na hora. Nunca no repo/chat/log.
+3. Pronto: a instalacao e descoberta sozinha pela API e o token
+   nasce sozinho por dentro, de 3 em 3 minutos e a qualquer sinal
+   de internet.
