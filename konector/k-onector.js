@@ -17,7 +17,9 @@
 // Reaproveita o que ja existe separado: konector.js, camadas.js,
 // registro.json, ancora/, ponte/, conexao/, combinacoes/, ordens/,
 // linguagem/mestres.js, genes/ e prompt-mestre.md (repo principal).
-// SEM TOKEN (ordem do dono): nao pede nem usa token. Leitura
+// SEM TOKEN COLADO (ordem do dono): conexao do GitHub App
+// korvil-genesis puxada para dentro do codigo (korvil-genesis.js),
+// token de instalacao nasce sozinho por dentro, chave so no cofre. Leitura
 // publica + fila pronta somada no aparelho. Honesto: escrever
 // direto no GitHub sem nenhuma credencial nao existe; a fila
 // sai sozinha quando houver caminho autorizado de escrita.
@@ -65,5 +67,9 @@ async function listaViva(fetchFn, contas){ const nomes=[];
     if(!r.ok) throw new Error(conta+" -> HTTP "+r.status);
     for(const repo of await r.json()) nomes.push(repo.name); }
   return [...new Set(nomes)].sort(); } // repo novo entra sozinho
+const KORVIL_GENESIS={nome:"korvil-genesis",slug:"korvil-genesis",
+  url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app",
+  intervaloMs:3*60*1000,arquivos:["nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","korvil-genesis.js","k-onector.kod"]};
+function ancoraGenesis(repo){ return "K-K-ONECTOR korvil-genesis korvil-app/"+repo+" K-"; }
 if(typeof module!=="undefined") module.exports=
-  {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};
+  {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,KORVIL_GENESIS,ancoraGenesis,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};

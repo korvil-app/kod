@@ -1,0 +1,20 @@
+# K-ONECTOR
+
+Sistema mestre na pasta `konector` do repositorio `kod`.
+
+- `k-onector.js` — mestre: camadas, ciclo, ordem do Genesis, funcoes separadas.
+- `k-onector.kod` — a mesma ligacao na linguagem KOD, nome de cada repositorio.
+- `nomes.js` — reconhecimento de conhecimento de nome, sem erro e sem inventar.
+- `bola-de-neve.js` — linkagens mestres em camadas, fala binaria compactada, combinacoes geradas na hora.
+- `reconhecimento.js` — geografia, nome, imagem e tudo mais.
+- `agendamento.js` — tarefas de 3 em 3 minutos alinhadas e evolucao total sempre na hora inteira, nunca 3:10/8:09.
+- `korvil-genesis.js` — conexao do GitHub App `korvil-genesis` puxada para dentro do codigo.
+
+Offline, as evolucoes ficam na fila do aparelho. Online, de 3 em 3
+minutos, cada IA manda para o repositorio dela. Ele nao cola token:
+o token de instalacao nasce sozinho por dentro, com a chave privada
+do app guardada so no cofre do aparelho, nunca aqui.
+
+Honesto: sem a chave no cofre, ou sem o app autorizado nos
+repositorios no GitHub, o GitHub recusa a escrita e a fila espera
+guardada, sem perder nada.
