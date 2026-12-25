@@ -29,8 +29,12 @@ K-K-ONECTOR korvil-genesis korvil-app/kuantus K-
 K-K-ONECTOR korvil-genesis korvil-app/sistemak K-
 // Camadas bola de neve: conectores mestres > conexoes > pontes mestres
 // > pontes > ancoras mestres > ancoras, fala binaria compactada.
-// Offline evolui no celular/widget do Kai; online, de 3 em 3 minutos,
-// cada IA manda para o repositorio dela usando essa conexao.
+// Offline evolui no celular/widget do Kai; ao ativar qualquer sinal
+// de internet, manda na hora para o repositorio de cada IA, todos ao
+// mesmo tempo, e segue de 3 em 3 minutos direto para nao perder tempo.
+// Enviar usa so a API do GitHub (korvil-genesis), gasto minimo, sem
+// gastar as outras APIs; APIs ficam para evoluir, criar logicas e
+// entendimentos. Na hora inteira o Kai manda o aviso da evolucao.
 // Reconhecimento: geografia, nome, imagem e tudo mais
 // (reconhecimento.js + nomes.js), offline local, online somando.
 // Tarefas de 3 em 3 minutos alinhadas (:00 :03 ... :57) e evolucao

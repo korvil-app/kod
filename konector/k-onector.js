@@ -69,7 +69,9 @@ async function listaViva(fetchFn, contas){ const nomes=[];
   return [...new Set(nomes)].sort(); } // repo novo entra sozinho
 const KORVIL_GENESIS={nome:"korvil-genesis",slug:"korvil-genesis",
   url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app",
-  intervaloMs:3*60*1000,arquivos:["nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","korvil-genesis.js","k-onector.kod"]};
+  intervaloMs:3*60*1000,imediatoAoConectar:true,paralelo:true,
+  envioSoGithub:true,apisSoParaEvoluir:true,agruparPorRepositorio:true,
+  avisoKaiHoraInteira:true,arquivos:["nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","korvil-genesis.js","k-onector.kod"]};
 function ancoraGenesis(repo){ return "K-K-ONECTOR korvil-genesis korvil-app/"+repo+" K-"; }
 if(typeof module!=="undefined") module.exports=
   {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,KORVIL_GENESIS,ancoraGenesis,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};

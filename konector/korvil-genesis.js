@@ -7,19 +7,42 @@
 // Honesto: sem a chave no cofre, ou sem o app autorizado nos
 // repositorios no GitHub, o GitHub recusa a escrita; ai a fila fica
 // guardada no aparelho e sai sozinha quando o caminho abrir.
-// Offline: evolucoes do widget do Kai ficam na fila local.
-// Online (qualquer rede): de 3 em 3 minutos manda para o repositorio
-// de cada IA. Fila so apaga depois do envio confirmado.
+// Offline: evolucoes do widget do Kai ficam na fila local, executando
+// internamente. Ao ativar QUALQUER sinal de internet (online, troca de
+// rede, voltar para a tela), manda na hora, rapidinho, para o
+// repositorio de cada IA, todos ao mesmo tempo (em paralelo), e segue
+// de 3 em 3 minutos direto para nao perder tempo.
+// GASTO MINIMO: enviar usa SO a API do GitHub (korvil-genesis), sem
+// gastar as outras APIs. As APIs ativas ficam para evoluir, criar
+// logicas e entendimentos — so entram quando o item ainda precisa
+// criar/evoluir conteudo, nunca para so enviar o que ja esta pronto.
+// Economia extra: itens do mesmo repositorio vao num envio so
+// (agrupados, sem duplicar) e o token e reaproveitado ate perto de
+// vencer. Fila so apaga depois do envio confirmado.
 "use strict";
 const APP={nome:"korvil-genesis",slug:"korvil-genesis",
   url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app"};
 const INTERVALO_MS=3*60*1000;
+const ECONOMIA={envioSoGithub:true,apisSoParaEvoluir:true,
+  agruparPorRepositorio:true,paralelo:true,imediatoAoConectar:true,
+  reaproveitarToken:true};
 function ancoraKOD(repositorio){
   return "K-K-ONECTOR "+APP.slug+" "+APP.dono+"/"+repositorio+
     " conect com todos os repositorios, reconheca automaticamente "+
     "todas as coisas q forem adicionando o tempo todo K-"; }
+// Rota economica: pronto/envio = so GitHub, gasto de APIs zero.
+// So gasta API quem precisa criar logica/entendimento/evolucao nova.
+function rotaEconomica(item){
+  const tipo=String((item&&item.tipo)||"envio").toLowerCase();
+  const precisaCriar=!!(item&&(item.precisaApis||item.precisaCriar))||
+    ["evoluir","criar","logica","entendimento"].includes(tipo);
+  if(precisaCriar&&!(item&&item.pronto))
+    return {via:["apis","github"],gastarApis:true,motivo:"evoluir/criar"};
+  return {via:["github"],gastarApis:false,motivo:"so enviar, sem gastar API"}; }
 function b64url(bytes){ let s=""; for(const b of bytes) s+=String.fromCharCode(b);
   return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,""); }
+function b64texto(texto){ return btoa(unescape(encodeURIComponent(texto))); }
+function textoB64(b64){ return decodeURIComponent(escape(atob(String(b64||"").replace(/\s/g,"")))); }
 // JWT RS256 do app, assinado no aparelho com a chave do cofre (WebCrypto).
 async function jwtDoApp(appId,chavePrivadaPem,agoraSeg){
   const pem=String(chavePrivadaPem||"").replace(/-----[^-]+-----/g,"").replace(/\s/g,"");
@@ -34,15 +57,31 @@ async function jwtDoApp(appId,chavePrivadaPem,agoraSeg){
   const assinatura=await crypto.subtle.sign("RSASSA-PKCS1-v1_5",chave,
     new TextEncoder().encode(cab+"."+corpo));
   return cab+"."+corpo+"."+b64url(new Uint8Array(assinatura)); }
-async function tokenDeInstalacao(fetchFn,jwt,instalacaoId){
+async function tokenDeInstalacaoCompleto(fetchFn,jwt,instalacaoId){
   const r=await fetchFn("https://api.github.com/app/installations/"+
     instalacaoId+"/access_tokens",{method:"POST",
     headers:{Authorization:"Bearer "+jwt,Accept:"application/vnd.github+json"}});
   if(!r.ok) throw new Error("korvil-genesis token -> HTTP "+r.status);
-  return (await r.json()).token; }
+  return r.json(); } // {token, expires_at}
+async function tokenDeInstalacao(fetchFn,jwt,instalacaoId){
+  return (await tokenDeInstalacaoCompleto(fetchFn,jwt,instalacaoId)).token; }
+// Token reaproveitado ate 2 min antes de vencer: menos chamadas, menos gasto.
+// obterCredencial(): {appId, chavePrivadaPem, instalacaoId} vindos do cofre.
+function criarFonteToken(fetchFn,obterCredencial){
+  let guardado=null,gerando=null;
+  return async function obterToken(){
+    if(guardado&&guardado.venceEm>Date.now()+120000) return guardado.token;
+    if(!gerando) gerando=(async()=>{
+      const c=await obterCredencial();
+      const jwt=await jwtDoApp(c.appId,c.chavePrivadaPem);
+      const t=await tokenDeInstalacaoCompleto(fetchFn,jwt,c.instalacaoId);
+      guardado={token:t.token,
+        venceEm:t.expires_at?Date.parse(t.expires_at):Date.now()+50*60*1000};
+      return guardado.token; })().finally(()=>{ gerando=null; });
+    return gerando; }; }
 async function enviarArquivo(fetchFn,token,repositorio,caminho,conteudo,mensagem,shaAtual){
   const corpo={message:mensagem||("K-ONECTOR evolucao "+repositorio),
-    content:btoa(unescape(encodeURIComponent(conteudo)))};
+    content:b64texto(conteudo)};
   if(shaAtual) corpo.sha=shaAtual;
   const r=await fetchFn("https://api.github.com/repos/"+APP.dono+"/"+
     repositorio+"/contents/"+caminho,{method:"PUT",
@@ -50,21 +89,102 @@ async function enviarArquivo(fetchFn,token,repositorio,caminho,conteudo,mensagem
     body:JSON.stringify(corpo)});
   if(!r.ok) throw new Error(repositorio+" -> HTTP "+r.status);
   return r.json(); }
-// Fila offline -> online de 3 em 3 minutos. armazenamento: {ler,salvar}
-function criarFila(armazenamento,enviar){
+function idDoItem(item){
+  if(item&&item.id) return String(item.id);
+  const s=JSON.stringify(item||{}); let h=0;
+  for(let i=0;i<s.length;i++) h=((h<<5)-h+s.charCodeAt(i))>>>0;
+  return "h"+h.toString(36); }
+function agrupar(itens){ // mesmo repositorio+destino = um envio so, sem duplicar
+  const grupos=new Map();
+  for(const item of itens||[]){
+    const repo=item.repositorio||item.repo||"kod";
+    const caminho=item.caminho||"evolucao/fila.jsonl";
+    const chave=repo+"|"+caminho;
+    if(!grupos.has(chave)) grupos.set(chave,{repositorio:repo,caminho,itens:[],ids:new Set()});
+    const g=grupos.get(chave),id=idDoItem(item);
+    if(!g.ids.has(id)){ g.ids.add(id); g.itens.push(item); } }
+  return [...grupos.values()]; }
+// Enviador economico: 1 leitura + 1 escrita por repositorio/destino,
+// juntando todos os itens pendentes dele. Nada de outras APIs aqui.
+function criarEnviadorGithub({fetchFn,obterToken}){
+  const buscar=fetchFn||((...a)=>fetch(...a));
+  return async function enviarLote(grupo){
+    const token=await obterToken();
+    const cab={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+    const url="https://api.github.com/repos/"+APP.dono+"/"+grupo.repositorio+
+      "/contents/"+grupo.caminho;
+    let atual="",sha;
+    const leitura=await buscar(url,{headers:cab});
+    if(leitura.ok){ const dados=await leitura.json();
+      sha=dados.sha; try{ atual=textoB64(dados.content); }catch(e){ atual=""; } }
+    else if(leitura.status!==404)
+      throw new Error(grupo.repositorio+" leitura -> HTTP "+leitura.status);
+    const jaTem=new Set();
+    for(const linha of atual.split("\n")){ try{
+      const o=JSON.parse(linha); if(o&&o.id) jaTem.add(String(o.id)); }catch(e){} }
+    const novos=grupo.itens.filter(i=>!jaTem.has(idDoItem(i)));
+    if(!novos.length) return {repositorio:grupo.repositorio,enviados:0,jaEstava:true};
+    const linhas=novos.map(i=>JSON.stringify(Object.assign({},i,{id:idDoItem(i)})));
+    const conteudo=(atual&&!atual.endsWith("\n")?atual+"\n":atual)+linhas.join("\n")+"\n";
+    await enviarArquivo(buscar,token,grupo.repositorio,grupo.caminho,conteudo,
+      "K-ONECTOR evolucao "+grupo.repositorio+" ("+novos.length+")",sha);
+    return {repositorio:grupo.repositorio,enviados:novos.length}; }; }
+// Fila offline -> online. armazenamento: {ler,salvar}
+// enviar(item) antigo continua valendo; opcoes.enviarLote(grupo) e o
+// caminho economico (um envio por repositorio). opcoes.evoluirComApis
+// so e chamado para item que precisa criar/evoluir, nunca para enviar.
+function criarFila(armazenamento,enviar,opcoes){
+  const op=opcoes||{};
   let fila=[]; try{ fila=JSON.parse(armazenamento.ler()||"[]"); }catch(e){ fila=[]; }
   const guardar=()=>armazenamento.salvar(JSON.stringify(fila));
-  return {
+  let descarregando=null,agendado=null;
+  const filaObj={
     pendentes:()=>fila.length,
-    enfileirar(item){ fila.push(Object.assign({quando:Date.now()},item)); guardar(); },
-    async descarregar(){ const restantes=[];
-      for(const item of fila){ try{ await enviar(item); }
-        catch(e){ restantes.push(item); } } // sem confirmar, nao apaga
-      fila=restantes; guardar(); return {restantes:fila.length}; },
-    ligar(){ const t=setInterval(()=>{ if(typeof navigator==="undefined"||navigator.onLine)
-        this.descarregar(); },INTERVALO_MS);
-      if(typeof addEventListener!=="undefined")
-        addEventListener("online",()=>this.descarregar());
-      return t; } }; }
+    enfileirar(item){ fila.push(Object.assign({quando:Date.now()},item)); guardar();
+      if(typeof navigator!=="undefined"&&navigator.onLine) filaObj.descarregarLogo(); },
+    descarregar(){
+      if(descarregando) return descarregando; // sinais repetidos nao duplicam envio
+      const lote=fila; fila=[]; // o que entrar durante o envio fica para a proxima
+      descarregando=(async()=>{
+        const prontos=[],restantes=[];
+        for(const item of lote){
+          if(rotaEconomica(item).gastarApis&&op.evoluirComApis){
+            try{ prontos.push(Object.assign({},item,await op.evoluirComApis(item),
+              {pronto:true})); }
+            catch(e){ restantes.push(item); } }
+          else prontos.push(item); } // pronto: zero gasto de API
+        const grupos=agrupar(prontos);
+        const resultados=await Promise.allSettled(grupos.map(async g=>{
+          if(op.enviarLote) return op.enviarLote(g);
+          for(const item of g.itens) await enviar(item); }));
+        resultados.forEach((r,i)=>{ if(r.status==="rejected")
+          restantes.push(...grupos[i].itens); }); // sem confirmar, nao apaga
+        fila=[...restantes,...fila]; guardar();
+        return {restantes:fila.length,grupos:grupos.length}; })()
+        .finally(()=>{ descarregando=null; });
+      return descarregando; },
+    // Qualquer sinalzinho de internet: junta sinais colados (250ms) e manda.
+    descarregarLogo(){
+      if(agendado||!fila.length) return;
+      agendado=setTimeout(()=>{ agendado=null;
+        if(typeof navigator==="undefined"||navigator.onLine) filaObj.descarregar(); },250); },
+    ligar(){
+      const t=setInterval(()=>{ if(typeof navigator==="undefined"||navigator.onLine)
+        filaObj.descarregar(); },INTERVALO_MS); // de 3 em 3 minutos direto
+      if(typeof addEventListener!=="undefined"){
+        addEventListener("online",()=>filaObj.descarregarLogo());
+        addEventListener("pageshow",()=>filaObj.descarregarLogo());
+        addEventListener("focus",()=>filaObj.descarregarLogo());
+        if(typeof document!=="undefined")
+          document.addEventListener("visibilitychange",()=>{
+            if(!document.hidden) filaObj.descarregarLogo(); });
+        const conexao=typeof navigator!=="undefined"&&navigator.connection;
+        if(conexao&&conexao.addEventListener)
+          conexao.addEventListener("change",()=>filaObj.descarregarLogo()); }
+      filaObj.descarregarLogo(); // ja abriu online: manda na hora
+      return t; } };
+  return filaObj; }
 if(typeof module!=="undefined") module.exports=
-  {APP,INTERVALO_MS,ancoraKOD,jwtDoApp,tokenDeInstalacao,enviarArquivo,criarFila};
+  {APP,INTERVALO_MS,ECONOMIA,ancoraKOD,rotaEconomica,jwtDoApp,
+   tokenDeInstalacao,tokenDeInstalacaoCompleto,criarFonteToken,
+   enviarArquivo,agrupar,criarEnviadorGithub,criarFila};
