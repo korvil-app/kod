@@ -52,7 +52,7 @@ const CAMADAS = ["conectores-mestres","conexoes","pontes-mestres","pontes","anco
 const REPOSITORIOS = ["korvil-app","korvil-app1","korvil-app2","genesis","alfa","armageddon","sok","kor","klone","konversa","kod","kbd","komfome","kai","kai_gemini","keditor","apocalipse","omega","forja","ktp","kloja","kl","kafortunado","kalma","kuantus","sistemak","Remix-"]; // todos os 27 da conta; novo entra sozinho pela listaViva/instalacao
 // Ordem do menu lateral do index, do Genesis para baixo
 // (KORVIL no topo com os 4 setores nao conta nesta parte).
-const ORDEM_GENESIS = ["GENESIS","ESCRITUARIO","K-O.D","K-ONECTOR","ESTRUTUARIO","K-UANTUS","S.O.K","ALFA","K-LONE","K-O.R","K-B.D","K-ONVERSA","ARMAGEDOM","FORJA","K-OMFOME","K-A.I","K-EDITOR","APOCALIPSE","OMEGA","K.L","K-ARA"];
+const ORDEM_GENESIS = ["GENESIS","K-O.D","K-ONECTOR","ESTRUTUARIO","K-UANTUS","S.O.K","ALFA","K-LONE","K-O.R","K-B.D","K-ONVERSA","ARMAGEDOM","FORJA","K-OMFOME","K-A.I","K-EDITOR","ESCRITUARIO","APOCALIPSE","OMEGA","K.L","K-ARA"];
 const FUNCOES = {konversa:"voz comunicacao interacao",kor:"video imagem foto monitores cameras",alfa:"cabeca cerebro memoria mentalidade inteligencia conhecimento",kbd:"logicas algoritmos dados codigo",kod:"linguagem universal CoreView",kai:"pensamento prompts delega",keditor:"edita imagem video",sok:"sistema operacional orquestra",omega:"executa conclui",forja:"gera constroi",ktp:"treino",kloja:"so vende",klone:"ouvidos recria publico"};
 function promptMestre(volta,motivo){ return "K-K-ONECTOR volta "+(volta||1)+" ("+(motivo||"ciclo")+"): ideias/prompts do Genesis passam na ordem "+ORDEM_GENESIS.join(" > ")+"; cada um separado com as proprias coisas, so linkados; offline roda em todo lugar instalado criando a logica das tarefas pedidas; online soma tudo com o que ja esta nos repositorios, maximo coerente com os pedidos, sem token; executou, volta para o Genesis, loop infinito. K-"; }
 function somarFilas(local,remoto){ const soma=[...new Set([...(local||[]),...(remoto||[])].map(String))]; return soma.slice(-200); }
@@ -85,7 +85,7 @@ const KORVIL_GENESIS={nome:"korvil-genesis",slug:"korvil-genesis",
   url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app",
   intervaloMs:3*60*1000,imediatoAoConectar:true,paralelo:true,
   envioSoGithub:true,apisSoParaEvoluir:true,agruparPorRepositorio:true,
-  avisoKaiHoraInteira:true,arquivos:["nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","fluxo.js","korvil-genesis.js","k-onector.kod"],
+  avisoKaiHoraInteira:true,arquivos:["prompt-mestre-cascata.js","nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","fluxo.js","korvil-genesis.js","k-onector.kod"],
   papel:"chave ancora conector universal",cliente:"korvil-genesis.js:criarClienteGenesis",
   descobertaAutomatica:"korvil-genesis.js:descobrirRepositorios",
   configuracoesDeTodos:"korvil-genesis.js:configuracoesDeTodos",
