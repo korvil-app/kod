@@ -38,9 +38,17 @@
 // e jogada no repositorio entra no fluxo e segue evoluindo.
 // Internamente tudo funciona em todos os repositorios;
 // externamente no CoreView o dono escolhe o que mostra.
+// korvil-genesis = chave/ancora/conector universal combinado dentro
+// das configuracoes deste mestre: usado para todas as coisas
+// possiveis nas configuracoes de todos os repositorios (conteudo,
+// git, branches, issues, pulls, actions, pages, hooks, regras,
+// ambientes, seguranca, busca), logica KOD + metodo do conector,
+// ativado com o token/chave dele nascido por dentro, sem varios
+// arquivos em varios lugares e sem pedir permissao toda hora:
+// precisou de conexao, posta direto com essa permissao ja dada.
 "use strict";
 const CAMADAS = ["conectores-mestres","conexoes","pontes-mestres","pontes","ancoras-mestres","ancoras"];
-const REPOSITORIOS = ["korvil-app","kai","kbd","kor","konversa","keditor","sok","alfa","omega","forja","ktp","kloja","klone","kod"];
+const REPOSITORIOS = ["korvil-app","korvil-app1","korvil-app2","genesis","alfa","armageddon","sok","kor","klone","konversa","kod","kbd","komfome","kai","kai_gemini","keditor","apocalipse","omega","forja","ktp","kloja","kl","kafortunado","kalma","kuantus","sistemak","Remix-"]; // todos os 27 da conta; novo entra sozinho pela listaViva/instalacao
 // Ordem do menu lateral do index, do Genesis para baixo
 // (KORVIL no topo com os 4 setores nao conta nesta parte).
 const ORDEM_GENESIS = ["GENESIS","ESCRITUARIO","K-O.D","K-ONECTOR","ESTRUTUARIO","K-UANTUS","S.O.K","ALFA","K-LONE","K-O.R","K-B.D","K-ONVERSA","ARMAGEDOM","FORJA","K-OMFOME","K-A.I","K-EDITOR","APOCALIPSE","OMEGA","K.L","K-ARA"];
@@ -58,7 +66,7 @@ function compactar(conteudo){ // ALFA: conteudo -> numero/binario estavel
   return {numero:h, binario:h.toString(2)}; }
 function ciclo(conteudo, nomes){ const lista=[...new Set(nomes||REPOSITORIOS)].sort();
   const c=compactar(conteudo);
-  return { nome:"K-ONECTOR", semToken:true, ordemGenesis:ORDEM_GENESIS, funcoes:FUNCOES, promptMestre:promptMestre(1,"ciclo"), camadas:CAMADAS, quantidades:quantidades(lista.length),
+  return { nome:"K-ONECTOR", semToken:true, korvilGenesis:KORVIL_GENESIS, configuracoesGenesis:configuracoesGenesis(), ordemGenesis:ORDEM_GENESIS, funcoes:FUNCOES, promptMestre:promptMestre(1,"ciclo"), camadas:CAMADAS, quantidades:quantidades(lista.length),
     repositorios:lista,
     fluxo:["K-B.D monta as logicas","K-TP treina","ALFA aprende/evolui compactando","volta para todos ao mesmo tempo"],
     compactado:c, ancora:function(repo){ return "K-K-ONECTOR "+repo+" K-"; } }; }
@@ -76,7 +84,15 @@ const KORVIL_GENESIS={nome:"korvil-genesis",slug:"korvil-genesis",
   url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app",
   intervaloMs:3*60*1000,imediatoAoConectar:true,paralelo:true,
   envioSoGithub:true,apisSoParaEvoluir:true,agruparPorRepositorio:true,
-  avisoKaiHoraInteira:true,arquivos:["nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","fluxo.js","korvil-genesis.js","k-onector.kod"]};
+  avisoKaiHoraInteira:true,arquivos:["nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","fluxo.js","korvil-genesis.js","k-onector.kod"],
+  papel:"chave ancora conector universal",cliente:"korvil-genesis.js:criarClienteGenesis",
+  descobertaAutomatica:"korvil-genesis.js:descobrirRepositorios",
+  configuracoesDeTodos:"korvil-genesis.js:configuracoesDeTodos",
+  postarDiretoSemPedirPermissaoDeNovo:true,
+  areas:["repositorio","conteudo","git","branches-tags","issues","pull-requests","actions","pages","hooks","acesso","ambientes-deploy","regras","seguranca","busca"]};
+function configuracoesGenesis(repo){ const lista=repo?[repo]:REPOSITORIOS;
+  return lista.map(r=>({repositorio:r,ancora:ancoraGenesis(r),
+    areas:KORVIL_GENESIS.areas,cliente:KORVIL_GENESIS.cliente})); }
 function ancoraGenesis(repo){ return "K-K-ONECTOR korvil-genesis korvil-app/"+repo+" K-"; }
 if(typeof module!=="undefined") module.exports=
-  {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,KORVIL_GENESIS,ancoraGenesis,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};
+  {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,KORVIL_GENESIS,ancoraGenesis,configuracoesGenesis,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};

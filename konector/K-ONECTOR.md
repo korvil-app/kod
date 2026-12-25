@@ -13,7 +13,19 @@ Sistema mestre na pasta `konector` do repositorio `kod`.
   acompanhando; loop comeco ao final e final ao comeco, sem pular, todos
   ao mesmo tempo em diversas combinacoes; coisa nova entra no fluxo e
   segue evoluindo.
-- `korvil-genesis.js` — conexao do GitHub App `korvil-genesis` puxada para dentro do codigo.
+- `korvil-genesis.js` — conexao do GitHub App `korvil-genesis` puxada para dentro do codigo:
+  chave/ancora/conector universal combinado nas configuracoes do
+  K-ONECTOR, para todas as coisas possiveis nas configuracoes de
+  todos os repositorios (repositorio, conteudo, git, branches/tags,
+  issues, pull-requests, actions, pages, hooks, acesso,
+  ambientes/deploy, regras, seguranca, busca), logica KOD + metodo
+  do conector, ativado com o token/chave dele, sem varios arquivos
+  em varios lugares. `criarClienteGenesis` chama qualquer rota,
+  `descobrirRepositorios` acha sozinho os repos autorizados,
+  `configuracoesDeTodos` le as configuracoes de todos ao mesmo
+  tempo e `aplicarEmTodos` posta direto em todos sem pedir
+  permissao de novo. Area sem permissao ligada no app fica
+  registrada por area, sem travar as outras.
 
 Offline, as evolucoes ficam na fila do aparelho. Online, de 3 em 3
 minutos, cada IA manda para o repositorio dela. Ele nao cola token:

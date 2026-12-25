@@ -27,6 +27,11 @@ K-K-ONECTOR korvil-genesis korvil-app/kafortunado K-
 K-K-ONECTOR korvil-genesis korvil-app/kalma K-
 K-K-ONECTOR korvil-genesis korvil-app/kuantus K-
 K-K-ONECTOR korvil-genesis korvil-app/sistemak K-
+K-K-ONECTOR korvil-genesis korvil-app/korvil-app1 K-
+K-K-ONECTOR korvil-genesis korvil-app/korvil-app2 K-
+K-K-ONECTOR korvil-genesis korvil-app/kai_gemini K-
+K-K-ONECTOR korvil-genesis korvil-app/kl K-
+K-K-ONECTOR korvil-genesis korvil-app/Remix- K-
 // Camadas bola de neve: conectores mestres > conexoes > pontes mestres
 // > pontes > ancoras mestres > ancoras, fala binaria compactada.
 // Offline evolui no celular/widget do Kai; ao ativar qualquer sinal
@@ -48,3 +53,13 @@ K-K-ONECTOR korvil-genesis korvil-app/sistemak K-
 // nao e escadinha: todos ao mesmo tempo em diversas combinacoes.
 // Coisa nova criada e jogada no repositorio ja entra no fluxo e
 // segue evoluindo cada vez mais, volta apos volta.
+// korvil-genesis e a chave/ancora/conector universal combinado
+// dentro das configuracoes do K-ONECTOR: todas as coisas possiveis
+// nas configuracoes de todos os repositorios (repositorio, conteudo,
+// git, branches/tags, issues, pull-requests, actions, pages, hooks,
+// acesso, ambientes/deploy, regras, seguranca, busca), logica da
+// linguagem KOD ligada com o metodo do conector, ativado com o
+// token/chave dele nascido por dentro, sem varios arquivos em varios
+// lugares. Precisou de conexao: posta direto nos repositorios com
+// essa permissao ja dada, sem ficar pedindo permissao toda hora.
+K-K-ONECTOR korvil-genesis chave ancora conector universal configuracoes de todos os repositorios postar direto sem pedir permissao de novo K-
