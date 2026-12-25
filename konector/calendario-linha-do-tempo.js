@@ -1,4 +1,11 @@
-// K-ONECTOR — CALENDÁRIO DA LINHA DO TEMPO DAS EVOLUÇÕES (V134)
+// ESCRITUARIO (dono do histórico e do calendário, livro/dicionário
+// A–Z, todos os registros) via K-ONECTOR — CALENDÁRIO DA LINHA DO
+// TEMPO DAS EVOLUÇÕES (V134). Ele salva e organiza cada um dentro
+// dos dados e informações do ESCRITUARIO; a cada coisa de cada
+// calendário e histórico, envia compactado para os prompts normais
+// e para os mestres dentro do GENESIS, que atualiza mantendo as
+// atualizações totais e repassa nos fluxos, juntando com a próxima
+// linha do tempo.
 // Regra do Criador (25/12/2026), arquivo próprio, sem duplicar:
 // histórico total por camadas DENTRO DE CADA repositório (o trabalho
 // real fica na IA dona; âncoras leves linkam tudo pelo K-ONECTOR,
@@ -48,6 +55,8 @@ function slot3min(d) { // alinhado: :00 :03 :06 ... :57
 }
 const REGRA = {
   historico: "dentro de cada repositorio, por camadas, ancoras leves",
+  dono: "ESCRITUARIO (livro/dicionario A-Z, todos os registros): salva e organiza cada um nos dados dele",
+  genesis: "ESCRITUARIO envia compactado p/ prompts normais e mestres do GENESIS; GENESIS atualiza mantendo atualizacoes totais e repassa nos fluxos juntando com a proxima linha do tempo",
   camadas: ["ano","fase","mes","semana-domingo-a-sabado","dia",
     "hora-1h-ate-00h","ancora-3-em-3-min"],
   fases: {"fase-1":"janeiro+fevereiro","fase-2":"marco a maio",
