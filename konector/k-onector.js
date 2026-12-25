@@ -17,10 +17,29 @@
 // Reaproveita o que ja existe separado: konector.js, camadas.js,
 // registro.json, ancora/, ponte/, conexao/, combinacoes/, ordens/,
 // linguagem/mestres.js, genes/ e prompt-mestre.md (repo principal).
-// Nenhuma chave/token/senha aqui: so nomes. Segredos so no cofre.
+// SEM TOKEN (ordem do dono): nao pede nem usa token. Leitura
+// publica + fila pronta somada no aparelho. Honesto: escrever
+// direto no GitHub sem nenhuma credencial nao existe; a fila
+// sai sozinha quando houver caminho autorizado de escrita.
+// Separado sem misturar: voz/comunicacao/interacao = konversa;
+// video/imagem/foto/monitores = kor; cabeca/cerebro/memoria/
+// mentalidade/inteligencia/conhecimento = alfa; e assim por
+// diante, cada um com as proprias coisas, so linkados.
+// Executou/funcionou -> volta para o Genesis, loop infinito
+// automatico voluntario, camadas, sem sequencia de ordem,
+// tudo ao mesmo tempo com logicas. Prompt mestre em texto:
+// perdeu algo, manda o texto de novo que se recria.
+// Internamente tudo funciona em todos os repositorios;
+// externamente no CoreView o dono escolhe o que mostra.
 "use strict";
 const CAMADAS = ["conectores-mestres","conexoes","pontes-mestres","pontes","ancoras-mestres","ancoras"];
 const REPOSITORIOS = ["korvil-app","kai","kbd","kor","konversa","keditor","sok","alfa","omega","forja","ktp","kloja","klone","kod"];
+// Ordem do menu lateral do index, do Genesis para baixo
+// (KORVIL no topo com os 4 setores nao conta nesta parte).
+const ORDEM_GENESIS = ["GENESIS","ESCRITUARIO","K-O.D","K-ONECTOR","ESTRUTUARIO","K-UANTUS","S.O.K","ALFA","K-LONE","K-O.R","K-B.D","K-ONVERSA","ARMAGEDOM","FORJA","K-OMFOME","K-A.I","K-EDITOR","APOCALIPSE","OMEGA","K.L","K-ARA"];
+const FUNCOES = {konversa:"voz comunicacao interacao",kor:"video imagem foto monitores cameras",alfa:"cabeca cerebro memoria mentalidade inteligencia conhecimento",kbd:"logicas algoritmos dados codigo",kod:"linguagem universal CoreView",kai:"pensamento prompts delega",keditor:"edita imagem video",sok:"sistema operacional orquestra",omega:"executa conclui",forja:"gera constroi",ktp:"treino",kloja:"so vende",klone:"ouvidos recria publico"};
+function promptMestre(volta,motivo){ return "K-K-ONECTOR volta "+(volta||1)+" ("+(motivo||"ciclo")+"): ideias/prompts do Genesis passam na ordem "+ORDEM_GENESIS.join(" > ")+"; cada um separado com as proprias coisas, so linkados; offline roda em todo lugar instalado criando a logica das tarefas pedidas; online soma tudo com o que ja esta nos repositorios, maximo coerente com os pedidos, sem token; executou, volta para o Genesis, loop infinito. K-"; }
+function somarFilas(local,remoto){ const soma=[...new Set([...(local||[]),...(remoto||[])].map(String))]; return soma.slice(-200); }
 function quantidades(n){ n=Math.max(0,Math.floor(Number(n)||0)); const q={}; let a=n;
   for(const c of CAMADAS){ q[c]=a; a=a*n; } return q; }
 function abrirChave(texto){ const t=String(texto||"").trim();
@@ -32,7 +51,7 @@ function compactar(conteudo){ // ALFA: conteudo -> numero/binario estavel
   return {numero:h, binario:h.toString(2)}; }
 function ciclo(conteudo, nomes){ const lista=[...new Set(nomes||REPOSITORIOS)].sort();
   const c=compactar(conteudo);
-  return { nome:"K-ONECTOR", camadas:CAMADAS, quantidades:quantidades(lista.length),
+  return { nome:"K-ONECTOR", semToken:true, ordemGenesis:ORDEM_GENESIS, funcoes:FUNCOES, promptMestre:promptMestre(1,"ciclo"), camadas:CAMADAS, quantidades:quantidades(lista.length),
     repositorios:lista,
     fluxo:["K-B.D monta as logicas","K-TP treina","ALFA aprende/evolui compactando","volta para todos ao mesmo tempo"],
     compactado:c, ancora:function(repo){ return "K-K-ONECTOR "+repo+" K-"; } }; }
@@ -47,4 +66,4 @@ async function listaViva(fetchFn, contas){ const nomes=[];
     for(const repo of await r.json()) nomes.push(repo.name); }
   return [...new Set(nomes)].sort(); } // repo novo entra sozinho
 if(typeof module!=="undefined") module.exports=
-  {CAMADAS,REPOSITORIOS,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};
+  {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};
