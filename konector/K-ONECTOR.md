@@ -8,6 +8,11 @@ Sistema mestre na pasta `konector` do repositorio `kod`.
 - `bola-de-neve.js` — linkagens mestres em camadas, fala binaria compactada, combinacoes geradas na hora.
 - `reconhecimento.js` — geografia, nome, imagem e tudo mais.
 - `agendamento.js` — tarefas de 3 em 3 minutos alinhadas e evolucao total sempre na hora inteira, nunca 3:10/8:09.
+- `fluxo.js` — reconhece automaticamente tudo que for adicionado de novo
+  (configuracao, codigo, qualquer coisa), ja conectado com todas, todas
+  acompanhando; loop comeco ao final e final ao comeco, sem pular, todos
+  ao mesmo tempo em diversas combinacoes; coisa nova entra no fluxo e
+  segue evoluindo.
 - `korvil-genesis.js` — conexao do GitHub App `korvil-genesis` puxada para dentro do codigo.
 
 Offline, as evolucoes ficam na fila do aparelho. Online, de 3 em 3

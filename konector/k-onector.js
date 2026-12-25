@@ -31,6 +31,11 @@
 // automatico voluntario, camadas, sem sequencia de ordem,
 // tudo ao mesmo tempo com logicas. Prompt mestre em texto:
 // perdeu algo, manda o texto de novo que se recria.
+// fluxo.js: reconhece automaticamente tudo que for adicionado de
+// novo (configuracao, codigo, qualquer coisa), ja conectado com
+// todas, todas acompanhando; loop comeco->final->comeco sem pular,
+// todos ao mesmo tempo em diversas combinacoes; coisa nova criada
+// e jogada no repositorio entra no fluxo e segue evoluindo.
 // Internamente tudo funciona em todos os repositorios;
 // externamente no CoreView o dono escolhe o que mostra.
 "use strict";
@@ -71,7 +76,7 @@ const KORVIL_GENESIS={nome:"korvil-genesis",slug:"korvil-genesis",
   url:"https://github.com/settings/apps/korvil-genesis",dono:"korvil-app",
   intervaloMs:3*60*1000,imediatoAoConectar:true,paralelo:true,
   envioSoGithub:true,apisSoParaEvoluir:true,agruparPorRepositorio:true,
-  avisoKaiHoraInteira:true,arquivos:["nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","korvil-genesis.js","k-onector.kod"]};
+  avisoKaiHoraInteira:true,arquivos:["nomes.js","reconhecimento.js","agendamento.js","bola-de-neve.js","fluxo.js","korvil-genesis.js","k-onector.kod"]};
 function ancoraGenesis(repo){ return "K-K-ONECTOR korvil-genesis korvil-app/"+repo+" K-"; }
 if(typeof module!=="undefined") module.exports=
   {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,KORVIL_GENESIS,ancoraGenesis,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};

@@ -41,3 +41,10 @@ K-K-ONECTOR korvil-genesis korvil-app/sistemak K-
 // total sempre na hora inteira (1h, 2h, 3h...), nunca 3:10/8:09
 // (agendamento.js). Online manda para os repositorios delas;
 // offline executa internamente/localmente.
+// fluxo.js: tudo que for adicionado de novo (configuracao, codigo,
+// qualquer coisa) e reconhecido automaticamente, ja conectado com
+// todas, todas acompanhando tudo que acontece. Loop do comeco ao
+// final e do final para o comeco, sem pular, passo entre passo;
+// nao e escadinha: todos ao mesmo tempo em diversas combinacoes.
+// Coisa nova criada e jogada no repositorio ja entra no fluxo e
+// segue evoluindo cada vez mais, volta apos volta.
