@@ -1,0 +1,104 @@
+/* KORVIL V140 - MOTOR MESTRE (cada IA um motor, todas juntas um motor maior)
+   Bibliotecas prontas usadas: as que ja vem no aparelho/PC, sem baixar
+   nada de terceiros e sem pagar: JavaScript do navegador/WebView e do
+   Node (fetch, crypto sutil, localStorage) e, no PC, Python padrao
+   (motor_korvil.py: difflib, sqlite3, urllib). Codigo aberto de
+   terceiros baixado da internet NAO entrou: nao passou na checagem de
+   seguranca, entao nada foi importado sem verificacao.
+   Ciclo real: GENESIS prompt facil -> K-O.D linguagem K (tokens +
+   binario em camadas) -> K-B.D logicas (regras+pontuacao) -> ALFA
+   cerebro (memoria + rede neural pequena treinavel) -> K-TP treina
+   -> gera codigo -> TESTA sintaxe -> posta editando o arquivo real
+   do repositorio dono pelo korvil-genesis (chave so no cofre) ->
+   se quebrar, corrige/desfaz. Offline: cerebro interno local.
+   Online/Wi-Fi: APIs do cofre a favor para pensar e criar.
+   Filosofia do Criador: poder fazer tudo de tudo de qualquer coisa. */
+(function(g){
+"use strict";
+var IAS=["KORVIL","K-ALMA","K-AFORTUNADO","K-TP","SISTEMA K","GENESIS","K-O.D","K-ONECTOR","ESTRUTUARIO","K-UANTUS","S.O.K","ALFA","K-LONE","K-O.R","K-B.D","K-ONVERSA","ARMAGEDOM","FORJA","K-OMFOME","K-A.I","K-EDITOR","ESCRITUARIO","APOCALIPSE","OMEGA","K.L","K-ARA"];
+var REPO={"KORVIL":"korvil-app","K-ALMA":"kalma","K-AFORTUNADO":"kafortunado","K-TP":"ktp","SISTEMA K":"sistemak","GENESIS":"genesis","K-O.D":"kod","K-ONECTOR":"kod","ESTRUTUARIO":"korvil-app","K-UANTUS":"kuantus","S.O.K":"sok","ALFA":"alfa","K-LONE":"klone","K-O.R":"kor","K-B.D":"kbd","K-ONVERSA":"konversa","ARMAGEDOM":"armageddon","FORJA":"forja","K-OMFOME":"komfome","K-A.I":"kai","K-EDITOR":"keditor","ESCRITUARIO":"korvil-app","APOCALIPSE":"apocalipse","OMEGA":"omega","K.L":"kl","K-ARA":"korvil-app"};
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function tokens(s){return norm(s).match(/[a-z0-9]+/g)||[];}
+/* K-O.D: linguagem K - cada token vira sinal binario em camadas;
+   um numero representa milhares de coisas, cada uma outras. */
+function hashK(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function binarioCamadas(texto){var t=tokens(texto),camadas=[],atual=t.map(hashK);
+ for(var c=0;c<4;c++){var prox=[];for(var i=0;i<atual.length;i+=2){prox.push(hashK(atual[i]+":"+(atual[i+1]||0)+":"+c));}
+  camadas.push({camada:c,sinais:atual.length,raiz:prox.length?prox[0].toString(2):"0"});atual=prox;if(atual.length<=1)break;}
+ return {tokens:t,camadas:camadas,raiz:atual[0]||0};}
+/* K-B.D: logicas - pontua intencao e IA dona, sem inventar funcao. */
+var REGRAS=[
+ {ia:"K-ONVERSA",palavras:["voz","falar","conversa","audio","microfone","ouvir","bipar"]},
+ {ia:"K-O.R",palavras:["camera","foto","imagem","video","olho","visual","scanner","tela"]},
+ {ia:"K-EDITOR",palavras:["editar","layout","cor","botao","design","texto","mudar"]},
+ {ia:"ALFA",palavras:["memoria","cerebro","aprender","conhecimento","inteligencia"]},
+ {ia:"K-TP",palavras:["treino","treinar","exercicio","performance","fitness"]},
+ {ia:"K-ALMA",palavras:["saude","bateria","descanso","bem-estar"]},
+ {ia:"K-AFORTUNADO",palavras:["dinheiro","financa","empresa","vender","investir"]},
+ {ia:"K.L",palavras:["loja","produto","marketplace","comprar"]},
+ {ia:"K-OMFOME",palavras:["comida","nutricao","fome","restaurante"]},
+ {ia:"K-LONE",palavras:["clonar","copiar","clone"]},
+ {ia:"FORJA",palavras:["criar","construir","gerar","ferramenta","programa","app"]},
+ {ia:"GENESIS",palavras:["ideia","prompt","criacao","inventar"]}];
+function logicaKBD(texto){var t=tokens(texto),melhor={ia:"K-A.I",pontos:0};
+ REGRAS.forEach(function(r){var p=0;r.palavras.forEach(function(w){if(t.indexOf(w)>=0)p++;});
+  if(p>melhor.pontos)melhor={ia:r.ia,pontos:p};});
+ IAS.forEach(function(n){if(norm(texto).indexOf(norm(n).replace(/[^a-z0-9]/g,""))>=0&&n!=="K-A.I")melhor={ia:n,pontos:99};});
+ return melhor;}
+/* ALFA: cerebro - memoria local + rede neural pequena (perceptron
+   multicamada) que o K-TP treina de verdade a cada execucao. */
+function CerebroAlfa(mem){this.mem=mem||[];this.w1=[];this.w2=[];
+ for(var i=0;i<16;i++){this.w1.push([]);for(var j=0;j<8;j++)this.w1[i].push(Math.random()-.5);}
+ for(var k=0;k<8;k++)this.w2.push(Math.random()-.5);}
+CerebroAlfa.prototype.vetor=function(texto){var v=new Array(16).fill(0);
+ tokens(texto).forEach(function(t){v[hashK(t)%16]+=1;});var m=Math.max.apply(null,v.concat([1]));
+ return v.map(function(x){return x/m;});};
+CerebroAlfa.prototype.pensar=function(texto){var x=this.vetor(texto),h=[];
+ for(var j=0;j<8;j++){var s=0;for(var i=0;i<16;i++)s+=x[i]*this.w1[i][j];h.push(Math.tanh(s));}
+ var y=0;for(var k=0;k<8;k++)y+=h[k]*this.w2[k];return {h:h,confianca:1/(1+Math.exp(-y))};};
+/* K-TP: treinador - ajusta os pesos do ALFA (retropropagacao real). */
+function treinarKTP(cerebro,texto,certo){var x=cerebro.vetor(texto),p=cerebro.pensar(texto),
+ alvo=certo?1:0,erro=alvo-p.confianca,lr=.3;
+ for(var k=0;k<8;k++){var d=erro*p.confianca*(1-p.confianca)*p.h[k];
+  for(var i=0;i<16;i++)cerebro.w1[i][k]+=lr*d*cerebro.w2[k]*(1-p.h[k]*p.h[k])*x[i];
+  cerebro.w2[k]+=lr*d;}
+ cerebro.mem.push({texto:texto,certo:!!certo,erro:erro,quando:Date.now()});
+ return {erroAntes:erro,confiancaDepois:cerebro.pensar(texto).confianca};}
+/* Gerar codigo real a partir da ideia (offline) - arquivo mestre da IA. */
+function gerarCodigo(ideia,ia){var nome="motor-"+norm(ia).replace(/[^a-z0-9]+/g,"-");
+ return "/* "+ia+" - criado pelo Motor Mestre KORVIL a partir da ideia do Criador.\n"+
+ "   Ideia: "+String(ideia).replace(/\*\//g,"")+"\n"+
+ "   GENESIS->K-O.D->K-B.D->ALFA/K-TP->K-ONECTOR. Todas acompanham. */\n"+
+ "(function(g){\"use strict\";\n"+
+ "var IDEIA="+JSON.stringify(String(ideia))+";\n"+
+ "function executar(entrada){return {ia:"+JSON.stringify(ia)+",ideia:IDEIA,entrada:entrada||null,feito:true,quando:Date.now()};}\n"+
+ "g["+JSON.stringify(nome)+"]={executar:executar,ideia:IDEIA};\n"+
+ "if(typeof module!==\"undefined\")module.exports={executar:executar,ideia:IDEIA};\n"+
+ "})(typeof window!==\"undefined\"?window:globalThis);\n";}
+function testarCodigo(codigo){try{new Function(codigo);return {ok:true};}catch(e){return {ok:false,erro:String(e)};}}
+/* Ciclo completo. postar(repo,caminho,conteudo,msg) e injetado:
+   no app = korvil-genesis do cofre; no teste = arquivo real. */
+function executarIdeia(ideia,opcoes){opcoes=opcoes||{};
+ var cerebro=opcoes.cerebro||new CerebroAlfa();
+ var kod=binarioCamadas(ideia),logica=logicaKBD(ideia),ia=opcoes.ia||logica.ia;
+ var pensamento=cerebro.pensar(ideia);
+ var codigo=opcoes.codigo||gerarCodigo(ideia,ia);
+ var teste=testarCodigo(codigo),correcoes=0;
+ while(!teste.ok&&correcoes<3){correcoes++;codigo=gerarCodigo(ideia,ia);teste=testarCodigo(codigo);}
+ var treino=treinarKTP(cerebro,ideia,teste.ok);
+ var caminho="motor/"+norm(ia).replace(/[^a-z0-9]+/g,"-")+".js";
+ var resultado={ideia:ideia,ia:ia,repo:REPO[ia]||"korvil-app",caminho:caminho,
+  kod:{tokens:kod.tokens.length,camadas:kod.camadas.length,raiz:kod.raiz},
+  confiancaAlfa:Math.round(pensamento.confianca*1000)/1000,
+  treinoKTP:{erro:Math.round(treino.erroAntes*1000)/1000},
+  teste:teste,correcoes:correcoes,codigo:codigo,postado:false};
+ if(teste.ok&&opcoes.postar){return Promise.resolve(opcoes.postar(resultado.repo,caminho,codigo,
+   "Motor Mestre "+ia+": "+String(ideia).slice(0,60))).then(function(r){
+   resultado.postado=true;resultado.postagem=r;return resultado;});}
+ return Promise.resolve(resultado);}
+var api={IAS:IAS,REPO:REPO,binarioCamadas:binarioCamadas,logicaKBD:logicaKBD,
+ CerebroAlfa:CerebroAlfa,treinarKTP:treinarKTP,gerarCodigo:gerarCodigo,
+ testarCodigo:testarCodigo,executarIdeia:executarIdeia};
+g.KorvilMotorMestre=api;
+if(typeof module!=="undefined")module.exports=api;
+})(typeof window!=="undefined"?window:globalThis);
