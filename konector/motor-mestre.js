@@ -104,3 +104,83 @@ var api={IAS:IAS,REPO:REPO,binarioCamadas:binarioCamadas,logicaKBD:logicaKBD,
 g.KorvilMotorMestre=api;
 if(typeof module!=="undefined")module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
+
+/* V143 - CODIGO MESTRE NO K-O.D: entrada livre + todas as combinacoes.
+   Sem motor dentro de cada repositorio: so ancoras/conectores nos
+   codigos, nomes dos repositorios puxados, em cada arquivo so o nome
+   do conector com as chaves K- ... K- do K-O.D ativando ligacoes e
+   execucoes. K-O.D usa todas as linguagens e qualquer comando,
+   combinacoes hibridas, conectado ao K-ONECTOR e ao korvil-genesis.
+   Qualquer coisa do chat (texto, imagem, qualquer arquivo) vira
+   linguagem K-O.D -> K-B.D logicas/algoritmos -> K-TP treinamento ->
+   compactando ate o cerebro ALFA binario -> gera, testa, posta no
+   repositorio dono e atualiza em tempo real. Offline usa o conteudo
+   que ja existe; online/Wi-Fi APIs do cofre so aprimoram. */
+(function(g){
+"use strict";
+var M=g.KorvilMotorMestre; if(!M) return;
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function tokens(s){return norm(s).match(/[a-z0-9]+/g)||[];}
+/* Combinacoes: 26x1, 26x2, ..., 26x26 e dentro de todas 26x cada
+   coisa que tiver dentro. Contagem exata sem pesar (formula), e
+   gerador preguicoso em cascata/camadas: nunca monta milhoes na
+   memoria, vai lancando camada por camada sob demanda. */
+function combinacao(n,k){if(k<0||k>n)return 0;k=Math.min(k,n-k);var r=1;
+ for(var i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r);}
+function contagemCombinacoes(coisasPorIa){
+ var n=M.IAS.length,porCamada=[],total=0;
+ for(var k=1;k<=n;k++){var c=combinacao(n,k);porCamada.push({camada:k,rotulo:n+"x"+k,combinacoes:c});total+=c;}
+ var dentro=0;if(coisasPorIa)Object.keys(coisasPorIa).forEach(function(ia){dentro+=n*(coisasPorIa[ia]||0);});
+ return {ias:n,porCamada:porCamada,totalIas:total,dentroDeTodas:dentro,total:total+dentro};}
+function* gerarCombinacoes(limite){var n=M.IAS.length,feitas=0;
+ for(var k=1;k<=n;k++){var idx=[];for(var i=0;i<k;i++)idx.push(i);
+  while(true){yield idx.map(function(i){return M.IAS[i];});if(++feitas>=(limite||1000))return;
+   var p=k-1;while(p>=0&&idx[p]===n-k+p)p--;if(p<0)break;idx[p]++;
+   for(var j=p+1;j<k;j++)idx[j]=idx[j-1]+1;}}}
+/* Referencias e frequencias: reconhece IA, repositorio e arquivo
+   citados em qualquer entrada; frequencia = sinal binario do K-O.D. */
+function referencias(texto){var t=norm(texto),achadas=[];
+ M.IAS.forEach(function(ia){if(t.indexOf(norm(ia).replace(/[^a-z0-9]/g,""))>=0||
+  t.indexOf(norm(ia))>=0)achadas.push({tipo:"ia",nome:ia,repositorio:M.REPO[ia]});});
+ var arqs=String(texto).match(/[\w./-]+\.(js|py|html|json|md|kod|css|png|jpg|zip)\b/gi)||[];
+ arqs.forEach(function(a){achadas.push({tipo:"arquivo",nome:a});});
+ return achadas;}
+function frequencia(texto){var h=M.binarioCamadas(texto).raiz;
+ return {hz:Math.round((110+(h%880))*100)/100,sinal:h.toString(2)};}
+/* Ancora: so o nome do conector com as chaves do K-O.D. */
+function ancora(ia,pedido){return "K-K-ONECTOR "+ia+" repositorio="+M.REPO[ia]+
+ " executar: "+String(pedido||"").slice(0,200)+" K-\n";}
+/* Entrada livre: texto qualquer, imagem ou qualquer arquivo. */
+function descreverEntrada(entrada){
+ if(typeof entrada==="string")return {tipo:"texto",texto:entrada};
+ entrada=entrada||{};var partes=[];
+ if(entrada.texto)partes.push(entrada.texto);
+ var arq=entrada.arquivo||entrada.imagem||null;
+ if(arq){var ehImagem=/^image\//.test(arq.tipo||"")||/\.(png|jpe?g|gif|webp)$/i.test(arq.nome||"");
+  partes.push((ehImagem?"imagem":"arquivo")+" "+(arq.nome||"sem-nome")+
+   " tipo "+(arq.tipo||"desconhecido")+" tamanho "+(arq.tamanho||0)+" bytes");
+  if(arq.conteudoTexto)partes.push(String(arq.conteudoTexto).slice(0,4000));}
+ return {tipo:arq?(/image/.test(arq.tipo||"")?"imagem":"arquivo"):"texto",
+  texto:partes.join(" | ")||"entrada vazia",arquivo:arq};}
+function entradaLivre(entrada,opcoes){opcoes=opcoes||{};
+ var desc=descreverEntrada(entrada),texto=desc.texto;
+ var kod=M.binarioCamadas(texto);                 /* linguagem K-O.D */
+ var logica=M.logicaKBD(texto);                    /* K-B.D logicas */
+ var algoritmo=["reconhecer referencias e frequencias","transformar em linguagem K-O.D",
+  "K-B.D monta logicas/algoritmos","K-TP treina","compactar binario no ALFA",
+  "gerar em qualquer linguagem (dicionario K-O.D)","testar","postar no repositorio dono",
+  "todas acompanham pelo K-ONECTOR em todas as combinacoes"];
+ var cerebro=opcoes.cerebro||new M.CerebroAlfa();
+ var antes=cerebro.pensar(texto);
+ return M.executarIdeia(texto,{ia:opcoes.ia||logica.ia,cerebro:cerebro,postar:opcoes.postar})
+ .then(function(r){r.entradaLivre={tipo:desc.tipo,referencias:referencias(texto),
+   frequencia:frequencia(texto),algoritmoKBD:algoritmo,
+   alfaBinario:{raiz:kod.raiz.toString(2),camadas:kod.camadas.length,
+    confiancaAntes:Math.round(antes.confianca*1000)/1000},
+   ancora:ancora(r.ia,texto),combinacoes:contagemCombinacoes(opcoes.coisasPorIa)};
+  return r;});}
+M.combinacao=combinacao;M.contagemCombinacoes=contagemCombinacoes;
+M.gerarCombinacoes=gerarCombinacoes;M.referencias=referencias;
+M.frequencia=frequencia;M.ancora=ancora;M.entradaLivre=entradaLivre;
+if(typeof module!=="undefined")module.exports=M;
+})(typeof window!=="undefined"?window:globalThis);
