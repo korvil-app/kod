@@ -1,0 +1,71 @@
+[
+  {
+    "path": "App.tsx",
+    "file": {
+      "file_name": "/mnt/data/src/App.tsx",
+      "storage_handle": "",
+      "storage_type": "BASE64"
+    }
+  },
+  {
+    "path": "api.ts",
+    "file": {
+      "file_name": "/mnt/data/src/api.ts",
+      "storage_handle": "",
+      "storage_type": "BASE64"
+    }
+  },
+  {
+    "path": "index.css",
+    "file": {
+      "file_name": "/mnt/data/src/index.css",
+      "storage_handle": "",
+      "storage_type": "BASE64"
+    }
+  },
+  {
+    "path": "migrations/0001_create_cycles.sql",
+    "file": {
+      "file_name": "/mnt/data/src/migrations/0001_create_cycles.sql",
+      "storage_handle": "",
+      "storage_type": "BASE64",
+      "source_identifiers": [
+        {
+          "type": "url",
+          "value": "https://www.h.metaaiusercontent.com/app/maiwa-p-7f7965b54ff2cdb324a6995a4b13df51f0dfa182cc714785/actions"
+        }
+      ],
+      "source_tools": [
+        "container.build_react_artifact",
+        "container.create",
+        "container.create_web_artifact_agent_stateful",
+        "container.edit_file",
+        "container.validate_react_artifact"
+      ]
+    }
+  },
+  {
+    "path": "migrations/0002_create_brain_items.sql",
+    "file": {
+      "file_name": "/mnt/data/src/migrations/0002_create_brain_items.sql",
+      "storage_handle": "",
+      "storage_type": "BASE64"
+    }
+  },
+  {
+    "path": "server.ts",
+    "file": {
+      "file_name": "/mnt/data/src/server.ts",
+      "storage_handle": "",
+      "storage_type": "BASE64"
+    }
+  },
+  {
+    "path": "shared.ts",
+    "file": {
+      "file_name": "/mnt/data/src/shared.ts",
+      "storage_handle": "",
+      "storage_type": "BASE64"
+    }
+  }
+]
