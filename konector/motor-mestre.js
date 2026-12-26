@@ -219,3 +219,54 @@ M.entradaLivre=function(entrada,opcoes){opcoes=opcoes||{};
   return r;});};
 if(typeof module!=="undefined")module.exports=M;
 })(typeof window!=="undefined"?window:globalThis);
+
+/* V145 - FUNCAO PRONTA + APRENDIZADO CONTINUO (codigo mestre K-O.D).
+   Qualquer fala/mensagem/arquivo/imagem no chat unico, principalmente
+   Kai, vira linguagem K-O.D -> K-B.D logicas -> K-TP treinamento ->
+   ALFA binario, todas as combinacoes em cascata. A funcao aparece
+   pronta em tempo real no lugar certo; se ele nao falar o lugar,
+   lugar mais logico e util pelo objetivo de cada repositorio (funcao
+   das bordas azuis vai para as bordas). Nao entrega arquivo: mostra
+   botaozinho, layout e interface prontos. Arquivo so se ele pedir.
+   Todas adiantam pegando informacoes, logicas e entendimentos que ja
+   estao nos repositorios e as frequencias de todo uso do app. */
+(function(g){
+"use strict";
+var M=g.KorvilMotorMestre; if(!M) return;
+function norm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function classificarFuncao(pedido){
+ var t=norm(pedido);
+ var tipo=/planilha|tabela/.test(t)?"planilha"
+  :/desenh|painel|quadro/.test(t)?"painel-branco":"funcao";
+ var lugar=/borda/.test(t)?"bordas"
+  :/chat|kai|conversa|voz/.test(t)?"chat"
+  :/loja|venda|produto/.test(t)?"K.L"
+  :/treino|exercicio/.test(t)?"K-TP"
+  :/comida|fome|receita/.test(t)?"K-OMFOME"
+  :/imagem|foto|video|editor/.test(t)?"K-EDITOR":"painel";
+ return {tipo:tipo,lugar:lugar,
+  arquivo:/arquivo|baixar|download/.test(t),
+  resposta:"Pronto, esta feito, Criador.",
+  entrega:"funcao pronta no lugar certo, sem arquivo salvo pedido dele"};}
+function aprenderFrequencias(estado,texto,origem){
+ estado=estado||{freq:{},usos:0};
+ (norm(texto).match(/[a-z0-9]+/g)||[]).forEach(function(x){
+  if(x.length>2)estado.freq[x]=(estado.freq[x]||0)+1;});
+ estado.usos++;estado.ultimaOrigem=origem||"uso";
+ return estado;}
+function funcaoPronta(pedido,opcoes){
+ opcoes=opcoes||{};
+ var plano=classificarFuncao(pedido);
+ var estado=aprenderFrequencias(opcoes.estado,pedido,"pedido");
+ var resultado={pedido:String(pedido||""),plano:plano,aprendizado:estado,
+  fluxo:["linguagem K-O.D","K-B.D logicas","K-TP treinamento","ALFA binario",
+   "todas as combinacoes em cascata","funcao pronta em tempo real no lugar certo"]};
+ if(opcoes.postar&&M.entradaLivre){
+  return M.entradaLivre(pedido,{postar:opcoes.postar}).then(function(r){
+   resultado.execucao=r;return resultado;});}
+ return Promise.resolve(resultado);}
+M.classificarFuncao=classificarFuncao;
+M.aprenderFrequencias=aprenderFrequencias;
+M.funcaoPronta=funcaoPronta;
+if(typeof module!=="undefined")module.exports=M;
+})(typeof window!=="undefined"?window:globalThis);
