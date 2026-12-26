@@ -184,3 +184,38 @@ M.gerarCombinacoes=gerarCombinacoes;M.referencias=referencias;
 M.frequencia=frequencia;M.ancora=ancora;M.entradaLivre=entradaLivre;
 if(typeof module!=="undefined")module.exports=M;
 })(typeof window!=="undefined"?window:globalThis);
+
+/* V144 - UM UNICO CHAT em qualquer lugar, principalmente no Kai:
+   Kai usa todas as funcoes de todo mundo; K-O.D e so a parte da
+   linguagem, ninguem precisa falar direto com o K-O.D. Falando com
+   uma IA, todas acompanham ao mesmo tempo e colocam tudo nos
+   lugares certos (repositorio dono de cada parte). */
+(function(g){
+"use strict";
+var M=g.KorvilMotorMestre; if(!M||!M.entradaLivre) return;
+var entradaOriginal=M.entradaLivre;
+M.todasAcompanham=function(pedido){
+ return M.IAS.map(function(ia){return {ia:ia,repositorio:M.REPO[ia],
+  ancora:M.ancora(ia,pedido)};});};
+M.entradaLivre=function(entrada,opcoes){opcoes=opcoes||{};
+ var texto=typeof entrada==="string"?entrada:
+  ((entrada&&entrada.texto)||"arquivo/imagem do chat unico");
+ return entradaOriginal(entrada,opcoes).then(function(r){
+  r.chatUnico={principal:"K-A.I",kaiUsaTodas:true,
+   kodSoLinguagem:true,
+   todasAcompanham:M.todasAcompanham(texto),
+   lugarCerto:{ia:r.ia,repositorio:r.repo,caminho:r.caminho}};
+  /* Registro leve para todas verem ao mesmo tempo, no arquivo que
+     ja existe do app; o trabalho real fica no repositorio dono. */
+  if(opcoes.postar&&r.postado){
+   var registro=JSON.stringify({execucoes:[{quando:Date.now(),
+    pedido:String(texto).slice(0,300),ia:r.ia,repositorio:r.repo,
+    caminho:r.caminho,todasAcompanham:M.IAS}]},null,1);
+   return Promise.resolve(opcoes.postar("korvil-app",
+    "versoes/execucao-kai.json",registro,
+    "Chat unico Kai: todas acompanham, "+r.ia+" executou"))
+    .then(function(){r.chatUnico.registrado=true;return r;})
+    .catch(function(){r.chatUnico.registrado=false;return r;});}
+  return r;});};
+if(typeof module!=="undefined")module.exports=M;
+})(typeof window!=="undefined"?window:globalThis);
