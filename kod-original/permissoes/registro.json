@@ -1,0 +1,89 @@
+{
+  "modulo": "acesso direto",
+  "versao": 1,
+  "atualizadoEm": "2026-12-26T15:01:56.625Z",
+  "limite": "acesso direto não aceita permissão pelo dono nem pula a primeira concessão",
+  "acessos": [
+    {
+      "id": "github",
+      "nome": "GitHub (korvil-app + sistemak)",
+      "tipo": "conector",
+      "escopo": "github.com",
+      "estado": "para-sempre",
+      "concedidaEm": null,
+      "fonte": "dono, no cartão do sistema (permissão durável registrada)"
+    },
+    {
+      "id": "gmail",
+      "nome": "Gmail",
+      "tipo": "conector",
+      "escopo": "gmail",
+      "estado": "nao-pedida",
+      "concedidaEm": null,
+      "fonte": "conector conectado; concessão é do dono na primeira vez"
+    },
+    {
+      "id": "computador",
+      "nome": "Computador do dono",
+      "tipo": "aparelho",
+      "escopo": "computador",
+      "estado": "nao-pedida",
+      "concedidaEm": null,
+      "fonte": "aparelho do dono"
+    },
+    {
+      "id": "celular",
+      "nome": "Celular do dono (moto g15)",
+      "tipo": "aparelho",
+      "escopo": "celular",
+      "estado": "nao-pedida",
+      "concedidaEm": null,
+      "fonte": "aparelho pareado do dono"
+    },
+    {
+      "id": "microfone",
+      "nome": "Microfone (K-LONE ouve)",
+      "tipo": "navegador",
+      "escopo": "microfone",
+      "estado": "nao-pedida",
+      "concedidaEm": null,
+      "fonte": "navegador/aparelho"
+    },
+    {
+      "id": "camera",
+      "nome": "Câmera (K-O.R vê)",
+      "tipo": "navegador",
+      "escopo": "camera",
+      "estado": "nao-pedida",
+      "concedidaEm": null,
+      "fonte": "navegador/aparelho"
+    },
+    {
+      "id": "armazenamento",
+      "nome": "Armazenamento persistente (cópia local)",
+      "tipo": "navegador",
+      "escopo": "armazenamento-persistente",
+      "estado": "nao-pedida",
+      "concedidaEm": null,
+      "fonte": "navegador/aparelho"
+    },
+    {
+      "id": "notificacoes",
+      "nome": "Notificações (ARMAGEDOM avisa)",
+      "tipo": "navegador",
+      "escopo": "notificacoes",
+      "estado": "nao-pedida",
+      "concedidaEm": null,
+      "fonte": "navegador/aparelho"
+    },
+    {
+      "id": "localizacao",
+      "nome": "Localização (OMEGA)",
+      "tipo": "navegador",
+      "escopo": "localizacao",
+      "estado": "nao-pedida",
+      "concedidaEm": null,
+      "fonte": "navegador/aparelho"
+    }
+  ]
+}
