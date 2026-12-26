@@ -95,5 +95,27 @@ function configuracoesGenesis(repo){ const lista=repo?[repo]:REPOSITORIOS;
   return lista.map(r=>({repositorio:r,ancora:ancoraGenesis(r),
     areas:KORVIL_GENESIS.areas,cliente:KORVIL_GENESIS.cliente})); }
 function ancoraGenesis(repo){ return "K-K-ONECTOR korvil-genesis korvil-app/"+repo+" K-"; }
+// V142: ligar sem arquivo novo. A chave K- ... K- (linguagem K do
+// K-O.D, do comeco ao final) ativa os conectores do K-ONECTOR em
+// todos os repositorios de cada um, em cascata: codigo mestre ->
+// codigos -> subcodigos. So a ancora que ja existe (connector.kod)
+// em cada repositorio; postar e injetado (korvil-genesis do cofre
+// no aparelho). Sem postar, devolve o plano de ativacao completo.
+async function ativarConectores(chaveTexto, opcoes){
+  opcoes=opcoes||{};
+  const chave=abrirChave(chaveTexto||"K-K-ONECTOR conectores ativos em todos os repositorios K-");
+  const repos=[...new Set(opcoes.repositorios||REPOSITORIOS)];
+  const conteudo="K-K-ONECTOR "+chave.conteudo+" K-\n";
+  const ativacao=repos.map(repo=>({repositorio:repo,ancora:ancoraGenesis(repo),
+    arquivo:"connector.kod",camadas:CAMADAS,ativo:true}));
+  if(!opcoes.postar) return {chave:chave.conteudo,repositorios:repos.length,
+    ativacao:ativacao,arquivosNovos:0};
+  const resultados=await Promise.allSettled(repos.map(repo=>
+    opcoes.postar(repo,"connector.kod",conteudo,
+      "K-ONECTOR: conectores ativos (chave K- K-)")));
+  return {chave:chave.conteudo,repositorios:repos.length,
+    ativos:resultados.filter(r=>r.status==="fulfilled").length,
+    ativacao:ativacao,arquivosNovos:0};
+}
 if(typeof module!=="undefined") module.exports=
-  {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,KORVIL_GENESIS,ancoraGenesis,configuracoesGenesis,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva};
+  {CAMADAS,REPOSITORIOS,ORDEM_GENESIS,FUNCOES,KORVIL_GENESIS,ancoraGenesis,configuracoesGenesis,promptMestre,somarFilas,quantidades,abrirChave,compactar,ciclo,reconhecerNovos,listaViva,ativarConectores};
