@@ -1,4 +1,4 @@
-/* KORVIL V140 - MOTOR MESTRE (cada IA um motor, todas juntas um motor maior)
+/* KORVIL V141 - MOTOR MESTRE + DICIONARIO DE LINGUAGENS K-O.D (cada IA um motor, todas juntas um motor maior)
    Bibliotecas prontas usadas: as que ja vem no aparelho/PC, sem baixar
    nada de terceiros e sem pagar: JavaScript do navegador/WebView e do
    Node (fetch, crypto sutil, localStorage) e, no PC, Python padrao
@@ -65,10 +65,12 @@ function treinarKTP(cerebro,texto,certo){var x=cerebro.vetor(texto),p=cerebro.pe
  cerebro.mem.push({texto:texto,certo:!!certo,erro:erro,quando:Date.now()});
  return {erroAntes:erro,confiancaDepois:cerebro.pensar(texto).confianca};}
 /* Gerar codigo real a partir da ideia (offline) - arquivo mestre da IA. */
-function gerarCodigo(ideia,ia){var nome="motor-"+norm(ia).replace(/[^a-z0-9]+/g,"-");
+function dicionario(){return g.KorvilDicionario||null;}
+function gerarCodigo(ideia,ia){var dic=dicionario(),langs=dic?dic.detectar(ideia):[];
+ var notaDic=langs.length?(" Dicionario K-O.D: "+langs.map(function(l){return l.nome+" ("+l.extensao+", bibliotecas: "+(l.bibliotecas||"padrao")+")";}).join("; ")+"."):" Dicionario K-O.D ligado (todas as linguagens, indice leve + online so o necessario).";var nome="motor-"+norm(ia).replace(/[^a-z0-9]+/g,"-");
  return "/* "+ia+" - criado pelo Motor Mestre KORVIL a partir da ideia do Criador.\n"+
  "   Ideia: "+String(ideia).replace(/\*\//g,"")+"\n"+
- "   GENESIS->K-O.D->K-B.D->ALFA/K-TP->K-ONECTOR. Todas acompanham. */\n"+
+ "   GENESIS->K-O.D->K-B.D->ALFA/K-TP->K-ONECTOR. Todas acompanham."+notaDic+" */\n"+
  "(function(g){\"use strict\";\n"+
  "var IDEIA="+JSON.stringify(String(ideia))+";\n"+
  "function executar(entrada){return {ia:"+JSON.stringify(ia)+",ideia:IDEIA,entrada:entrada||null,feito:true,quando:Date.now()};}\n"+
@@ -81,7 +83,7 @@ function testarCodigo(codigo){try{new Function(codigo);return {ok:true};}catch(e
 function executarIdeia(ideia,opcoes){opcoes=opcoes||{};
  var cerebro=opcoes.cerebro||new CerebroAlfa();
  var kod=binarioCamadas(ideia),logica=logicaKBD(ideia),ia=opcoes.ia||logica.ia;
- var pensamento=cerebro.pensar(ideia);
+ var pensamento=cerebro.pensar(ideia);var dic=dicionario();var langsDic=dic?dic.detectar(ideia):[];
  var codigo=opcoes.codigo||gerarCodigo(ideia,ia);
  var teste=testarCodigo(codigo),correcoes=0;
  while(!teste.ok&&correcoes<3){correcoes++;codigo=gerarCodigo(ideia,ia);teste=testarCodigo(codigo);}
@@ -91,14 +93,14 @@ function executarIdeia(ideia,opcoes){opcoes=opcoes||{};
   kod:{tokens:kod.tokens.length,camadas:kod.camadas.length,raiz:kod.raiz},
   confiancaAlfa:Math.round(pensamento.confianca*1000)/1000,
   treinoKTP:{erro:Math.round(treino.erroAntes*1000)/1000},
-  teste:teste,correcoes:correcoes,codigo:codigo,postado:false};
+  teste:teste,correcoes:correcoes,codigo:codigo,postado:false,dicionario:{linguagens:langsDic,totalIndice:dic?dic.totalIndice:0,fonteTodas:dic?dic.FONTE_TODAS:null}};
  if(teste.ok&&opcoes.postar){return Promise.resolve(opcoes.postar(resultado.repo,caminho,codigo,
    "Motor Mestre "+ia+": "+String(ideia).slice(0,60))).then(function(r){
    resultado.postado=true;resultado.postagem=r;return resultado;});}
  return Promise.resolve(resultado);}
 var api={IAS:IAS,REPO:REPO,binarioCamadas:binarioCamadas,logicaKBD:logicaKBD,
  CerebroAlfa:CerebroAlfa,treinarKTP:treinarKTP,gerarCodigo:gerarCodigo,
- testarCodigo:testarCodigo,executarIdeia:executarIdeia};
+ testarCodigo:testarCodigo,executarIdeia:executarIdeia,dicionario:dicionario};
 g.KorvilMotorMestre=api;
 if(typeof module!=="undefined")module.exports=api;
 })(typeof window!=="undefined"?window:globalThis);
