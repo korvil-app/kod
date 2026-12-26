@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KORVIL — Painel</title>
+<style>
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;height:100dvh;display:flex;flex-direction:column;background:#050208;color:#eef6ff;font:13px system-ui,sans-serif;overflow:hidden}
+header{height:42px;flex:0 0 42px;display:flex;align-items:center;gap:8px;padding:4px 8px;border-bottom:1px solid #1e3a4a;background:#071018}
+.logo{font-weight:900;letter-spacing:.14em;color:#7fe7ff;font-size:16px}.logo small{display:block;font-size:8px;letter-spacing:.3em;color:#8fb8c9}
+#status{margin-left:auto;font-size:11px;color:#9fd8ef;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{background:#0e2233;color:#dff4ff;border:1px solid #24506b;border-radius:8px;padding:5px 8px;font-size:12px;cursor:pointer}button:active{transform:scale(.97)}
+main{flex:1;display:grid;grid-template-columns:48px minmax(0,1fr) 33%;min-height:0}
+#rail{overflow-y:auto;overflow-x:hidden;border-right:1px solid #1e3a4a;padding:4px 2px;background:#060d14;scrollbar-width:thin}
+.ia{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;padding:4px 0;margin:0 0 3px;background:none;border:1px solid transparent;border-radius:10px}
+.ia .dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900;color:#04121c;border:2px solid var(--c);background:var(--c)}
+.ia span{font-size:7.5px;line-height:1;color:#b9d6e4;max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ia.on{border-color:#7fe7ff;background:#0c2436}.ia.on span{color:#fff}
+#centro{display:flex;flex-direction:column;min-width:0;min-height:0}
+#render{flex:1;overflow:auto;padding:8px;min-height:0;scrollbar-width:thin}
+#render h2{margin:0 0 2px;font-size:16px}#render .sub{color:#9fd8ef;font-size:11px;margin-bottom:6px}
+.saida{border:1px solid #1e3a4a;border-left:3px solid var(--c,#7fe7ff);border-radius:8px;padding:6px 8px;margin:0 0 5px;background:#08131d}
+.saida b{font-size:12px}.saida p{margin:2px 0 0;color:#cfe8f5;font-size:12px;line-height:1.35}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px}
+.card{border:1px solid #1e3a4a;border-radius:10px;padding:7px;background:#08131d;text-align:left}.card b{font-size:12px}.card small{display:block;color:#9fd8ef;margin-top:2px;line-height:1.25}
+#render iframe{width:100%;height:100%;min-height:260px;border:1px solid #1e3a4a;border-radius:10px;background:#fff}
+#render pre{white-space:pre-wrap;word-break:break-word;font-size:11px;background:#08131d;border:1px solid #1e3a4a;border-radius:8px;padding:8px}
+#chat{flex:0 0 36%;min-height:168px;display:flex;flex-direction:column;border-top:1px solid #1e3a4a;background:#060d14}
+#msgs{flex:1;overflow:auto;padding:6px 8px;scrollbar-width:thin}
+.msg{margin:0 0 5px;padding:6px 8px;border-radius:10px;background:#0c2436;max-width:92%}.msg.eu{margin-left:auto;background:#123a2a}.msg small{color:#9fd8ef;display:block;font-size:10px}
+#linha{display:flex;gap:5px;padding:6px;align-items:flex-end}
+#texto{flex:1;resize:none;height:38px;background:#0a1826;color:#fff;border:1px solid #24506b;border-radius:10px;padding:8px;font:inherit}
+#arvore{border-left:1px solid #1e3a4a;overflow:auto;padding:6px;background:#060d14;scrollbar-width:thin;min-width:0}
+#arvore .cab{display:flex;gap:4px;align-items:center;margin-bottom:5px}#arvore .cab b{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+#tree{font-size:11px;line-height:1.5}#tree details{margin-left:8px}#tree summary{cursor:pointer;color:#9fd8ef;white-space:nowrap}
+#tree .arq{display:block;width:100%;text-align:left;background:none;border:0;padding:1px 2px 1px 14px;color:#cfe8f5;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tree .novo{color:#7dffb0}.aviso{color:#ffd970;font-size:11px}
+@media(max-width:640px){main{grid-template-columns:42px minmax(0,1fr) 31%}#status{display:none}.logo{font-size:14px}}
+</style></head><body>
+<header><div class="logo">KORVIL<small>PAINEL · FLUXO</small></div>
+<button id="btnAuto" type="button">Automático: ligado</button>
+<button id="btnSync" type="button">Sincronizar</button>
+<div id="status">…</div></header>
+<main>
+<nav id="rail" aria-label="IAs"></nav>
+<section id="centro">
+<div id="render" aria-label="Renderização"></div>
+<section id="chat" aria-label="Chat único do Kai">
+<div id="msgs"></div>
+<div id="linha">
+<button id="btnArq" type="button" title="Enviar arquivo">📎</button>
+<input id="arq" type="file" hidden>
+<textarea id="texto" placeholder="Fala, escreve ou envia qualquer coisa — vai para todas"></textarea>
+<button id="btnVoz" type="button" title="Falar">🎙</button>
+<button id="btnEnviar" type="button">Enviar</button>
+</div></section></section>
+<aside id="arvore"><div class="cab"><b id="repoNome">korvil-app/korvil-app</b><button id="btnArvore" type="button">↻</button></div><div id="tree"></div></aside>
+</main>
+<script id="korvil-fluxo-core">
+"use strict";
+/* Núcleo do FLUXO no painel do KORVIL. Registro das 26 IAs conferido nos
+   repositórios (mesma base do FLUXO entregue). Cada IA mantém a função
+   primária dela; o chat único manda para todas, todas evoluem ao mesmo
+   tempo e treinam/usam umas às outras (multiplicação infinita). */
+var KORVIL_IAS = [{"id": "genesis", "name": "GENESIS", "role": "Criação", "funcao": "Espírito, fonte e criação, onde tudo começa: cria combinando imagem, vídeo, áudio e texto, é dono dos prompts, transforma fala/escrita em prompt estruturado e passa prompts prontos ao K-O.D", "especialidade": "criação e prompts mestres", "repo": "korvil-app/genesis", "color": "#ffd970"}, {"id": "kor", "name": "K-O.R", "role": "Olhos", "funcao": "Olhos: visual, visão, câmera, análise, scanner e reconhecimento", "especialidade": "visão, câmera e reconhecimento", "repo": "korvil-app/kor", "color": "#22c8f2"}, {"id": "klone", "name": "K-LONE", "role": "Ouvidos", "funcao": "Ouvidos: clone de tudo (arquivo/código/pasta/programa/imagem/site), joga para a dona de cada coisa", "especialidade": "audição e clonagem", "repo": "korvil-app/klone", "color": "#f2c29b"}, {"id": "konversa", "name": "K-ONVERSA", "role": "Boca e voz", "funcao": "Boca e voz: conversa, interação, mensagens/ligação e modelo de voz de cada IA", "especialidade": "voz, conversa e comunicação", "repo": "korvil-app/konversa", "color": "#10c98d"}, {"id": "kod", "name": "K-O.D", "role": "Linguagem", "funcao": "Linguagem K do KORVIL: lê, transforma e cria linguagens; transforma o prompt em código K", "especialidade": "linguagem K e código", "repo": "korvil-app/kod", "color": "#f472b6"}, {"id": "konector", "name": "K-ONECTOR", "role": "Conexões · dentro do K-O.D", "funcao": "Neurônios e conexões dentro do K-O.D: liga todas com todas, todas as combinações, conecta os repositórios", "especialidade": "conexões e combinações entre todas", "repo": "korvil-app/kod", "color": "#ff2e9a"}, {"id": "estrutuario", "name": "ESTRUTUARIO", "role": "Esqueleto", "funcao": "Esqueleto: ambiente, armazenamento e a estrutura que sustenta", "especialidade": "estrutura, ambiente e armazenamento", "repo": "korvil-app/alfa", "color": "#ece5d3"}, {"id": "keditor", "name": "K-EDITOR", "role": "Mãos", "funcao": "Mãos que editam texto, imagem, vídeo e código: corta, monta e deixa pronto; edição e mudança visual e escrita", "especialidade": "edição visual e escrita", "repo": "korvil-app/keditor", "color": "#93c5fd"}, {"id": "escrituario", "name": "ESCRITUARIO", "role": "Dedos", "funcao": "Dedos: livro virtual/dicionário A-Z, dono do histórico e do calendário; salva, organiza e envia compactado ao GENESIS", "especialidade": "livro A-Z, histórico e calendário", "repo": "korvil-app/alfa", "color": "#fde68a"}, {"id": "kbd", "name": "K-B.D", "role": "Banco de dados", "funcao": "Nariz que fareja lógica, algoritmos, dados e informações: monta as lógicas e a base de dados que as outras usam, com armazenamentos secretos", "especialidade": "banco de dados, algoritmos e lógicas", "repo": "korvil-app/kbd", "color": "#f2c29b"}, {"id": "forja", "name": "FORJA", "role": "Núcleo", "funcao": "Núcleo que gera e constrói (apps e programas), máquina geradora, mão na massa, com o K-ONVERTOR dentro: recebe a ideia, gera a estrutura e prepara para o final", "especialidade": "geração, fabricação e conversão (K-ONVERTOR)", "repo": "korvil-app/forja", "color": "#fb923c"}, {"id": "kuantus", "name": "K-UANTUS", "role": "Sangue", "funcao": "Sangue do Corpo Universal: circula por dentro de todas as IAs levando e trazendo informações, energia e registros, registrando cada circulação (o mapa também o põe na parte financeira)", "especialidade": "fluxo, circulação e registros", "repo": "korvil-app/kuantus", "color": "#ef4444"}, {"id": "kafortunado", "name": "K-AFORTUNADO", "role": "Empreendedorismo & Finanças", "funcao": "Empreendedorismo, finanças, administração da marca/empresa, logística, investimento e economia físico+virtual", "especialidade": "empreendedorismo, finanças e investimento", "repo": "korvil-app/kafortunado", "color": "#808080"}, {"id": "kl", "name": "K.L", "role": "Marketplace oficial", "funcao": "Armadura e loja do KORVIL: protege, veste e apresenta o que foi criado; marketplace, roupa/vestuário, venda, produtos, variedades, acessórios e ferramentas (KORVIL LOJA)", "especialidade": "loja, marketplace e vendas", "repo": "korvil-app/kloja", "color": "#c084fc"}, {"id": "komfome", "name": "K-OMFOME", "role": "Peça comida em segundos", "funcao": "Comida e nutrição do sistema, rendimento, junto com K-ALMA e K-TP (delivery)", "especialidade": "alimentação, nutrição e rendimento", "repo": "korvil-app/komfome", "color": "#f9a8d4"}, {"id": "kalma", "name": "K-ALMA", "role": "Saúde & Bem-estar Holístico", "funcao": "Setor de saúde e beleza: cuida do corpo, da rotina de cuidados, da água, do sono e da beleza (não substitui médico); saúde e bem-estar do sistema, bateria, repouso e exercício com o K-TP", "especialidade": "saúde, bem-estar, bateria e repouso", "repo": "korvil-app/kalma", "color": "#ffffff"}, {"id": "armagedom", "name": "ARMAGEDOM", "role": "Coração", "funcao": "Coração, vigilante e segurança 24h: vigia tudo, protege, alerta, sinaliza e mantém o coração do Corpo Universal batendo", "especialidade": "vigília, alerta e coração do sistema", "repo": "korvil-app/armageddon", "color": "#f87171"}, {"id": "apocalipse", "name": "APOCALIPSE", "role": "Pernas", "funcao": "Pernas: movimenta, acelera o lento/pesado e não deixa parado", "especialidade": "movimento e aceleração", "repo": "korvil-app/apocalipse", "color": "#f87171"}, {"id": "omega", "name": "OMEGA", "role": "Pés", "funcao": "Pés e conclusão final: só nele a criação fica final — confere, conclui, gera e instala o arquivo final; caminha e viaja", "especialidade": "finalização, conclusão e entrega", "repo": "korvil-app/omega", "color": "#a5b4fc"}, {"id": "sistemak", "name": "SISTEMA K", "role": "Serviços Gerais & Profissionais", "funcao": "Serviços gerais e profissionais, tecnologia, invenção, aplicativos e programas", "especialidade": "serviços gerais/profissionais, tecnologia e aplicativos", "repo": "korvil-app/sistemak", "color": "#00ffff"}, {"id": "sok", "name": "S.O.K", "role": "Corpo completo", "funcao": "Corpo completo, sistematizador e sistema operacional: sistematiza todos, monta o corpo e coloca cada IA no sistema, cada coisa no seu repositório e na sua pasta, sem bagunça", "especialidade": "sistema operacional e sistematização", "repo": "korvil-app/sok", "color": "#22c8f2"}, {"id": "kara", "name": "K-ARA", "role": "Corpo com armadura", "funcao": "Corpo com armadura preta do KORVIL (novo, fica dentro para arrumar)", "especialidade": "corpo com armadura", "repo": "korvil-app/korvil-app", "color": "#22c8f2"}, {"id": "korvil", "name": "KORVIL", "role": "Marca total", "funcao": "Marca total, aplicativo, visual, visionária: junta tudo", "especialidade": "marca total, aplicativo e visual", "repo": "korvil-app/korvil-app", "color": "#7fe7ff"}, {"id": "kai", "name": "K-A.I", "role": "Arquiteto", "funcao": "Kai, braços e arquiteto, auxiliar primário: pega a ideia, melhora, arquiteta o plano em partes e executa colocando cada IA para fazer a sua parte ao mesmo tempo — usa todas sem ocupar a posição de nenhuma", "especialidade": "arquiteto auxiliar que usa todas", "repo": "korvil-app/kai", "color": "#22c8f2"}, {"id": "ktp", "name": "K-TP", "role": "Fitness & Performance Total", "funcao": "Setor de treinamento personalizado: monta e acompanha o treino de cada pessoa, exercício por exercício, com séries, repetições e carga; treinamento de tudo e de todas as IAs, física, beleza e performance; treina o cérebro ALFA até o padrão fixar", "especialidade": "treinamento físico, performance e treino de todas as IAs", "repo": "korvil-app/ktp", "color": "#000000"}, {"id": "alfa", "name": "ALFA", "role": "Cabeça", "funcao": "Cabeça e dono único de cérebro, memória, mentalidade e master prompts: conhecimento e inteligência; compacta em binário e guarda cada coisa na sua região", "especialidade": "cérebro único: memória, conhecimento, inteligência e especialização em tudo", "repo": "korvil-app/alfa", "color": "#c4b5fd"}];
+var KORVIL_TREINOS = ["cérebro","memória do cérebro","visão","inteligência","voz","estrutura","dados","criação","conexões","saúde","movimento","histórico","linguagem","energia"];
+function korvilNorm(s){return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function korvilKeywords(raw,limit){var stop=" para com uma que dos das por pelo pela isso esse essa como mais muito ja nao sim the and ".split(" ");
+ var out=[],seen={};korvilNorm(raw).replace(/[^a-z0-9 ]/g," ").split(/\s+/).forEach(function(w){
+  if(w.length>2&&stop.indexOf(w)<0&&!seen[w]){seen[w]=1;out.push(w);}});return out.slice(0,limit||8);}
+function korvilHash(s){var h=2166136261;for(var i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return (h>>>0).toString(16);}
+/* Compactação binária sem perda: dicionário das palavras/ids repetidos +
+   base64 dos bytes. Um número guarda mil coisas: cada item ganha caminho
+   de biblioteca em cascata 10x10x10 pelo hash. */
+function korvilCompactar(obj){
+ var json=JSON.stringify(obj),freq={},words=json.match(/[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ0-9_-]{3,}/g)||[];
+ words.forEach(function(w){freq[w]=(freq[w]||0)+1;});
+ var dict=Object.keys(freq).filter(function(w){return freq[w]>2;}).sort(function(a,b){return freq[b]-freq[a];}).slice(0,200);
+ var body=json;dict.forEach(function(w,i){body=body.split(w).join("\u0001"+i+"\u0002");});
+ var bytes=new TextEncoder().encode(body),out=[],i=0;
+ while(i<bytes.length){
+  var bestLen=0,bestOff=0,start=Math.max(0,i-4096);
+  for(var j=start;j<i;j++){var len=0;
+   while(i+len<bytes.length&&len<130&&bytes[j+len]===bytes[i+len])len++;
+   if(len>bestLen){bestLen=len;bestOff=i-j;}}
+  if(bestLen>=4){out.push(128+(bestLen-4),bestOff>>8,bestOff&255);i+=bestLen;}
+  else{var run=[];while(i<bytes.length&&run.length<128){
+    var bl=0;for(var k=Math.max(0,i-4096);k<i;k++){var l=0;
+     while(i+l<bytes.length&&l<130&&bytes[k+l]===bytes[i+l])l++;if(l>bl)bl=l;}
+    if(bl>=4&&run.length)break;run.push(bytes[i]);i++;}
+   out.push(run.length-1);run.forEach(function(b){out.push(b);});}
+ }
+ var bin="";out.forEach(function(b){bin+=String.fromCharCode(b);});
+ return {v:2,dict:dict,data:btoa(bin),original:json.length};
+}
+function korvilDescompactar(pacote){
+ var bin=atob(pacote.data),bytes=[];
+ for(var i=0;i<bin.length;i++){
+  var tag=bin.charCodeAt(i);
+  if(tag<128){for(var j=0;j<=tag;j++)bytes.push(bin.charCodeAt(++i));}
+  else{var len=tag-128+4,off=(bin.charCodeAt(++i)<<8)|bin.charCodeAt(++i);
+   var start=bytes.length-off;for(var k=0;k<len;k++)bytes.push(bytes[start+k]);}
+ }
+ var body=new TextDecoder().decode(new Uint8Array(bytes));
+ pacote.dict.forEach(function(w,idx){body=body.split("\u0001"+idx+"\u0002").join(w);});
+ return JSON.parse(body);
+}
+function korvilBiblioteca(texto){var h=parseInt(korvilHash(texto),16);
+ return "biblioteca-"+(h%10)+"/link-"+(Math.floor(h/10)%10)+"/coisa-"+(Math.floor(h/100)%10)+"/"+korvilHash(texto);}
+/* Mescla offline+online item a item, sem duplicar e sem conflito:
+   mesmo clientId divergente = vale o mais novo, o outro fica no registro. */
+function korvilMesclar(a,b){var mapa={},conflitos=[];
+ (a||[]).concat(b||[]).forEach(function(item){if(!item||!item.clientId)return;
+  var atual=mapa[item.clientId];
+  if(!atual){mapa[item.clientId]=item;return;}
+  if(JSON.stringify(atual)===JSON.stringify(item))return;
+  var novo=(item.quando||0)>=(atual.quando||0)?item:atual;
+  conflitos.push({clientId:item.clientId,mantido:novo.quando,descartado:(novo===item?atual:item).quando});
+  mapa[item.clientId]=novo;});
+ return {itens:Object.keys(mapa).map(function(k){return mapa[k];}).sort(function(x,y){return (x.quando||0)-(y.quando||0);}),conflitos:conflitos};}
+function korvilRegiao(texto){var t=" "+korvilNorm(texto)+" ";
+ var cues={conhecimento:["saber","aprender","estudar","historia","ciencia","dado","conceito","memoria","livro","regra"],
+ mentalidade:["quero","foco","disciplina","coragem","habito","sonho","meta","sempre","rotina","treinar"],
+ inteligencia:["porque","como","logica","estrategia","resolver","problema","decidir","pensar","criar","evoluir","ideia"]};
+ var best="conhecimento",score=-1;Object.keys(cues).forEach(function(r){var s=0;
+  cues[r].forEach(function(c){if(t.indexOf(c)>=0)s++;});if(s>score){score=s;best=r;}});return best;}
+/* Um ciclo do FLUXO: todas as 26 evoluem ao mesmo tempo sobre a entrada.
+   Cada uma faz a sua função primária e treina/usa outra (rodízio por
+   ciclo = multiplicação infinita). K-TP treina cérebro, memória, visão
+   do K-O.R e inteligência do ALFA; ALFA guarda no cérebro binário. */
+function korvilEvoluir(estado,texto,origem){
+ var kw=korvilKeywords(texto),foco=kw.join(", ")||"o ciclo";
+ var saidas=KORVIL_IAS.map(function(ia,i){
+  var alvo=KORVIL_IAS[(i+1+estado.ciclos)%KORVIL_IAS.length];
+  var treino=KORVIL_TREINOS[(i+estado.ciclos)%KORVIL_TREINOS.length];
+  var extra="";
+  if(ia.id==="ktp")extra=" Treina o cérebro do ALFA, a memória do cérebro, a visão do K-O.R e a inteligência do ALFA.";
+  if(ia.id==="alfa")extra=" Guarda em binário compactado na região "+korvilRegiao(texto)+", em "+korvilBiblioteca(texto)+".";
+  if(ia.id==="konector")extra=" Ponte K-ONECTOR liga todos os repositórios em tempo real.";
+  if(ia.id==="kod")extra=" Ponte K-O.D transforma em código K e conecta com o K-ONECTOR.";
+  if(ia.id==="kai")extra=" Puxa as funções de todas sem ocupar a posição de nenhuma.";
+  var saida=ia.funcao.split(":")[0]+" aplica em "+foco+"; treina/usa "+alvo.name+" ("+treino+")."+extra;
+  var st=estado.ias[ia.id]||(estado.ias[ia.id]={nivel:0,treinos:0,saida:""});
+  st.nivel++;st.treinos++;st.saida=saida;
+  return {id:ia.id,name:ia.name,output:saida,treina:alvo.id};
+ });
+ kw.forEach(function(w){estado.preferencias[w]=(estado.preferencias[w]||0)+1;});
+ estado.ciclos++;estado.ultimo=Date.now();
+ var item={clientId:"fluxo-"+estado.ciclos+"-"+korvilHash(texto+estado.ciclos),
+  quando:Date.now(),origem:origem||"manual",texto:texto,saidas:saidas.length,
+  biblioteca:korvilBiblioteca(texto),regiao:korvilRegiao(texto)};
+ estado.fila=korvilMesclar(estado.fila,[item]).itens;
+ estado.historico.push(item);if(estado.historico.length>200)estado.historico=estado.historico.slice(-200);
+ return {saidas:saidas,item:item,keywords:kw};
+}
+function korvilEstadoNovo(){return {ciclos:0,ias:{},fila:[],historico:[],preferencias:{},
+ botoes:[],auto:true,tema:"",ultimo:0,ultimaTarefa33:0,ultimaHora:0};}
+if(typeof window!=="undefined"){window.KorvilFluxoCore={IAS:KORVIL_IAS,evoluir:korvilEvoluir,
+ compactar:korvilCompactar,descompactar:korvilDescompactar,mesclar:korvilMesclar,
+ estadoNovo:korvilEstadoNovo,keywords:korvilKeywords,biblioteca:korvilBiblioteca};}
+</script>
+<script>
+"use strict";
+(function(){
+var Core=window.KorvilFluxoCore,IAS=Core.IAS;
+var $=function(id){return document.getElementById(id);};
+var CHAVE="korvil:painel-fluxo:v1";
+var estado;try{estado=JSON.parse(localStorage.getItem(CHAVE))||Core.estadoNovo();}catch(e){estado=Core.estadoNovo();}
+if(!estado.ias)estado=Core.estadoNovo();
+var params=new URLSearchParams(location.search);
+var atual=params.get("ia")||"korvil";
+if(!IAS.some(function(i){return i.id===atual;}))atual="korvil";
+function salvar(){try{localStorage.setItem(CHAVE,JSON.stringify(estado));}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function iaAtual(){return IAS.filter(function(i){return i.id===atual;})[0];}
+function status(extra){var on=navigator.onLine;
+ $("status").textContent=(on?"ONLINE":"OFFLINE")+" · ciclo "+estado.ciclos+" · fila "+estado.fila.length+(extra?" · "+extra:"");
+ $("btnAuto").textContent="Automático: "+(estado.auto?"ligado":"pausado");}
+function msg(quem,texto,eu){var d=document.createElement("div");d.className="msg"+(eu?" eu":"");
+ d.innerHTML="<small>"+esc(quem)+"</small>"+esc(texto);$("msgs").appendChild(d);$("msgs").scrollTop=1e9;}
+/* lateral esquerda: ícones das IAs como no index */
+IAS.forEach(function(ia){var b=document.createElement("button");b.type="button";b.className="ia";
+ b.dataset.id=ia.id;b.title=ia.name+" — "+ia.role;
+ b.innerHTML='<span class="dot" style="--c:'+ia.color+'">'+esc(ia.name.replace(/[^A-Za-z]/g,"").slice(0,3)||ia.name.slice(0,2))+'</span><span>'+esc(ia.name)+"</span>";
+ b.addEventListener("click",function(){selecionar(ia.id);});$("rail").appendChild(b);});
+function marcarRail(){document.querySelectorAll(".ia").forEach(function(b){
+ b.classList.toggle("on",b.dataset.id===atual);});}
+function renderGeral(){
+ var cards=IAS.map(function(ia){var st=estado.ias[ia.id]||{nivel:0};
+  return '<button class="card" data-ia="'+ia.id+'"><b style="color:'+ia.color+'">'+esc(ia.name)+"</b><small>"+
+  esc(ia.role)+" · nível "+st.nivel+"<br>"+esc(ia.repo)+"</small></button>";}).join("");
+ $("render").innerHTML="<h2>KORVIL</h2><div class='sub'>renderização geral · 26 IAs · ciclo "+estado.ciclos+
+  " · fila offline "+estado.fila.length+"</div><div class='grade'>"+cards+"</div>"+
+  "<p class='sub'>Index original: <a href='index.html' style='color:#7fe7ff'>abrir</a></p>";
+ document.querySelectorAll("[data-ia]").forEach(function(b){
+  b.addEventListener("click",function(){selecionar(b.dataset.ia);});});
+}
+function renderIa(saidas){
+ var ia=iaAtual(),st=estado.ias[ia.id]||{nivel:0,saida:""};
+ var lista=(saidas||IAS.map(function(x){var s=estado.ias[x.id]||{};
+  return {id:x.id,name:x.name,output:s.saida||x.funcao};})).map(function(s){
+  var def=IAS.filter(function(x){return x.id===s.id;})[0];
+  return '<div class="saida" style="--c:'+def.color+'"><b>'+esc(s.name)+"</b><p>"+esc(s.output)+"</p></div>";}).join("");
+ $("render").innerHTML="<h2 style='color:"+ia.color+"'>"+esc(ia.name)+"</h2><div class='sub'>"+
+  esc(ia.role)+" · "+esc(ia.especialidade)+" · nível "+st.nivel+" · "+esc(ia.repo)+"</div>"+
+  "<p>"+esc(ia.funcao)+"</p>"+lista;
+}
+function render(saidas){if(atual==="korvil"&&!saidas)renderGeral();else renderIa(saidas);marcarRail();status();}
+/* estrutura real do GitHub à direita, com cache offline */
+var arvoreAtual={};
+function desenharArvore(repo,paths,novos){
+ var raiz={};paths.forEach(function(p){var no=raiz;p.split("/").forEach(function(parte,i,arr){
+  if(i===arr.length-1){(no._arq=no._arq||[]).push(p);}else{no=no[parte]=no[parte]||{};}});});
+ function html(no,nome){var s="";
+  Object.keys(no).filter(function(k){return k!=="_arq";}).sort().forEach(function(k){
+   s+="<details><summary>📁 "+esc(k)+"</summary>"+html(no[k],k)+"</details>";});
+  (no._arq||[]).sort().forEach(function(p){var nomeArq=p.split("/").pop();
+   s+='<button class="arq'+(novos&&novos[p]?" novo":"")+'" data-path="'+esc(p)+'">📄 '+esc(nomeArq)+"</button>";});
+  return s;}
+ $("repoNome").textContent=repo;$("tree").innerHTML=html(raiz)||"<span class='aviso'>sem arquivos</span>";
+ document.querySelectorAll("#tree .arq").forEach(function(b){
+  b.addEventListener("click",function(){abrirArquivo(repo,b.dataset.path);});});
+}
+function carregarArvore(){
+ var repo=iaAtual().repo,chave="korvil:arvore:"+repo;
+ var cache=null;try{cache=JSON.parse(localStorage.getItem(chave));}catch(e){}
+ if(cache)desenharArvore(repo,cache.paths,null);
+ if(!navigator.onLine){if(!cache)$("tree").innerHTML="<span class='aviso'>offline, sem estrutura guardada ainda</span>";
+  else $("repoNome").textContent=repo+" (offline, guardada)";return Promise.resolve();}
+ return fetch("https://api.github.com/repos/"+repo+"/git/trees/HEAD?recursive=1",
+  {headers:{"Accept":"application/vnd.github+json"}}).then(function(r){
+   if(!r.ok)throw new Error("GitHub "+r.status);return r.json();}).then(function(d){
+   var paths=(d.tree||[]).filter(function(x){return x.type==="blob";}).map(function(x){return x.path;});
+   var antigos={};(cache?cache.paths:[]).forEach(function(p){antigos[p]=1;});
+   var novos={};paths.forEach(function(p){if(cache&&!antigos[p])novos[p]=1;});
+   try{localStorage.setItem(chave,JSON.stringify({paths:paths,quando:Date.now()}));}catch(e){}
+   if(iaAtual().repo===repo)desenharArvore(repo,paths,novos);
+   if(Object.keys(novos).length)status(Object.keys(novos).length+" arquivo(s) novo(s) no repo");
+  }).catch(function(e){if(!cache)$("tree").innerHTML="<span class='aviso'>não consegui buscar a estrutura: "+esc(e.message)+"</span>";});
+}
+function abrirArquivo(repo,path){
+ var url="https://raw.githubusercontent.com/"+repo+"/HEAD/"+path.split("/").map(encodeURIComponent).join("/");
+ $("render").innerHTML="<h2>"+esc(path.split("/").pop())+"</h2><div class='sub'>"+esc(repo)+"/"+esc(path)+"</div><p>carregando…</p>";
+ fetch(url).then(function(r){if(!r.ok)throw new Error(""+r.status);return r.text();}).then(function(t){
+  if(/\.html?$/i.test(path)){$("render").innerHTML="<h2>"+esc(path)+"</h2><iframe sandbox='allow-scripts' srcdoc='"+esc(t)+"'></iframe>";}
+  else $("render").innerHTML="<h2>"+esc(path)+"</h2><pre>"+esc(t.slice(0,60000))+"</pre>";
+ }).catch(function(e){$("render").innerHTML="<p class='aviso'>Não abriu ("+esc(e.message)+"). <a style='color:#7fe7ff' href='https://github.com/"+repo+"/blob/HEAD/"+esc(path)+"' target='_blank' rel='noopener'>Abrir no GitHub</a></p>";});
+}
+function selecionar(id){atual=id;render();carregarArvore();
+ try{history.replaceState(null,"","?ia="+encodeURIComponent(id));}catch(e){}}
+/* sincronização: ponte do app ou chave já configurada no app.
+   A chave nunca é lida do cofre aqui; só usada se o próprio app a
+   tiver deixado disponível para a página. Sem ponte, a fila espera. */
+function tentarSync(){
+ if(!estado.fila.length){status("nada na fila");return Promise.resolve(false);}
+ if(!navigator.onLine){status("offline, pacote pronto na fila");return Promise.resolve(false);}
+ var ponte=window.KorvilFluxoPonte||(window.KorvilPonte&&window.KorvilPonte.sincronizarFluxo?window.KorvilPonte:null);
+ if(ponte&&ponte.sincronizarFluxo){
+  return Promise.resolve(ponte.sincronizarFluxo(estado.fila)).then(function(ack){
+   var ids={};(ack||[]).forEach(function(id){ids[id]=1;});
+   estado.fila=estado.fila.filter(function(i){return !ids[i.clientId];});
+   salvar();status("sincronizado pela ponte do app");return true;
+  }).catch(function(){status("ponte falhou, fila guardada");return false;});
+ }
+ var token=null;try{token=localStorage.getItem("korvil:github-token");}catch(e){}
+ if(!token){status("fila pronta, aguardando a chave do app");return Promise.resolve(false);}
+ var pacote=Core.compactar({itens:estado.fila,preferencias:estado.preferencias,ciclos:estado.ciclos});
+ var api="https://api.github.com/repos/korvil-app/korvil-app/contents/versoes/fluxo-pacote.json";
+ var cab={Authorization:"Bearer "+token,Accept:"application/vnd.github+json"};
+ return fetch(api,{headers:cab}).then(function(r){return r.ok?r.json():null;}).then(function(atualArq){
+  var corpo={message:"FLUXO pacote offline+online ciclo "+estado.ciclos,
+   content:btoa(unescape(encodeURIComponent(JSON.stringify(pacote,null,1))))};
+  if(atualArq&&atualArq.sha)corpo.sha=atualArq.sha;
+  return fetch(api,{method:"PUT",headers:cab,body:JSON.stringify(corpo)});
+ }).then(function(r){if(!r.ok)throw new Error("GitHub "+r.status);
+  estado.fila=[];salvar();status("enviado ao repositório");carregarArvore();return true;
+ }).catch(function(e){status("envio falhou ("+e.message+"), fila guardada");return false;});
+}
+function pesquisar(termo){
+ msg("Kai","Pesquisando sem sair da tela: "+termo);
+ fetch("https://api.duckduckgo.com/?q="+encodeURIComponent(termo)+"&format=json&no_html=1")
+ .then(function(r){return r.json();}).then(function(d){
+  var txt=d.AbstractText||(d.RelatedTopics&&d.RelatedTopics[0]&&d.RelatedTopics[0].Text)||"";
+  if(txt){msg("Kai",txt);enviar("pesquisa: "+termo+" — "+txt,"manual",true);}
+  else msg("Kai","Não achei resumo direto. Abre aqui: https://duckduckgo.com/?q="+encodeURIComponent(termo));
+ }).catch(function(){msg("Kai","Pesquisa falhou (rede/CORS). Link: https://duckduckgo.com/?q="+encodeURIComponent(termo));});
+}
+function enviar(texto,origem,silencioso){
+ texto=String(texto||"").trim();if(!texto)return;
+ if(!silencioso)msg("Você",texto,true);
+ var norm=texto.toLowerCase();
+ var achada=IAS.filter(function(ia){return norm.indexOf(ia.name.toLowerCase())>=0;})[0];
+ if(/^(pesquisar|buscar|pesquisa)\b/.test(norm)&&origem!=="pesquisa"){
+  pesquisar(texto.replace(/^(pesquisar|buscar|pesquisa)\s*/i,""));return;}
+ if(norm.indexOf("pausa")>=0&&norm.indexOf("automat")>=0)estado.auto=false;
+ if(norm.indexOf("liga")>=0&&norm.indexOf("automat")>=0)estado.auto=true;
+ var r=Core.evoluir(estado,texto,origem||"manual");salvar();
+ if(achada)atual=achada.id;
+ render(r.saidas);carregarArvore();
+ msg("Kai","Todas as 26 reconheceram e evoluíram juntas (ciclo "+estado.ciclos+"). "+
+  (navigator.onLine?"Enviando ao repositório…":"Offline: pacote pronto guardado, envia quando voltar a internet."));
+ tentarSync();
+}
+$("btnEnviar").addEventListener("click",function(){var t=$("texto").value;$("texto").value="";enviar(t,"manual");});
+$("texto").addEventListener("keydown",function(e){
+ if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();$("btnEnviar").click();}});
+$("btnArq").addEventListener("click",function(){$("arq").click();});
+$("arq").addEventListener("change",function(){var f=$("arq").files[0];if(!f)return;
+ if(f.type.indexOf("text")===0||/\.(md|json|txt|html|js|ts|py|java)$/i.test(f.name)){
+  f.text().then(function(t){enviar("arquivo "+f.name+": "+t.slice(0,4000),"manual");});
+ }else enviar("arquivo "+f.name+" ("+f.type+", "+f.size+" bytes)","manual");});
+$("btnVoz").addEventListener("click",function(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){msg("Kai","Este navegador não oferece reconhecimento de fala.");return;}
+ var rec=new SR();rec.lang="pt-BR";rec.interimResults=false;
+ rec.onresult=function(e){enviar(e.results[0][0].transcript,"manual");};
+ rec.onerror=function(){msg("Kai","Não consegui ouvir agora.");};rec.start();});
+$("btnAuto").addEventListener("click",function(){estado.auto=!estado.auto;salvar();status();});
+$("btnSync").addEventListener("click",tentarSync);
+$("btnArvore").addEventListener("click",carregarArvore);
+window.addEventListener("online",function(){status("internet voltou");tentarSync();carregarArvore();});
+window.addEventListener("offline",function(){status();});
+/* automático: online 90s, offline 5min; tarefas de 33min; mensagem de
+   hora em hora; catch-up ao reabrir com teto de 12 ciclos. */
+function catchUp(){if(!estado.auto||!estado.ultimo)return;
+ var intervalo=navigator.onLine?90000:300000;
+ var ciclos=Math.min(12,Math.floor((Date.now()-estado.ultimo)/intervalo));
+ for(var i=0;i<ciclos;i++)Core.evoluir(estado,"evolução automática de recuperação","catchup");
+ if(ciclos){salvar();msg("Kai","Recuperei "+ciclos+" ciclo(s) do tempo fechado.");}}
+setInterval(function(){
+ if(estado.auto&&Date.now()-estado.ultimo>=(navigator.onLine?90000:300000)){
+  var r=Core.evoluir(estado,"evolução automática do FLUXO","automatico");salvar();render(r.saidas);tentarSync();}
+ if(Date.now()-estado.ultimaTarefa33>=33*60000){estado.ultimaTarefa33=Date.now();
+  Core.evoluir(estado,"tarefa de 33 minutos: revisar fila, preferências e frequências","automatico");salvar();}
+ if(Date.now()-estado.ultimaHora>=3600000){estado.ultimaHora=Date.now();salvar();
+  msg("Kai","Hora de conferir: ciclo "+estado.ciclos+", fila "+estado.fila.length+".");}
+},15000);
+setInterval(function(){if(navigator.onLine&&!document.hidden)carregarArvore();},60000);
+catchUp();selecionar(atual);
+msg("Kai","Chat único ligado. Manda qualquer coisa que todas evoluem juntas.");
+window.__korvilPainel={estado:function(){return estado;},enviar:enviar,selecionar:selecionar,
+ atual:function(){return atual;},tentarSync:tentarSync};
+})();
+</script></body></html>
