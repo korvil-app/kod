@@ -1,0 +1,630 @@
+{
+ "camada": "K-O.D (original)",
+ "geradoEm": "2026-12-26",
+ "nota": "Arquivos originais sem perda, como o Python: não pode perder. Pronto para o dono mandar postar no repositório do K-O.D; nada postado ainda. Colheita dos repositórios segue parcial por limite de taxa do GitHub (429): originais aqui são os já colhidos/local; o incremental completa e regenera.",
+ "arquivosOriginais": 84,
+ "bytesOriginais": 6396085,
+ "bytesCriptografados": 3573186,
+ "connectCompletoBytes": 2710147,
+ "connectCompletoSha256": "80c4e4e105002a89698920620a6a66030b12d5c0affd74b71649abb48ea1a97e",
+ "connectConexoesBytes": 34216,
+ "connectConexoesSha256": "d01c39f745f63493ebf0be93e863232255fcb5f7e02bcdddde6996ca0564179e",
+ "arquivos": [
+  {
+   "caminho": "korvil-evolucao/RELATORIO-FLUXO.md",
+   "bytes": 20493,
+   "sha256": "33e29ee451683404d9eb8b2d593b71df1e24c599b5ec33293544353a3c975ff4",
+   "criptografado": "criptografados/korvil-evolucao/RELATORIO-FLUXO.md.k",
+   "bytesCriptografado": 8565
+  },
+  {
+   "caminho": "korvil-evolucao/RELATORIO.md",
+   "bytes": 15344,
+   "sha256": "c9c9c5a5e1a388de47bc41366542f0773294f49572e3999f5df91904d7336ce1",
+   "criptografado": "criptografados/korvil-evolucao/RELATORIO.md.k",
+   "bytesCriptografado": 6350
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/.clippy/vfs-manifest.json",
+   "bytes": 1874,
+   "sha256": "8462e955bb13a3af38c9bd8d76f9bd99208818cf75d365c1f0f3de8a8a0f95b9",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/.clippy/vfs-manifest.json.k",
+   "bytesCriptografado": 536
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/App.tsx",
+   "bytes": 231163,
+   "sha256": "d17d043ff639d9460fd3f53058934d09dd3385ae3703429ed6462bb65c7b4438",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/App.tsx.k",
+   "bytesCriptografado": 157042
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/api.ts",
+   "bytes": 4035,
+   "sha256": "8fa3ad9a5fc17201a0b2370532fdea23bcbd091e0c853b054c94729fe45fe3b4",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/api.ts.k",
+   "bytesCriptografado": 1790
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/index.css",
+   "bytes": 1022,
+   "sha256": "5e878f980c1c52ea4e6c7c807df9dea73ad809e4eaddc22564f76c9cf1a6a1b9",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/index.css.k",
+   "bytesCriptografado": 621
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/migrations/0001_create_cycles.sql",
+   "bytes": 596,
+   "sha256": "ca414dcd7d7bb2317066d63ad54254b82b9d65fc36d7a7287d7959df62153e7f",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/migrations/0001_create_cycles.sql.k",
+   "bytesCriptografado": 419
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/migrations/0002_create_brain_items.sql",
+   "bytes": 488,
+   "sha256": "cbe7fd1673929f8f94fef2f3ab2c84e92546cde1eade68edb65c5682d6b923b8",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/migrations/0002_create_brain_items.sql.k",
+   "bytesCriptografado": 406
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/migrations/0003_create_cycle_stages.sql",
+   "bytes": 791,
+   "sha256": "3a185c5225066879cfc777d0ae6de2b9f13cc4155fd2f5ac2b7702e3c1f8b999",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/migrations/0003_create_cycle_stages.sql.k",
+   "bytesCriptografado": 576
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/server.ts",
+   "bytes": 5882,
+   "sha256": "3172451eb6de38ec74c6893d919c68b8e1146a03c5abd7800e5bf6681ed1654d",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/server.ts.k",
+   "bytesCriptografado": 1920
+  },
+  {
+   "caminho": "korvil-evolucao/atualizado/shared.ts",
+   "bytes": 59885,
+   "sha256": "f3a88d273c3317ce522e361c2b822b678d1af7cf7474aff58e3813c0c7b7f9ce",
+   "criptografado": "criptografados/korvil-evolucao/atualizado/shared.ts.k",
+   "bytesCriptografado": 19371
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__Remix-/connect",
+   "bytes": 212,
+   "sha256": "2a5dc628fc7d123db613ae40d50b36ed95cf696536c7201d7e1c2deec0be84fd",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__Remix-/connect.k",
+   "bytesCriptografado": 245
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__alfa/connect",
+   "bytes": 210,
+   "sha256": "0d750ab8923868b7fd3ef40f2bdbb6ed1d4ec60cf5fe1e9fe5bea9d1aea07ef5",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__alfa/connect.k",
+   "bytesCriptografado": 239
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__apocalipse/connect",
+   "bytes": 216,
+   "sha256": "129f799eb77fcd2e3edc19382249182ea903a68f6a586f9ec3fab90164ee154a",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__apocalipse/connect.k",
+   "bytesCriptografado": 245
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__armageddon/connect",
+   "bytes": 216,
+   "sha256": "3b9e0f7de4662bad599184f5c4f41f34ee55ca7ab822726165133293ea3b1e56",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__armageddon/connect.k",
+   "bytesCriptografado": 246
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__forja/connect",
+   "bytes": 211,
+   "sha256": "54d3e09c8edf7c8c079ec83a77717909e58d39438b0a00ec0c149eb8d618a31d",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__forja/connect.k",
+   "bytesCriptografado": 243
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__genesis/connect",
+   "bytes": 213,
+   "sha256": "37c97ddb31f28acdea52bc8a0a7e1e5fcaecef6d82c86af4fa53b5ac6e144b48",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__genesis/connect.k",
+   "bytesCriptografado": 243
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kafortunado/connect",
+   "bytes": 217,
+   "sha256": "3f7b9e782e77d14aa458ce7efdd63b1b5870448125f7cf4aaa160620eff65c9c",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kafortunado/connect.k",
+   "bytesCriptografado": 247
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kai/connect",
+   "bytes": 209,
+   "sha256": "926621bd481651617d9702d5a52d6c97f431bcdf5d325aee759d37c1a12b4605",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kai/connect.k",
+   "bytesCriptografado": 240
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kai_gemini/connect",
+   "bytes": 216,
+   "sha256": "9d8f29bfd2da92b49d30ae4343c0aa229d19218618cef7a28f49658822af8c25",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kai_gemini/connect.k",
+   "bytesCriptografado": 251
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kalma/connect",
+   "bytes": 211,
+   "sha256": "7d192bb495a267c96ebfd89b72bf4ec617197f7859f5220d5b563cc783fe8fe2",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kalma/connect.k",
+   "bytesCriptografado": 242
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kbd/connect",
+   "bytes": 209,
+   "sha256": "02790c45df3a4e95a01e6305b75279bb05b0ba45cccf145c0050bd2bbb7d3332",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kbd/connect.k",
+   "bytesCriptografado": 241
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__keditor/connect",
+   "bytes": 213,
+   "sha256": "2fb86e13cb7f75a149e33966db1f3c13a2fbdd9bfbf75ebab523270c7fa70bd0",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__keditor/connect.k",
+   "bytesCriptografado": 243
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kl/connect",
+   "bytes": 208,
+   "sha256": "abb4406316b47d513e604d46aef1183c00f5c408c8b51eda4a4a1a9228f5ae2f",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kl/connect.k",
+   "bytesCriptografado": 239
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kloja/connect",
+   "bytes": 211,
+   "sha256": "3a5c27be2261cc4be2538da4b50b25ed36a111297e9406e321987182e86c39e6",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kloja/connect.k",
+   "bytesCriptografado": 243
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__klone/connect",
+   "bytes": 211,
+   "sha256": "522142eb5e500b28cea2ffa268bab5452e4abf595cdf225c3aecf2b7ad6222e4",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__klone/connect.k",
+   "bytesCriptografado": 242
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kod/connect",
+   "bytes": 209,
+   "sha256": "22ee4faab3749ec600308c405353d4d42ded125b9564aa7a6c342fd80658c784",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kod/connect.k",
+   "bytesCriptografado": 240
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__komfome/connect",
+   "bytes": 213,
+   "sha256": "6f0dcc90d4dfc0fbfa5b3292db2c71ae4033fbe645c501698e586d326a2bc3d4",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__komfome/connect.k",
+   "bytesCriptografado": 243
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__konversa/connect",
+   "bytes": 214,
+   "sha256": "d86826da3b96804bc45d049873b44c1371cda43905ccbbcd529ce38788ea6422",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__konversa/connect.k",
+   "bytesCriptografado": 244
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kor/connect",
+   "bytes": 209,
+   "sha256": "6afc55f764c650a36e3b4b0a493fbd4b079ddc157ffd7ba45d0b1ba8c07e4da9",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kor/connect.k",
+   "bytesCriptografado": 240
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__korvil-app/connect",
+   "bytes": 216,
+   "sha256": "2d288003d87c391747350e66f5f95f0e5df7ac13c9c87c3a9e25c5b257a61bf2",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__korvil-app/connect.k",
+   "bytesCriptografado": 237
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__korvil-app1/connect",
+   "bytes": 217,
+   "sha256": "68d7eb746414d1c35a9ae3ab148cd13c42c383d8a54c735da8e0500b8bd8c9e7",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__korvil-app1/connect.k",
+   "bytesCriptografado": 243
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__korvil-app2/connect",
+   "bytes": 217,
+   "sha256": "bf36a4c7c90ecb3c7306e5c1c90ffe0e296743fdae634a89d7679fed9500bb8d",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__korvil-app2/connect.k",
+   "bytesCriptografado": 243
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__ktp/connect",
+   "bytes": 209,
+   "sha256": "e0512318309f9ebe805f982c7f9a9177540dd5a856c5b7d49a552ac8dee090b7",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__ktp/connect.k",
+   "bytesCriptografado": 240
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__kuantus/connect",
+   "bytes": 213,
+   "sha256": "4feb36840c4ee5fb242cc2978a744cf3dfe2e0a8778588e3366216d56db1c9bd",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__kuantus/connect.k",
+   "bytesCriptografado": 244
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__omega/connect",
+   "bytes": 211,
+   "sha256": "fa97e18a44706e35e6c2f1229fa797ee7352957972ab3967281ba7adb3e8e144",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__omega/connect.k",
+   "bytesCriptografado": 242
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__sistemak/connect",
+   "bytes": 214,
+   "sha256": "9e7a941ab13231cdcbc02512bc08fcc5706d3dcc9d91f80294eff9ad8c0b0919",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__sistemak/connect.k",
+   "bytesCriptografado": 244
+  },
+  {
+   "caminho": "korvil-evolucao/connect/korvil-app__sok/connect",
+   "bytes": 209,
+   "sha256": "d586a3e421da268e54acedc9bddeac01e9ea195154b70c9fb964e61178e12f21",
+   "criptografado": "criptografados/korvil-evolucao/connect/korvil-app__sok/connect.k",
+   "bytesCriptografado": 240
+  },
+  {
+   "caminho": "korvil-evolucao/connect/sistemak__korvil-app/connect",
+   "bytes": 214,
+   "sha256": "8d224a41d09418f440c682b2b686fe962e6578995058999e29ba57a6d8c10949",
+   "criptografado": "criptografados/korvil-evolucao/connect/sistemak__korvil-app/connect.k",
+   "bytesCriptografado": 245
+  },
+  {
+   "caminho": "korvil-evolucao/connect/sistemak__korvil-app1/connect",
+   "bytes": 215,
+   "sha256": "a57186ed6ed543cd8b463ae4e999411003db978b3b618aad100594f2f069aa1c",
+   "criptografado": "criptografados/korvil-evolucao/connect/sistemak__korvil-app1/connect.k",
+   "bytesCriptografado": 246
+  },
+  {
+   "caminho": "korvil-evolucao/connect/sistemak__korvil-app2-main/connect",
+   "bytes": 220,
+   "sha256": "1a4c736e9846b09c9e4b86e38f5cbe3e41780c20e5a1c69c7c0f8f2fb2b1e5dd",
+   "criptografado": "criptografados/korvil-evolucao/connect/sistemak__korvil-app2-main/connect.k",
+   "bytesCriptografado": 253
+  },
+  {
+   "caminho": "korvil-evolucao/connect/sistemak__korvil-app2/connect",
+   "bytes": 215,
+   "sha256": "d81da70b3b069425d46cb552c7e8afd410e2cf38d56dad37dbc0d92ce04a9adc",
+   "criptografado": "criptografados/korvil-evolucao/connect/sistemak__korvil-app2/connect.k",
+   "bytesCriptografado": 246
+  },
+  {
+   "caminho": "korvil-evolucao/connect/sistemak__korvil-app567/connect",
+   "bytes": 217,
+   "sha256": "5ae7e63e72ea395493370b965fb738075f7e8d360fe2d39dd6e162844969b629",
+   "criptografado": "criptografados/korvil-evolucao/connect/sistemak__korvil-app567/connect.k",
+   "bytesCriptografado": 248
+  },
+  {
+   "caminho": "korvil-evolucao/connect/sistemak__korvil-appp/connect",
+   "bytes": 215,
+   "sha256": "58c0cb78f58c4ba31832ec71185c47b2769e1e9e68b10031b80eadd1f40829cb",
+   "criptografado": "criptografados/korvil-evolucao/connect/sistemak__korvil-appp/connect.k",
+   "bytesCriptografado": 246
+  },
+  {
+   "caminho": "korvil-evolucao/connect/sistemak__korvil-central-home-439077f0/connect",
+   "bytes": 232,
+   "sha256": "dd6f69636815f6e3429a87d6e4cd47fbaa24f7cef0f49db91a30ef749901fc74",
+   "criptografado": "criptografados/korvil-evolucao/connect/sistemak__korvil-central-home-439077f0/connect.k",
+   "bytesCriptografado": 268
+  },
+  {
+   "caminho": "korvil-evolucao/connect/sistemak__korvil-central-home/connect",
+   "bytes": 223,
+   "sha256": "a012dd4aa5b1e45ca3c5e86a9af251b2e963ab1d787dab09bc33aa00a2716aaf",
+   "criptografado": "criptografados/korvil-evolucao/connect/sistemak__korvil-central-home/connect.k",
+   "bytesCriptografado": 255
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/.clippy/vfs-manifest.json",
+   "bytes": 2092,
+   "sha256": "27e430e067704e66bd2e86703caf8140ed7de5ae3a1ae068bd591fecf3caaa95",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/.clippy/vfs-manifest.json.k",
+   "bytesCriptografado": 556
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/App.tsx",
+   "bytes": 311680,
+   "sha256": "118462ecb9b364abc8e6976b8342c9796e7d98985ae2ec78abe6ff0a0e5f40b3",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/App.tsx.k",
+   "bytesCriptografado": 178318
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/api.ts",
+   "bytes": 6614,
+   "sha256": "c879575877ef6822f2004e5db2ff53bea2dbe9a53e203f1f65e24c0445c5828c",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/api.ts.k",
+   "bytesCriptografado": 2603
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/copia.ts",
+   "bytes": 9581,
+   "sha256": "0b93695ea50941051f0b28b4a845d9107ee3535adf0c8b1fdaf3b3023c8e4c59",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/copia.ts.k",
+   "bytesCriptografado": 3441
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/index.css",
+   "bytes": 2024,
+   "sha256": "1c78aa7c71c703f71fd0399d4ccc0bd33cd23045b29f4c436eae97dbd258e885",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/index.css.k",
+   "bytesCriptografado": 991
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/migrations/0001_create_cycles.sql",
+   "bytes": 596,
+   "sha256": "ca414dcd7d7bb2317066d63ad54254b82b9d65fc36d7a7287d7959df62153e7f",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/migrations/0001_create_cycles.sql.k",
+   "bytesCriptografado": 415
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/migrations/0002_create_brain_items.sql",
+   "bytes": 488,
+   "sha256": "cbe7fd1673929f8f94fef2f3ab2c84e92546cde1eade68edb65c5682d6b923b8",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/migrations/0002_create_brain_items.sql.k",
+   "bytesCriptografado": 403
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/migrations/0003_create_cycle_stages.sql",
+   "bytes": 791,
+   "sha256": "3a185c5225066879cfc777d0ae6de2b9f13cc4155fd2f5ac2b7702e3c1f8b999",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/migrations/0003_create_cycle_stages.sql.k",
+   "bytesCriptografado": 574
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/migrations/0004_fluxo_offline_sync.sql",
+   "bytes": 651,
+   "sha256": "c1d9e7dab8b70359fa79327fd8e7dab26569831692b3b5e17299102190752272",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/migrations/0004_fluxo_offline_sync.sql.k",
+   "bytesCriptografado": 468
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/semente.ts",
+   "bytes": 109263,
+   "sha256": "ba8eeb493c39bcd76284fb9fa080dfd57ba44362136bb62517a750922b5a1e8c",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/semente.ts.k",
+   "bytesCriptografado": 71792
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/server.ts",
+   "bytes": 9017,
+   "sha256": "70d563aabc0694314e42d70475ca55ee26df19791b29073cbcc799bca212e6f0",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/server.ts.k",
+   "bytesCriptografado": 2617
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/shared.ts",
+   "bytes": 147753,
+   "sha256": "a2dcddc77e249f742809e6c1c5836328e3b5d2097983b0ba1b9cb57e2c759309",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/shared.ts.k",
+   "bytesCriptografado": 46429
+  },
+  {
+   "caminho": "korvil-evolucao/fluxo/sw.js",
+   "bytes": 935,
+   "sha256": "c8fcb4ec52765c613ba702083fb1ecbbe842770437ae6f88115ab1d100f1fc6f",
+   "criptografado": "criptografados/korvil-evolucao/fluxo/sw.js.k",
+   "bytesCriptografado": 558
+  },
+  {
+   "caminho": "korvil-evolucao/original/.clippy/vfs-manifest.json",
+   "bytes": 1655,
+   "sha256": "b8a8264fdcfc49061e9f978f0e2a97469f5e698f0de0f36805918a3dbef359f3",
+   "criptografado": "criptografados/korvil-evolucao/original/.clippy/vfs-manifest.json.k",
+   "bytesCriptografado": 521
+  },
+  {
+   "caminho": "korvil-evolucao/original/App.tsx",
+   "bytes": 29895,
+   "sha256": "ae153279de91ac07750da68008b3fac8d06ef435659d11aa8190c3e97c5bde35",
+   "criptografado": "criptografados/korvil-evolucao/original/App.tsx.k",
+   "bytesCriptografado": 7117
+  },
+  {
+   "caminho": "korvil-evolucao/original/api.ts",
+   "bytes": 2386,
+   "sha256": "ef07ada599cbfe63050f64025a070ec8c2b01c47bf1a2fef43ad3c856ba36f49",
+   "criptografado": "criptografados/korvil-evolucao/original/api.ts.k",
+   "bytesCriptografado": 988
+  },
+  {
+   "caminho": "korvil-evolucao/original/index.css",
+   "bytes": 1022,
+   "sha256": "5e878f980c1c52ea4e6c7c807df9dea73ad809e4eaddc22564f76c9cf1a6a1b9",
+   "criptografado": "criptografados/korvil-evolucao/original/index.css.k",
+   "bytesCriptografado": 620
+  },
+  {
+   "caminho": "korvil-evolucao/original/migrations/0001_create_cycles.sql",
+   "bytes": 596,
+   "sha256": "ca414dcd7d7bb2317066d63ad54254b82b9d65fc36d7a7287d7959df62153e7f",
+   "criptografado": "criptografados/korvil-evolucao/original/migrations/0001_create_cycles.sql.k",
+   "bytesCriptografado": 416
+  },
+  {
+   "caminho": "korvil-evolucao/original/migrations/0002_create_brain_items.sql",
+   "bytes": 488,
+   "sha256": "cbe7fd1673929f8f94fef2f3ab2c84e92546cde1eade68edb65c5682d6b923b8",
+   "criptografado": "criptografados/korvil-evolucao/original/migrations/0002_create_brain_items.sql.k",
+   "bytesCriptografado": 404
+  },
+  {
+   "caminho": "korvil-evolucao/original/server.ts",
+   "bytes": 4558,
+   "sha256": "0c27c30854ae0e0afae8f4e5ed9bf30e9e9ebcf7e08f4576b048bf869fb06aa3",
+   "criptografado": "criptografados/korvil-evolucao/original/server.ts.k",
+   "bytesCriptografado": 1496
+  },
+  {
+   "caminho": "korvil-evolucao/original/shared.ts",
+   "bytes": 10413,
+   "sha256": "87cdc692506384783681f258f97f0497f64adcc5b943b29442a4641cbfbce83a",
+   "criptografado": "criptografados/korvil-evolucao/original/shared.ts.k",
+   "bytesCriptografado": 4277
+  },
+  {
+   "caminho": "korvil-evolucao/semente/inventario.json",
+   "bytes": 184187,
+   "sha256": "d57dd154e7ba76cafd1b0c710295b4edbbadcfbef359949e3f0da122097a128f",
+   "criptografado": "criptografados/korvil-evolucao/semente/inventario.json.k",
+   "bytesCriptografado": 32196
+  },
+  {
+   "caminho": "korvil-evolucao/semente/semente.json",
+   "bytes": 390865,
+   "sha256": "77dfbac5e75d3be3b01c18ea0890dfa4aad7ec1185d537d131e46f76cba25fbf",
+   "criptografado": "criptografados/korvil-evolucao/semente/semente.json.k",
+   "bytesCriptografado": 62553
+  },
+  {
+   "caminho": "your_files/Cerebro_Ia_Binario_Evolucao_atualizado.tar.gz",
+   "bytes": 228443,
+   "sha256": "271423c5f3fe4464831fea57b9e3ca2f0a7110cbd9581441b9e1824731c86608",
+   "criptografado": "criptografados/your_files/Cerebro_Ia_Binario_Evolucao_atualizado.tar.gz.k",
+   "bytesCriptografado": 228716
+  },
+  {
+   "caminho": "your_files/Fluxo_Cerebro_Ia_Binario_Evolucao.tar.gz",
+   "bytes": 228443,
+   "sha256": "271423c5f3fe4464831fea57b9e3ca2f0a7110cbd9581441b9e1824731c86608",
+   "criptografado": "criptografados/your_files/Fluxo_Cerebro_Ia_Binario_Evolucao.tar.gz.k",
+   "bytesCriptografado": 228712
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V157.html",
+   "bytes": 33245,
+   "sha256": "159a0fea6e6ff99bbf45e27ac94a24ead9cb374727f85f7ddf943ae89ba257c2",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V157.html.k",
+   "bytesCriptografado": 12282
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V158.html",
+   "bytes": 45851,
+   "sha256": "d8e8aad410cce67bcdc0485067d03befa77cf9cca3b3187c249797768f631294",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V158.html.k",
+   "bytesCriptografado": 16499
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V159.html",
+   "bytes": 253421,
+   "sha256": "1a11b3b08905a4bf89218ac33279788eee745baa873bbdeb38dc6d7ad3909e08",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V159.html.k",
+   "bytesCriptografado": 170024
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V160.html",
+   "bytes": 287958,
+   "sha256": "b6b2faa32ab8afaa04c61a3f9a644bbc917e3db678f2fa9c4305f1aa2b339cf9",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V160.html.k",
+   "bytesCriptografado": 180040
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V161.html",
+   "bytes": 305308,
+   "sha256": "82464c156d6a693a11136f9f4d112ec5069cb46b8172cc9040d09844e287c893",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V161.html.k",
+   "bytesCriptografado": 184791
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V162.html",
+   "bytes": 320803,
+   "sha256": "102c8710328b9ce14c38ec1adf92649e86d5782d3d28f2085d65ec497e2b36a8",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V162.html.k",
+   "bytesCriptografado": 189536
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V163.html",
+   "bytes": 335059,
+   "sha256": "fc09bf3e3be9846230ee6240d0695e85d83aa9b7e03b86778179675007a5fdda",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V163.html.k",
+   "bytesCriptografado": 193388
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V164.html",
+   "bytes": 339696,
+   "sha256": "22f4ab9ad8b073fabf09b870a8a0d19a53dcdd6d015f16400e567d07a9ff93b7",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V164.html.k",
+   "bytesCriptografado": 194420
+  },
+  {
+   "caminho": "your_files/KORVIL_Painel_V165.html",
+   "bytes": 345817,
+   "sha256": "f8b5e7ceb4d9447d04ddc6b7a2312a5ae141bd922892b324469ef7473b26210b",
+   "criptografado": "criptografados/your_files/KORVIL_Painel_V165.html.k",
+   "bytesCriptografado": 195042
+  },
+  {
+   "caminho": "your_files/KORVIL_index_com_Painel.html",
+   "bytes": 1070943,
+   "sha256": "c6714c9ea82e7ef46767b457657cded40da5e538190c326864e16480b75ac554",
+   "criptografado": "criptografados/your_files/KORVIL_index_com_Painel.html.k",
+   "bytesCriptografado": 424043
+  },
+  {
+   "caminho": "your_files/Painel_de_Ideias_atualizado.html",
+   "bytes": 348851,
+   "sha256": "65146aa5fa6e58efb68d90096ad27b0dfb6b71c68d8c86f2e6943947a27abf9f",
+   "criptografado": "criptografados/your_files/Painel_de_Ideias_atualizado.html.k",
+   "bytesCriptografado": 88703
+  },
+  {
+   "caminho": "your_files/Prova_Cerebro_ALFA.txt",
+   "bytes": 2160,
+   "sha256": "5db1cf1d21d4544a1e94cd352f8fe20d77636fc91a69e570124b5756b71017a3",
+   "criptografado": "criptografados/your_files/Prova_Cerebro_ALFA.txt.k",
+   "bytesCriptografado": 1166
+  },
+  {
+   "caminho": "your_files/korvil-v154.apk",
+   "bytes": 673479,
+   "sha256": "15d5549722f14590406bf16f76f3c5f11194695f65d88c98624db7589eee3636",
+   "criptografado": "criptografados/your_files/korvil-v154.apk.k",
+   "bytesCriptografado": 619675
+  },
+  {
+   "caminho": "codigo/linguagem-k.ts",
+   "bytes": 13751,
+   "sha256": "a479d90d3426f3e00eb6b27ec62f670a83889066723e0ec8fc23b7ab98c48450",
+   "criptografado": "criptografados/codigo/linguagem-k.ts.k",
+   "bytesCriptografado": 4610
+  },
+  {
+   "caminho": "codigo/copia.ts",
+   "bytes": 21044,
+   "sha256": "3b36e7ca629869cca409f3f4736a09e3426d49633de7fade67f9cc919867cb41",
+   "criptografado": "criptografados/codigo/copia.ts.k",
+   "bytesCriptografado": 6502
+  },
+  {
+   "caminho": "codigo/construir_connect.ts",
+   "bytes": 11319,
+   "sha256": "8f8f5ebcd4b0bef7ff016b0f665ffa2062981ecd7ae7d4542be4d222730cbb82",
+   "criptografado": "criptografados/codigo/construir_connect.ts.k",
+   "bytesCriptografado": 4208
+  },
+  {
+   "caminho": "codigo/construir_camadas.ts",
+   "bytes": 15616,
+   "sha256": "124541c6e4f25912c0df1de8e8067c263f570ee23f65a7ceb10122cf38ebe2d8",
+   "criptografado": "criptografados/codigo/construir_camadas.ts.k",
+   "bytesCriptografado": 4924
+  }
+ ]
+}
