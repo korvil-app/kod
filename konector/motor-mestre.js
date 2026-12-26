@@ -270,3 +270,31 @@ M.aprenderFrequencias=aprenderFrequencias;
 M.funcaoPronta=funcaoPronta;
 if(typeof module!=="undefined")module.exports=M;
 })(typeof window!=="undefined"?window:globalThis);
+
+/* V146 - FILOSOFIA KORVIL: fazer de tudo de qualquer coisa que ele
+   quiser. Palavras-chave = entendimento rapido binario. Nao tem a
+   funcao: cria na hora, avisa "ainda nao tem, mas vou fazer agora",
+   continua o pedido e mostra pronto (ex.: video de dez segundos).
+   Ja tem: executa por uso, frequencias e prioridades, melhorando. */
+(function(g){
+"use strict";
+var M=g.KorvilMotorMestre; if(!M||!M.classificarFuncao) return;
+var mapa={criar:1,video:2,painel:4,planilha:8,desenho:16,bordas:32,
+ arquivo:64,chat:128,voz:256,imagem:512,musica:1024,loja:2048,treino:4096};
+M.palavrasChaveBinario=function(pedido){
+ var t=String(pedido||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+ var bits=0,chaves=[];
+ Object.keys(mapa).forEach(function(k){
+  if(t.indexOf(k)>=0){bits|=mapa[k];chaves.push(k);}});
+ return {chaves:chaves,bits:bits,binario:bits.toString(2)};};
+var classificarOriginal=M.classificarFuncao;
+M.classificarFuncao=function(pedido,conhecidas){
+ var plano=classificarOriginal(pedido);
+ if(/video|filme|animacao/.test(String(pedido).toLowerCase()))plano.tipo="video";
+ plano.palavrasChave=M.palavrasChaveBinario(pedido);
+ plano.criarNaHora=!(conhecidas&&conhecidas.indexOf(plano.tipo)>=0);
+ plano.aviso=plano.criarNaHora?"Ainda nao tem, mas vou fazer agora, Criador.":null;
+ plano.filosofia="fazer de tudo de qualquer coisa que ele quiser";
+ return plano;};
+if(typeof module!=="undefined")module.exports=M;
+})(typeof window!=="undefined"?window:globalThis);
