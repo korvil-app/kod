@@ -1,0 +1,8 @@
+{
+ "ponte": "fluxo-acelerador",
+ "dona_do_fluxo": "korvil-app/apocalipse/fluxo-acelerador/",
+ "conector": "K-ONECTOR/KOD Conector",
+ "funcao_desta_ia": "K-ONECTOR/KOD Conector: comando Conector liga o Fluxo Acelerador do Apocalipse a todas as IAs, sem duplicar arquivos.",
+ "sem_duplicar": true,
+ "sem_segredo_no_repo": true
+}
