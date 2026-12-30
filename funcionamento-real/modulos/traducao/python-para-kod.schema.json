@@ -1,0 +1,12 @@
+{
+  "funcao": "python-para-kod",
+  "categoria": "traducao",
+  "dona": "K-O.D",
+  "entrada": {
+    "type": "string"
+  },
+  "saida": {
+    "ok": "boolean",
+    "resultado": "string"
+  }
+}

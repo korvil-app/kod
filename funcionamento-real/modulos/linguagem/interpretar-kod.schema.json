@@ -1,0 +1,12 @@
+{
+  "funcao": "interpretar-kod",
+  "categoria": "linguagem",
+  "dona": "K-O.D",
+  "entrada": {
+    "type": "string"
+  },
+  "saida": {
+    "ok": "boolean",
+    "resultado": "string"
+  }
+}

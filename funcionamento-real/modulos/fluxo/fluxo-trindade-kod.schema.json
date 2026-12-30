@@ -1,0 +1,12 @@
+{
+  "funcao": "fluxo-trindade-kod",
+  "categoria": "fluxo",
+  "dona": "K-O.D",
+  "entrada": {
+    "type": "string"
+  },
+  "saida": {
+    "ok": "boolean",
+    "resultado": "string"
+  }
+}

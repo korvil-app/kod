@@ -1,0 +1,65 @@
+{
+  "ia": "K-O.D",
+  "repo": "korvil-app/kod",
+  "funcao": "linguagem propria KORVIL",
+  "versao": "2026-12-30.1",
+  "ativacao": "automatica ao abrir",
+  "pecas": [
+    {
+      "nome": "tree-sitter",
+      "url": "https://github.com/tree-sitter/tree-sitter",
+      "licenca": "MIT",
+      "uso": "AST"
+    },
+    {
+      "nome": "ast-grep",
+      "url": "https://github.com/ast-grep/ast-grep",
+      "licenca": "MIT",
+      "uso": "regras"
+    },
+    {
+      "nome": "llama.cpp GBNF",
+      "url": "https://github.com/ggml-org/llama.cpp",
+      "licenca": "MIT",
+      "uso": "JSON estruturado"
+    }
+  ],
+  "categorias": {
+    "linguagem": [
+      "interpretar-kod",
+      "compilar-kod",
+      "comandos-k",
+      "selo-korvil",
+      "erros-kod"
+    ],
+    "traducao": [
+      "kod-para-js",
+      "kod-para-python",
+      "js-para-kod",
+      "python-para-kod",
+      "todas-linguagens"
+    ],
+    "fluxo": [
+      "fluxo-trindade-kod",
+      "chamar-ia-kod",
+      "retornar-alfa-kod",
+      "evoluir-kod",
+      "testar-kod"
+    ],
+    "estrutura": [
+      "pastas-kod",
+      "arquivos-kod",
+      "funcoes-kod",
+      "versoes-kod",
+      "manifesto-kod"
+    ]
+  },
+  "regras": [
+    "um dono por funcao",
+    "sem apagar antigo",
+    "sem segredos",
+    "licenca respeitada",
+    "compactacao sem perda com hash",
+    "buscador confere licenca antes"
+  ]
+}
