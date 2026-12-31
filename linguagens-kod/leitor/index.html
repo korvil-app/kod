@@ -1,0 +1,9 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LEITOR K-O.D</title>
+<style>body{background:#050010;color:#fff;font-family:system-ui;padding:20px;font-size:19px}textarea{width:100%;height:120px;background:#0b0020;color:#fff;border:1px solid #22d3ee;padding:12px;font-size:19px;box-sizing:border-box}.kod-chave{color:#7dd3fc;text-shadow:0 0 8px #22d3ee,0 0 18px #2563eb}.kod-logo{border:1px solid #22d3ee;border-radius:999px;padding:0 8px;color:#fff;box-shadow:0 0 12px #22d3ee}pre{white-space:pre-wrap}</style>
+<h1>LEITOR K-O.D</h1><p>Código que lê e reconhece. Não é câmera.</p>
+<textarea id="t">meu-arquivo.K-
+K- faz isso aqui K-</textarea>
+<div id="saida"></div><pre id="dados"></pre>
+<script src="leitor.js"></script>
+<script>var t=document.getElementById('t');function atualizar(){document.getElementById('saida').innerHTML=KOD_LEITOR.mostrar(t.value).replace(/\n/g,'<br>');document.getElementById('dados').textContent=JSON.stringify(KOD_LEITOR.ler(t.value),null,2)}t.addEventListener('input',atualizar);atualizar();</script>
