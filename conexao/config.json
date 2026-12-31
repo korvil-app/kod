@@ -1,0 +1,11 @@
+{
+ "ia": "kod",
+ "funcao": "conexao",
+ "versao": "v2-frente1-2026-12-31",
+ "base_codigo_aberto": "WebSocket/WebRTC nativos do navegador + comando K-ONECTOR do KORVIL",
+ "cdn_oficial": "",
+ "offline_principal": "canal local entre abas/partes (BroadcastChannel ou barramento em memoria) + fila offline de mensagens — sem servidor, sem API",
+ "exige_download": "Nada para baixar: WebSocket/WebRTC sao nativos. Conversar com outro aparelho exige rede e um servidor de sinalizacao/relay escolhido pelo Criador (WebRTC) ou servidor WebSocket; sem rede, so o canal local e a fila executam. Nenhuma chave/segredo neste pacote.",
+ "teste": "node teste-offline.mjs",
+ "api": "so agrega; nenhuma chave neste pacote"
+}
