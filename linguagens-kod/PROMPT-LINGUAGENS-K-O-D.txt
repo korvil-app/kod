@@ -1,0 +1,57 @@
+CONCEITOS — PRIORIDADE
+Linguagem híbrida: usa todas as linguagens que já existem e as que forem criadas.
+Não é funcionamento só com uma linguagem.
+Usa as liberações de qualquer linguagem a favor.
+Nossa própria programação funcionando dentro de qualquer arquivo e outras coisas, principalmente com nosso leitor específico para ler nossos códigos.
+Não é bagunça: continua usando os códigos que já existem.
+Diferenciações com nossas lógicas do funcionamento da nossa linguagem K-O.D.
+Ativar essa chave que mostra a logo dele, em tempo real, em qualquer lugar onde ele estiver.
+
+Genesis repassa ao K-O.D. Não mandar repositório ainda.
+K-O.D cria programação na biblioteca dele.
+
+(LINGUAGENS de programação do ecossistema do KORVIL)
+LINGUAGENS K-O.D:
+____________________
+
+ASSUNTO 1
+*EXTENSÃO PRÓPRIA independente
+Arquivo: sempre q for Arquivo: nome.K- vira nome. + logo K-O.D.
+Apagar: Apagar 1 vez: logo volta K-.
+Comando: logo conteúdo logo.
+Logo: logo original dele, a que vai estar dentro do repositório dele do K-O.D, ou dentro do escrituário, ou outro lugar. Tem que reconhecer bem a logo dele para não ter erro.
+
+ASSUNTO 2
+*LEITOR NOSSO
+crie leitor nosso ja reconhecendo todos nossas linguagens, vamos implementar funcionando entodos nossas criações, de tudo
+
+ASSUNTO 3
+*K-ONECTOR
+Programação do funcionamento do K-ONECTOR. Já está criado. Usar o nome real certo, sem errar, com precisão.
+Ele é tipo um comando. Tem os arquivos que vão estar dentro do K-O.D, usando já as configurações do K-O.D.
+K-ONECTOR é conector de todas as coisas que a gente usa, comando de conector que a gente coloca dentro de todos os lugares, todos os arquivos.
+
+Leitor em tudo:
+Usar esse leitor em todo nosso sistema geral.
+Criar o arquivo leitor, a pasta do leitor com todos os arquivos que for necessário.
+Usar o comando desse leitor dentro do funcionamento dos códigos, de todos os nossos funcionamentos, todos os aplicativos, principalmente do K-O.D também, todos os lugares, todos os arquivos do lugar, para reconhecer e ler e tudo mais.
+
+Precisões da chave K-O.D:
+Só vai ativar a chave do K-O.D com K maiúsculo + traço: K-
+Aí já vira a própria logo do K-O.D.
+Tudo que tiver escrito em diante pode escrever, pode mandar áudio, pode mandar qualquer tipo de arquivo, qualquer coisa.
+Quando acabar de falar o que quer fazer, fechar a chave colocando o mesmo K- , que vai mostrar a logo.
+Tudo que ficou dentro da chave dele faz ficar tipo brilhos mágicos, sinalizando azul neon, sinalizando que está ativa essa função nossa real, independente onde estiver.
+Ele já vai reconhecer. Vai usar a função com todas as nossas IAs. Vai fazendo o Alfa entender, aprender, evoluir. O KORVIL todo mundo vai funcionar já ao mesmo tempo.
+Essa função de abrir e fechar a chave dele, tudo que estiver por dentro, é justamente pra não precisar ficar especificando uma linguagem única.
+
+ASSUNTO 5
+*CHAVE DE ACESSO
+Ideia da chave de acesso: usa o K-ONECTOR, que já está dentro de tudo.
+Essa chave de acesso consegue permitir qualquer coisa nossa entrar nos lugares.
+Usando com os pés do Ômega, fazendo o Ômega entrar em qualquer lugar, andar por qualquer lugar, mudar para qualquer lugar, com auto permissão, sem ficar permitindo toda vez várias coisas.
+Todas as coisas do nosso ecossistema vão ter permissão de entrar nos lugares onde conseguir ativar essa chave de acesso.
+Criar nome / uma chavinha para essa chave de acesso: ainda não sei.
+Eles vão dando ideias de como seria essa chave de acesso e todas as coisas, programar e adiantar todas as coisas, todos os repositórios, principalmente no K-O.D.
+Depois falar quais foram as ideias de tudo que estão fazendo da lógica no modo geral.
+Já pode enviar para os repositórios, organizando tudo certo sem nenhum erro, já funcionando, atualizando tudo automático em tempo real.
